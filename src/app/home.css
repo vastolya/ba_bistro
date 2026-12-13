@@ -150,9 +150,10 @@
 }
 .intro-description {
   font-size: max(.75rem, calc(96 * var(--u)));
-  line-height: 1.2;
+  line-height: 1.3;
   letter-spacing: .01em;
   align-self: end;
+  text-wrap: pretty; /* без «висячих» коротких слов, когда ручные переносы скрыты */
 }
 .intro-tagline { align-self: end; text-align: right; white-space: nowrap; }
 .intro-tagline img {

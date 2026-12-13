@@ -57,9 +57,12 @@ export default function HomePage() {
               </h2>
               <TugOfPatty />
               <p className="intro-description">
-                БА — ресторан с открытой кухней у подъёмника <br className="wide-break" />
-                курорта «Манжерок», в селе Озёрное. В основе меню — <br className="wide-break" />
-                котлеты из говядины вагю и лосось терияки на гриле.
+                {/* Строки разбиты по смыслу: новое предложение — с новой строки, тире не висит на краю.
+                    Неразрывные пробелы держат предлоги и тире при своих словах, когда переносы скрыты (мобильные). */}
+                БА&nbsp;— ресторан с&nbsp;открытой кухней у&nbsp;подъёмника<br className="wide-break" />{" "}
+                курорта «Манжерок» в&nbsp;селе Озёрное.<br className="wide-break" />{" "}
+                В&nbsp;основе меню&nbsp;— котлеты из&nbsp;говядины вагю<br className="wide-break" />{" "}
+                и&nbsp;лосось терияки на&nbsp;гриле.
               </p>
               <p className="intro-tagline">
                 Котлетки вагю на<br className="wide-break" /> гриле в атмосфере<br className="wide-break" />{" "}
