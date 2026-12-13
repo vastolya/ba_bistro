@@ -1,0 +1,646 @@
+/*
+ * Главная: перенос стилей прототипа (context/prototype/styles.css).
+ * Арт-директорская вёрстка в единицах кадра 6530 (--u) и cqw — её держим отдельным CSS,
+ * а не утилитами Tailwind: так она 1:1 совпадает с прототипом и её проще сверять.
+ */
+@layer components {
+/* :where() — специфичность как у сбросов прототипа (img, p…), чтобы не перебивать его классы. */
+:where(.home) img { display: block; max-inline-size: 100%; }
+:where(.home) :is(h1, h2, h3, p, figure) { margin: 0; }
+.home {
+  /* Legacy lettering uses 6530 units. Updated artwork uses the 1920px frame. */
+  container-type: inline-size;
+  --u: calc(100cqw / 6530);
+  overflow: clip;
+}
+.cover {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  aspect-ratio: 6530 / 2720.833;
+  color: var(--color-paper);
+  background: #bababa;
+}
+.cover-photo, .cover-photo img, .cover::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.cover-photo img { object-fit: cover; }
+.cover::after {
+  content: "";
+  z-index: 1;
+  background: rgb(0 0 0 / var(--shade));
+  pointer-events: none;
+}
+.hero { --shade: .05; }
+.hero .hero-slogan, .hero-wordmark, .winter-cover #winter-title { position: absolute; z-index: 2; }
+.hero .hero-slogan {
+  inset: -5.39% 0 auto;
+  font-size: 15cqw;
+  font-weight: 900;
+  letter-spacing: -.02em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  text-align: center;
+  white-space: nowrap;
+}
+.hero-wordmark {
+  margin: 0;
+  inset: 32.45% 2.35% auto auto;
+  display: flex;
+  gap: 1.1cqw;
+  font-size: max(.625rem, 1.38cqw);
+  font-weight: 500;
+  letter-spacing: -.03em;
+  line-height: .96;
+  text-transform: uppercase;
+}
+.intro {
+  position: relative;
+  padding-block: 3.4cqw 15.4cqw;
+}
+/*
+ * Интро — сетка 2×2: заголовок · рисунок / описание · рукописная фраза.
+ * В верхнем ряду заголовок и рисунок стоят по центру друг друга, в нижнем описание и фраза
+ * прижаты к низу: обе колонки заканчиваются на одной линии, без пустого угла слева внизу.
+ */
+.intro-notes {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: auto auto;
+  row-gap: 3cqw;
+  padding-inline: calc(367 * var(--u)) calc(280 * var(--u));
+}
+.intro-tagline, .home-heading, .dish-caption h3, .winter-cover h2, .hours-time, .footer-notes {
+  font-family: var(--font-hand);
+  font-weight: 400;
+}
+.intro-tagline {
+  font-size: calc(300 * var(--u));
+  line-height: .8;
+  letter-spacing: .01em;
+}
+.welcome {
+  padding-top: calc(37 * var(--u));
+  font-size: calc(221 * var(--u));
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: .01em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.welcome span, .intro-tagline span, .directions { position: relative; display: inline-block; }
+.welcome img, .intro-tagline img, .directions img {
+  position: absolute;
+  pointer-events: none;
+  max-width: none;
+  height: auto;
+}
+.welcome img {
+  width: calc(2461 * var(--u));
+  top: -.28em;
+  left: -5%;
+}
+.welcome { align-self: center; }
+.dinner-drawing {
+  align-self: center;
+  justify-self: end;
+  margin: 0 -1cqw 0 0;
+  width: calc(1647 * var(--u));
+  height: auto;
+}
+
+/*
+ * Дети тянут котлетку (TugOfPatty.tsx): три копии рисунка, каждая обрезана своей полосой.
+ * Границы полос — в процентах от рисунка 484×313: котлета с ладошками между x≈150 и x≈322,
+ * ниже котлеты границы сдвинуты к ногам детей.
+ * --pull — во сколько раз растянута котлета, --shift — на сколько всё уехало в сторону (ставит скрипт).
+ * Котлета тянется от центра своей полосы (x≈236 → 48.7%), дети отъезжают на половину
+ * прибавки ширины полосы (86 из 484 → 17.76%), поэтому стыки остаются на месте.
+ */
+.tug {
+  --pull: 1;
+  --shift: 0%;
+  position: relative;
+  touch-action: pan-y; /* на телефоне тянуть вбок, листать вниз — как обычно */
+  user-select: none;
+}
+/* Хватать можно только детей, котлету — нет (см. onDown в TugOfPatty.tsx). */
+.tug-left, .tug-right { cursor: grab; }
+.tug[data-dragging], .tug[data-dragging] img { cursor: grabbing; }
+.tug img { display: block; width: 100%; height: auto; }
+.tug img + img { position: absolute; inset: 0; }
+.tug-left {
+  clip-path: polygon(0 0, 31% 0, 31% 64%, 38.2% 64%, 38.2% 100%, 0 100%);
+  translate: calc(-17.76% * (var(--pull) - 1) + var(--shift)) 0;
+}
+.tug-patty {
+  /* На полпроцента шире своей полосы: нахлёст прячет светлый шов от сглаживания на стыке. */
+  clip-path: polygon(30.7% 0, 66.8% 0, 66.8% 60.7%, 64% 60.7%, 64% 100%, 38.2% 100%, 38.2% 64%, 30.7% 64%);
+  transform-origin: 48.7% 50%;
+  translate: var(--shift) 0;
+  scale: var(--pull) 1;
+}
+.tug-right {
+  clip-path: polygon(66.5% 0, 100% 0, 100% 100%, 64% 100%, 64% 60.7%, 66.5% 60.7%);
+  translate: calc(17.76% * (var(--pull) - 1) + var(--shift)) 0;
+}
+.intro-description {
+  font-size: max(.75rem, calc(96 * var(--u)));
+  line-height: 1.2;
+  letter-spacing: .01em;
+  align-self: end;
+}
+.intro-tagline { align-self: end; text-align: right; white-space: nowrap; }
+.intro-tagline img {
+  right: calc(-127 * var(--u));
+  bottom: calc(-209 * var(--u));
+  width: calc(2031 * var(--u));
+  transform: rotate(1.77deg);
+}
+.stories {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .92cqw;
+  width: 58.35cqw;
+  margin: 8.6cqw 0 0 21.35cqw;
+}
+.stories figure > img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1233 / 2153;
+  object-fit: cover;
+}
+.stories figure:nth-child(2) > img { object-position: 50% 42%; }
+.stories figcaption {
+  margin-top: .75cqw;
+  font-size: max(.7rem, 1.15cqw);
+  line-height: 1;
+  letter-spacing: .01em;
+}
+.runner {
+  position: absolute;
+  left: 100%;
+  top: 17.15cqw;
+  width: 17.55cqw;
+  height: auto;
+  transform: scaleX(-1);
+}
+
+.menu { position: relative; padding-bottom: 8.8cqw; }
+/* Заголовок секции главной («Что будешь?», «Что будет у Ба», «Галерея»): рукописный, по центру. */
+.home-heading {
+  font-size: calc(423.529 * var(--u));
+  line-height: .8;
+  letter-spacing: .01em;
+  text-align: center;
+}
+/* В меню заголовок лежит поверх сцены с котом. */
+.menu > .home-heading {
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  width: 100%;
+  pointer-events: none;
+}
+.menu-stage {
+  position: relative;
+  aspect-ratio: 1920 / 2357.38;
+  touch-action: pan-y pinch-zoom;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.menu-stage img { max-inline-size: none; height: auto; pointer-events: none; }
+.cat {
+  position: absolute;
+  z-index: 2;
+  top: 9.455%;
+  left: -3.901%;
+  width: 110.677%;
+  transform-origin: 50% 100%;
+  pointer-events: none;
+}
+.cat > img { width: 100%; }
+/* Зрачки поверх рисунка: тот же viewBox, поэтому совпадают с глазами при любом размере. */
+.cat-pupils {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.dish-window {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* Follow the foreground edge of the new drawing while the two plates move. */
+  clip-path: polygon(0 51.57%, 6% 51.84%, 8.8% 52.35%, 13.7% 52.55%, 20% 53.28%, 22% 53.85%, 29% 53.56%, 31% 53.91%, 38.7% 53.77%, 42% 54.35%, 46% 54.96%, 50% 56.4%, 52.7% 56.85%, 59% 56.87%, 65% 57.62%, 72% 58.46%, 79% 60.2%, 81% 60.2%, 89% 61.43%, 96% 62.47%, 100% 62.9%, 100% 100%, 0 100%);
+}
+.dish {
+  position: absolute;
+  left: 10.93%;
+  width: 77.94%;
+}
+.dish[aria-hidden="true"]:not(.is-moving) { visibility: hidden; }
+.dish-cutlets { top: 26.13%; }
+.dish-salmon { top: 33.1%; }
+.dish img { width: 100%; }
+.dish-salmon img { rotate: 4.166deg; }
+.carousel-controls { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+.carousel-button {
+  position: absolute;
+  top: 68.79%;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  width: max(44px, calc(483 * var(--u)));
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-ink);
+  cursor: pointer;
+  touch-action: manipulation;
+  pointer-events: auto;
+}
+.carousel-button:focus-visible { outline-offset: -3px; }
+.carousel-button.prev { left: max(22px, 4.96%); }
+.carousel-button.next { left: min(calc(100% - 22px), 94.8%); }
+.carousel-button img { width: max(31px, calc(483 * var(--u))); }
+.carousel-button.next img { transform: scaleX(-1); }
+.menu-copy {
+  position: relative;
+  min-height: 13.4cqw;
+  padding-top: calc(84 * var(--u));
+  text-align: center;
+  translate: calc(29.5 * var(--u)) 0;
+}
+.dish-caption h3 {
+  font-size: calc(357.707 * var(--u));
+  line-height: 1.1;
+  letter-spacing: -.02em;
+}
+.dish-caption[data-caption="salmon"] h3 { scale: .88; }
+.dish-caption p {
+  margin-top: 2.95cqw;
+  font-size: max(.875rem, 1.62cqw);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -.02em;
+}
+.dish-circle {
+  position: absolute;
+  top: calc(-10.5 * var(--u));
+  left: 50%;
+  translate: -50% 0;
+  width: calc(2461 * var(--u));
+  height: auto;
+  pointer-events: none;
+}
+
+/* The handwritten label belongs on the winter photograph. */
+.winter-cover { --shade: .15; aspect-ratio: 1920 / 733.16; }
+.winter-cover .cover-photo img { object-position: center top; }
+.winter-cover h2 {
+  position: absolute;
+  z-index: 2;
+  top: 44.2%;
+  left: 50.54%;
+  translate: -50% 0;
+  font-size: 3.66cqw;
+  line-height: 1.1;
+  letter-spacing: -.02em;
+  white-space: nowrap;
+}
+.winter-cover h2 img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: 6.88em;
+  max-inline-size: none;
+  height: auto;
+}
+.winter-cover #winter-title {
+  inset: auto 0 4.7%;
+  font-size: 7.44cqw;
+  font-weight: 900;
+  line-height: .89;
+  letter-spacing: -.01em;
+  text-align: center;
+  text-transform: uppercase;
+}
+.merch {
+  min-height: 41.93cqw;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  padding-block: 1.4cqw 4cqw;
+}
+.merch-products {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 60cqw;
+  margin-left: 21.98cqw;
+}
+.product {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 29cqw auto auto;
+  min-width: 0;
+  text-align: center;
+}
+.product-photo {
+  width: var(--photo-width);
+  height: auto;
+  max-inline-size: none;
+  align-self: center;
+  translate: 0 var(--photo-shift);
+}
+.product-hat { --photo-width: 15.42cqw; --photo-shift: 2.6cqw; }
+.product-mittens { --photo-width: 22.81cqw; --photo-shift: .03cqw; }
+.product-warmer { --photo-width: 19.23cqw; --photo-shift: .97cqw; translate: -1.3cqw 0; }
+.warmer-mark {
+  position: absolute;
+  top: 7.25cqw;
+  left: 50%;
+  translate: -50% 0;
+  width: 2.48cqw;
+  height: auto;
+  transform: rotate(-5.29deg);
+}
+.product figcaption {
+  margin-top: 0;
+  font-size: max(.75rem, 1.3cqw);
+  font-weight: 500;
+  line-height: 1.1;
+}
+.swatches { width: max(1.7rem, 4.095cqw); height: auto; margin-top: .78cqw; }
+.product-warmer .swatches { width: max(.705rem, 1.696cqw); }
+.footer { position: relative; margin: 3.08cqw 0 7cqw; }
+.hours {
+  position: relative;
+  width: 51.36cqw;
+  aspect-ratio: 986 / 1040;
+  margin-left: 8.75cqw;
+  font-weight: 400;
+  line-height: .96;
+  letter-spacing: -.03em;
+}
+.hours > * { position: absolute; }
+.hours-bubble { width: 100%; height: auto; }
+.hours-days, .hours-time, .hours-wordmark { left: 38.3%; translate: -50% 0; white-space: nowrap; }
+.hours-days { top: 21.54%; font-size: max(.6875rem, 1.78cqw); text-transform: uppercase; }
+.hours-time { top: 26.47%; font-size: 5.35cqw; }
+.hours-wordmark {
+  display: grid;
+  gap: .95cqw;
+  top: 44.9%;
+  font-size: max(.5rem, 1.16cqw);
+  text-align: center;
+  text-transform: uppercase;
+}
+.hours-wordmark span { font-size: max(.625rem, 1.78cqw); }
+.grandma { top: 71.03%; left: 19.27%; width: 20.59%; height: auto; }
+.footer-notes {
+  position: absolute;
+  top: 71.8%;
+  left: 49.6%;
+  translate: -50% 0;
+  display: grid;
+  justify-items: center;
+  gap: 1.63cqw;
+  font-size: 3.52cqw;
+  line-height: 1.04;
+  letter-spacing: .01em;
+}
+.footer-notes a { color: inherit; text-decoration: none; }
+.footer-notes a:not(.directions) { opacity: .4; transition: opacity 200ms ease; }
+.footer-notes a:not(.directions):hover { opacity: 1; }
+.directions img { width: 110%; top: 53%; left: -5%; transform: rotate(7.2deg); }
+
+.gallery {
+  --gallery-gutter: clamp(2.75rem, 5.6cqw, 4.75rem);
+  --gallery-gap: clamp(.5rem, 1.5cqw, 1.25rem);
+  width: min(100%, 85rem);
+  margin-inline: auto;
+  padding-block: clamp(2.75rem, 7cqw, 6.5rem);
+}
+.gallery .home-heading { margin: 0 var(--gallery-gutter) .5em; }
+.gallery-carousel { position: relative; }
+.gallery-photos {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 2 * var(--gallery-gap)) / 3);
+  gap: var(--gallery-gap);
+  padding: 0;
+  margin: 0 var(--gallery-gutter);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.gallery-photos::-webkit-scrollbar { display: none; }
+.gallery-photo {
+  min-width: 0;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.gallery-photo img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+.gallery-photo.is-cutout img {
+  object-fit: contain;
+  padding: 7%;
+  background: #f5f4f1;
+}
+.gallery-controls {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+}
+.gallery-controls .carousel-button {
+  top: 50%;
+  width: var(--gallery-gutter);
+}
+.gallery-controls .carousel-button img { height: auto; }
+.gallery-controls .prev { left: calc(var(--gallery-gutter) / 2); }
+.gallery-controls .next { left: calc(100% - var(--gallery-gutter) / 2); }
+.gallery-controls .carousel-button[aria-disabled="true"] {
+  opacity: .37;
+  cursor: default;
+  background: transparent;
+  transform: none;
+}
+@media (min-width: 701px) and (max-width: 900px) {
+  .gallery-photos { grid-auto-columns: calc((100% - var(--gallery-gap)) / 2); }
+}
+
+@media (max-width: 700px) {
+  .gallery-photos { grid-auto-columns: 88%; }
+  .cover { aspect-ratio: 1 / 1.08; }
+  .hero .hero-slogan { top: 5%; left: 0; font-size: clamp(2rem, 13.2cqw, 6rem); }
+  .hero-wordmark { top: 22%; right: 5%; gap: .75rem; font-size: clamp(.6875rem, 2.5cqw, 1rem); }
+  .intro { padding: clamp(2.5rem, 9cqw, 4.5rem) 5.6% clamp(2rem, 7cqw, 3.5rem); }
+  .intro-notes {
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto;
+    gap: 1.75rem .75rem;
+    min-height: 0;
+    padding-inline: 0;
+  }
+  .wide-break { display: none; }
+  .intro-tagline { font-size: clamp(1.625rem, 6.4cqw, 2.75rem); line-height: .86; }
+  .welcome { font-size: clamp(1rem, 4.65cqw, 2rem); white-space: normal; padding: 0; }
+  .welcome img {
+    top: -12%;
+    left: -5%;
+    width: 111%;
+    height: 128%;
+  }
+  .dinner-drawing { width: clamp(4.5rem, 21cqw, 8rem); margin: 0; }
+  .intro-description {
+    grid-column: 1 / -1;
+    max-width: 30rem;
+    margin: 0;
+    font-size: clamp(.875rem, 3.25cqw, 1.125rem);
+    line-height: 1.35;
+  }
+  .intro-tagline { margin-top: 0; grid-column: 1 / -1; justify-self: end; max-width: 13em; white-space: normal; }
+  .intro-tagline img { bottom: -.53em; right: -.2em; width: 115%; }
+  .stories { width: 100%; gap: 3%; margin-left: 0; margin-top: clamp(2.5rem, 10cqw, 5rem); }
+  .stories figcaption { margin-top: .65rem; line-height: 1.12; }
+  .runner { left: auto; right: 0; top: auto; bottom: -2.2rem; width: 12%; }
+  .menu { padding-bottom: clamp(2.75rem, 12cqw, 5rem); }
+  .home-heading { font-size: clamp(1.75rem, 7.5cqw, 3.5rem); }
+  .menu-stage { margin-top: 1.6rem; }
+  .carousel-button img { width: 39px; }
+  .menu-copy { min-height: 0; padding-top: .28rem; }
+  .dish-caption h3 { font-size: clamp(1.375rem, 6cqw, 2.5rem); }
+  .dish-caption p { margin-top: max(1.1rem, 4cqw); line-height: 1.15; }
+  .dish-circle { top: -.15rem; width: clamp(9.25rem, 41cqw, 16rem); height: clamp(2rem, 9.7cqw, 3.8rem); }
+  .winter-cover { aspect-ratio: 1 / .92; }
+  .winter-cover h2 { top: 52%; font-size: clamp(1.25rem, 5.95cqw, 2rem); }
+  .winter-cover #winter-title { bottom: 10%; font-size: clamp(1.875rem, 10cqw, 4rem); }
+  .merch { padding: 3cqw 2% 7cqw; }
+  .merch-products { width: 100%; margin: 0; }
+  .product { grid-template-rows: 41cqw auto auto; translate: none; }
+  .product-hat { --photo-width: 22cqw; --photo-shift: 3cqw; }
+  .product-mittens { --photo-width: 31cqw; }
+  .product-warmer { --photo-width: 27cqw; }
+  .warmer-mark { top: 10.15cqw; width: 3.55cqw; }
+  .product figcaption { margin-top: .5rem; font-size: clamp(.6875rem, 3.2cqw, 1rem); }
+  .swatches { margin-top: .45rem; }
+  .footer { margin: 6cqw 0 12cqw; }
+  .hours { width: 74cqw; margin-left: 6cqw; }
+  .hours-time { font-size: 7.8cqw; }
+  .hours-wordmark { gap: .2rem; }
+  .footer-notes { left: 65%; top: 71.4%; gap: 1.65cqw; font-size: 5.55cqw; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gallery-photos { scroll-behavior: smooth; }
+  .hero .cover-photo img { animation: settle-photo 1050ms var(--ease-out-soft) both; }
+  .hero .hero-slogan, .hero-wordmark { animation: settle-cover 700ms var(--ease-out-soft) both; }
+  .hero-wordmark { animation-delay: 90ms; }
+  .carousel-button, .stories figure > img, .product-photo { transition: transform 360ms var(--ease-out-soft), background-color 240ms ease; }
+  .carousel-button:active { transform: scale(.88); }
+  .menu-stage.is-switching .cat { animation: cat-nudge 580ms var(--ease-out-soft); }
+  @media (hover: hover) {
+    .carousel-button:hover { background: rgb(31 31 31 / .065); transform: scale(1.08); }
+    .stories figure:hover > img { transform: translateY(-.22rem); }
+    .product:hover .product-photo { transform: translateY(-.35rem) rotate(-3deg); }
+  }
+  @supports (animation-timeline: view()) and (animation-range: entry) {
+    .stories figure, .winter-cover #winter-title, .hours-bubble {
+      animation: arrive auto linear both;
+      animation-timeline: view();
+      animation-range: entry 3% cover 25%;
+    }
+    .stories figure:nth-child(2) { animation-range: entry 8% cover 29%; }
+    .stories figure:nth-child(3) { animation-range: entry 13% cover 33%; }
+  }
+}
+@keyframes settle-photo { from { transform: scale(1.045); } to { transform: scale(1); } }
+@keyframes settle-cover { from { opacity: 0; translate: 0 .6rem; } to { opacity: 1; translate: 0 0; } }
+@keyframes cat-nudge {
+  0%, 100% { scale: 1 1; }
+  35% { scale: 1 1.012; }
+}
+@keyframes arrive { from { opacity: .55; translate: 0 .8rem; } to { opacity: 1; translate: 0 0; } }
+}
+
+/*
+ * Экраны — только на десктопе (шире 700 px): главная листается экранами, как презентация
+ * (CSS scroll snap, без JS). Каждый .screen — ровно один экран; блок выше экрана прокручивается внутри своего снапа.
+ * Порядок: обложка · «Эй, идите…» · сторис · 3D-тарелки · меню · события · «Утеплиться» · мерч · часы · галерея+подвал.
+ *
+ * На телефоне — обычная прокрутка, секции идут плотно, как в прототипе:
+ * растянутые на высоту экрана короткие секции оставляли на узком экране большие пустоты.
+ */
+@layer components {
+/* Обложка вместе с шапкой (h-16 + 1px рамки) — ровно экран, на любом устройстве.
+   Позиции текста — от ширины, как в прототипе при 6530×2721. */
+.hero { aspect-ratio: auto; height: calc(100svh - 65px); }
+.hero .hero-slogan { top: -2.25cqw; }
+.hero-wordmark { top: 13.5cqw; }
+
+/* Часы: пузырь масштабируется от ширины — ограничиваем блок так, чтобы он влезал по высоте (свой контейнер для cqw). */
+.footer-screen .footer {
+  container-type: inline-size;
+  width: min(100%, 150svh);
+  margin: 0 auto;
+}
+
+@media (min-width: 701px) {
+  html:has(main.home) { scroll-snap-type: y mandatory; }
+  body:has(main.home) > header { scroll-snap-align: start; }
+  body:has(main.home) > footer { scroll-snap-align: end; }
+
+  .screen {
+    box-sizing: border-box;
+    min-height: 100svh;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  /* Меню: сцена с котом во всю ширину (линии стола касаются краёв экрана), поэтому она выше экрана.
+     Два снапа: начало блока (заголовок и кот) и его конец (тарелка, подпись, «Всё меню»). */
+  .menu-end { scroll-snap-align: end; scroll-snap-stop: always; }
+  /* Рукописный заголовок выступает над строкой — отступ, чтобы на своём экране он не обрезался. */
+  .menu.screen { padding-top: 2.5rem; }
+  .menu.screen > .home-heading { top: 2.5rem; }
+
+  .intro { padding-block: 0; }
+  .intro .stories { margin-top: 0; }
+  /* Интро масштабируется от ширины своей рамки (cqw и --u считаются от ближайшего контейнера).
+     Рамка не шире 165 высот экрана: на широком и невысоком окне композиция не упирается в края. */
+  .intro-frame { container-type: inline-size; width: min(100%, 165svh); margin-inline: auto; }
+  .winter-cover { aspect-ratio: auto; min-height: 100svh; scroll-snap-align: start; scroll-snap-stop: always; }
+  .merch {
+    min-height: 100svh;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 700px) {
+  .hero .hero-slogan { top: 5.4cqw; }
+  .hero-wordmark { top: 23.7cqw; }
+}
+}

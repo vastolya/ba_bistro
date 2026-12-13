@@ -1,0 +1,211 @@
+"use client";
+/* eslint-disable @next/next/no-img-element -- фото уже нарезаны под srcset, как в прототипе */
+
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { CatAtTable } from "./CatAtTable";
+
+const dishes = [
+  {
+    id: "cutlets",
+    title: "Ба, мне три!",
+    lines: ["Три котлетки", "из мраморной говядины"],
+    className: "dish-cutlets",
+    img: {
+      src: "/images/cutlets-full-960.webp",
+      srcSet: "/images/cutlets-full-384.webp 384w, /images/cutlets-full-640.webp 640w, /images/cutlets-full-960.webp 960w, /images/cutlets-full-1063.webp 1063w",
+      width: 960,
+      height: 1131,
+      alt: "Три котлетки на белой тарелке",
+    },
+  },
+  {
+    id: "salmon",
+    title: "Лосось терияки",
+    lines: ["Филе лосося", "с соусом терияки"],
+    className: "dish-salmon",
+    img: {
+      src: "/images/salmon-960.webp",
+      srcSet: "/images/salmon-384.webp 384w, /images/salmon-640.webp 640w, /images/salmon-960.webp 960w, /images/salmon-1255.webp 1255w",
+      width: 960,
+      height: 968,
+      alt: "Филе лосося терияки на белой тарелке",
+    },
+  },
+];
+
+const easing = "cubic-bezier(.23, 1, .32, 1)";
+const plate = (x: number, y: number, angle: number) => `translate3d(${x}px, ${y}px, 0) rotate(${angle}deg)`;
+
+/** Карусель «Что будешь?» — анимация тарелок из прототипа (Web Animations API). */
+export function MenuCarousel() {
+  const [active, setActive] = useState(0);
+  const [status, setStatus] = useState("");
+  const stageRef = useRef<HTMLDivElement>(null);
+  const dishRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const captionRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const animations = useRef(new Map<HTMLElement, Animation>());
+  const activeRef = useRef(0);
+  const gesture = useRef<{ id: number; x: number; y: number } | undefined>(undefined);
+
+  const stopMotion = () => {
+    for (const animation of animations.current.values()) animation.cancel();
+    animations.current.clear();
+    dishRefs.current.forEach((d) => d?.classList.remove("is-moving"));
+  };
+
+  useEffect(() => {
+    const media = matchMedia("(prefers-reduced-motion: reduce)");
+    const onChange = (e: MediaQueryListEvent) => e.matches && stopMotion();
+    media.addEventListener("change", onChange);
+    return () => media.removeEventListener("change", onChange);
+  }, []);
+
+  function move(step: number) {
+    const stage = stageRef.current;
+    const outIndex = activeRef.current;
+    const inIndex = (outIndex + step + dishes.length) % dishes.length;
+    const outgoing = dishRefs.current[outIndex];
+    const incoming = dishRefs.current[inIndex];
+    if (!stage || !outgoing || !incoming) return;
+
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const animate = !reduced && typeof incoming.animate === "function";
+    const outgoingTransform = animate && animations.current.has(outgoing) ? getComputedStyle(outgoing).transform : "none";
+    const incomingTransform = animate && animations.current.has(incoming) ? getComputedStyle(incoming).transform : undefined;
+
+    stopMotion();
+    activeRef.current = inIndex;
+    setActive(inIndex);
+    setStatus(`${inIndex + 1} из ${dishes.length}. ${dishes[inIndex].title}`);
+    if (!animate) return;
+
+    // Оба конца движения — за пределами сцены, даже когда тарелка наклонена.
+    const travel = step * stage.clientWidth * 1.08;
+    const dip = Math.min(36, stage.clientWidth * 0.055);
+    stage.classList.remove("is-switching");
+    requestAnimationFrame(() => stage.classList.add("is-switching"));
+    outgoing.classList.add("is-moving");
+
+    const leave = outgoing.animate(
+      [{ transform: outgoingTransform }, { transform: plate(-travel, dip, -step * 9) }],
+      { duration: 595, easing: "cubic-bezier(.36, .05, .56, .97)", fill: "forwards" },
+    );
+    animations.current.set(outgoing, leave);
+    leave.onfinish = () => {
+      if (animations.current.get(outgoing) !== leave) return;
+      outgoing.classList.remove("is-moving");
+      animations.current.delete(outgoing);
+      leave.cancel();
+    };
+
+    const enter = incoming.animate(
+      [
+        { transform: incomingTransform ?? plate(travel, dip, step * 9), easing },
+        { transform: plate(-travel * 0.018, 0, -step * 0.8), offset: 0.82, easing: "ease-out" },
+        { transform: plate(0, 0, 0) },
+      ],
+      { duration: 795, delay: incomingTransform ? 0 : 80, fill: "backwards" },
+    );
+    animations.current.set(incoming, enter);
+    enter.onfinish = () => {
+      if (animations.current.get(incoming) === enter) animations.current.delete(incoming);
+    };
+
+    captionRefs.current[inIndex]?.animate(
+      [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }],
+      { duration: 320, delay: 300, easing, fill: "backwards" },
+    );
+  }
+
+  return (
+    <section className="menu screen" aria-labelledby="menu-title" aria-roledescription="карусель">
+      <h2 id="menu-title" className="home-heading">Что будешь?</h2>
+      <div
+        className="menu-stage"
+        ref={stageRef}
+        onPointerDown={(event) => {
+          if (!event.isPrimary || event.pointerType === "mouse" || (event.target as HTMLElement).closest("button")) return;
+          gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
+          event.currentTarget.setPointerCapture(event.pointerId);
+        }}
+        onPointerUp={(event) => {
+          const g = gesture.current;
+          if (g?.id !== event.pointerId) return;
+          const x = event.clientX - g.x;
+          const y = event.clientY - g.y;
+          gesture.current = undefined;
+          if (Math.abs(x) >= 36 && Math.abs(x) > Math.abs(y) * 1.3) move(x < 0 ? 1 : -1);
+        }}
+        onPointerCancel={(event) => {
+          if (gesture.current?.id === event.pointerId) gesture.current = undefined;
+        }}
+        onAnimationEnd={(event) => {
+          if (event.animationName === "cat-nudge") event.currentTarget.classList.remove("is-switching");
+        }}
+      >
+        <CatAtTable />
+        <div className="dish-window" id="dishes">
+          {dishes.map((dish, i) => (
+            <div
+              key={dish.id}
+              ref={(el) => { dishRefs.current[i] = el; }}
+              className={`dish ${dish.className}`}
+              role="group"
+              aria-roledescription="слайд"
+              aria-label={`${i + 1} из ${dishes.length}. ${dish.title}`}
+              aria-hidden={i !== active || undefined}
+            >
+              <img
+                src={dish.img.src}
+                srcSet={dish.img.srcSet}
+                sizes="79vw"
+                width={dish.img.width}
+                height={dish.img.height}
+                alt={dish.img.alt}
+                loading="lazy"
+                decoding="async"
+                draggable={false}
+              />
+            </div>
+          ))}
+        </div>
+        <div
+          className="carousel-controls"
+          onKeyDown={(event) => {
+            if (event.altKey || event.ctrlKey || event.metaKey) return;
+            if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+            event.preventDefault();
+            move(event.key === "ArrowLeft" ? -1 : 1);
+          }}
+        >
+          <button className="carousel-button prev" type="button" aria-controls="dishes" aria-label="Предыдущее блюдо" onClick={() => move(-1)}>
+            <img src="/images/arrow-prev.svg" alt="" width={483} height={483} />
+          </button>
+          <button className="carousel-button next" type="button" aria-controls="dishes" aria-label="Следующее блюдо" onClick={() => move(1)}>
+            <img src="/images/arrow-next.svg" alt="" width={483} height={483} />
+          </button>
+        </div>
+      </div>
+      <div className="menu-copy">
+        {dishes.map((dish, i) => (
+          <div key={dish.id} className="dish-caption" data-caption={dish.id} hidden={i !== active} ref={(el) => { captionRefs.current[i] = el; }}>
+            <h3>{dish.title}</h3>
+            <p>
+              {dish.lines[0]}
+              <br />
+              {dish.lines[1]}
+            </p>
+          </div>
+        ))}
+        <img className="dish-circle" src="/images/dish-circle.svg" alt="" width={2461} height={582} loading="lazy" />
+      </div>
+      <p className="menu-end mt-6 text-center">
+        <Link href="/menu" className="hand-link">
+          Всё меню
+        </Link>
+      </p>
+      <p className="visually-hidden" role="status" aria-atomic="true">{status}</p>
+    </section>
+  );
+}

@@ -1,0 +1,53 @@
+/**
+ * Единый источник данных о ресторане (NAP: название, адрес, телефон).
+ * Эти значения попадают в вёрстку, Schema.org и метатеги — меняем только здесь,
+ * чтобы сайт совпадал с карточками в Яндекс Картах, 2ГИС и Google.
+ *
+ * TODO(заказчик): подтвердить адрес, точку входа, телефон, часы и координаты.
+ */
+export const site = {
+  name: "БА",
+  legalName: "ООО «ОБЛАКА»", // TODO(заказчик): реквизиты юрлица для подвала
+  inn: "", // TODO(заказчик)
+  ogrn: "", // TODO(заказчик)
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://ba-restoran.ru", // TODO: боевой домен
+  slogan: "Ба, мне три!",
+  positioning:
+    "Ресторан у подъёмника курорта Манжерок в селе Озёрное. Котлетки на гриле, блины и атмосфера каникул у бабушки.",
+  cuisine: ["Русская", "Гриль", "Блины"],
+  priceRange: "₽₽",
+  phone: {
+    display: "+7 (000) 000-00-00", // TODO(заказчик)
+    tel: "+70000000000",
+  },
+  email: "hello@ba-restoran.ru", // TODO(заказчик)
+  telegram: "https://t.me/ba_manzherok", // TODO(заказчик)
+  address: {
+    street: "курорт «Манжерок», нижняя станция подъёмника", // TODO(заказчик): точный адрес
+    locality: "село Озёрное",
+    region: "Республика Алтай",
+    district: "Майминский район",
+    postalCode: "649113", // TODO: сверить
+    country: "RU",
+  },
+  // TODO(заказчик): точные координаты входа. Сейчас — ориентир на нижнюю станцию курорта.
+  geo: { lat: 51.8203, lon: 85.7909 },
+  hours: [
+    // TODO(заказчик): в прототипе только «Пн–Пт 12:00–23:00» — нужен режим выходных.
+    { days: ["Mo", "Tu", "We", "Th", "Fr"], label: "Пн – Пт", opens: "12:00", closes: "23:00" },
+  ],
+  social: [] as string[], // TODO(заказчик): ссылки на ВК, Telegram-канал — пойдут в sameAs
+} as const;
+
+export const fullAddress = `${site.address.region}, ${site.address.district}, ${site.address.locality}, ${site.address.street}`;
+
+export const yandexRouteUrl = `https://yandex.ru/maps/?rtext=~${site.geo.lat},${site.geo.lon}&rtt=auto`;
+export const yandexMapUrl = `https://yandex.ru/maps/?pt=${site.geo.lon},${site.geo.lat}&z=16&l=map`;
+
+export const nav = [
+  { href: "/menu", label: "Меню" },
+  { href: "/kak-najti", label: "Как найти" },
+  { href: "/sobytiya", label: "События" },
+  { href: "/partneram", label: "Партнёрам" },
+  { href: "/franshiza", label: "Франшиза" },
+] as const;

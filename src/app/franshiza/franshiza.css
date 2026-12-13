@@ -1,0 +1,18 @@
+/*
+ * Франшиза — страница-презентация: каждый .slide — экран, листаются по одному (CSS scroll snap, как на главной).
+ * На телефоне снапа нет: слайды там выше экрана, обычная прокрутка удобнее.
+ */
+@layer components {
+  @media (min-width: 768px) {
+    html:has(main.deck) { scroll-snap-type: y mandatory; }
+    body:has(main.deck) > header { scroll-snap-align: start; }
+    body:has(main.deck) > footer { scroll-snap-align: end; }
+    .slide {
+      min-height: 100svh;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+    }
+    /* Первый слайд вместе с шапкой сайта (h-16 + 1px рамки) — ровно экран. */
+    .slide-first { min-height: calc(100svh - 65px); }
+  }
+}

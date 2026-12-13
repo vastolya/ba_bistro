@@ -1,0 +1,7 @@
+Valera Sans — Валерий Исаченков / Valery Isachenkov
+https://valerasketch.ru
+License: valera-license.txt
+
+Medeo Sans — DNF
+https://github.com/DNFDEVS/medeo-font
+License: medeo-license.txt

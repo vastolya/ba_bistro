@@ -1,0 +1,216 @@
+@import "tailwindcss";
+
+/* Токены айдентики «БА by WRF»: 03 Цвета, 02 Шрифты, UI-кит «Типографическая иерархия». */
+@theme {
+  --color-paper: #ffffff;
+  --color-paper-2: #fcfcfc;
+  --color-ink: #1f1f1f;
+  --color-ink-soft: #494949;
+  --color-ink-deep: #111111;
+  --color-cream: #f0e2ce;
+  --color-cream-2: #f2e8d8;
+  --color-cream-3: #f4efe2;
+  --color-mist: #d9d9d9;
+  --color-mist-2: #eeeeee;
+  --color-muted: #6f6f6f; /* #ABABAB из UI-кита не проходит контраст на белом — затемнили для текста */
+
+  --font-sans: var(--font-medeo), Arial, sans-serif;
+  --font-hand: var(--font-valera), cursive;
+
+  --text-h1: 4.5rem;
+  --text-h1--line-height: 1;
+  --text-h1--letter-spacing: -0.02em;
+  --text-h2: 3rem;
+  --text-h2--line-height: 1.1;
+  --text-h2--letter-spacing: -0.02em;
+  --text-h3: 2rem;
+  --text-h3--line-height: 1.2;
+  --text-h3--letter-spacing: -0.02em;
+  --text-h4: 1.5rem;
+  --text-h4--line-height: 1.3;
+  --text-h4--letter-spacing: -0.02em;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.5;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.4;
+
+  --ease-out-soft: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    color: var(--color-ink);
+    background: var(--color-paper);
+    font-family: var(--font-sans);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+  [hidden] {
+    display: none !important;
+  }
+}
+
+@utility visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * Типографика. Правило бренда для сайта: рукописный Valera — заголовки,
+ * печатный Medeo — текст. Классы ниже — единственное место, где задан вид заголовков;
+ * на страницах пишем title-page / title-section / title-card, а не набор размеров.
+ * (Главная — исключение: её леттеринг перенесён из прототипа, см. home.css.)
+ * ───────────────────────────────────────────────────────────────────────────── */
+
+/* H1 страницы. */
+@utility title-page {
+  font-family: var(--font-hand);
+  font-size: clamp(3rem, 8vw, 5.5rem);
+  font-weight: 600;
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+}
+
+/* H2 раздела. */
+@utility title-section {
+  font-family: var(--font-hand);
+  font-size: clamp(2.25rem, 5vw, 4.25rem);
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* Надзаголовок над H1 («Что будешь?», «Открой свою Ба») и рукописные реплики. */
+@utility title-kicker {
+  font-family: var(--font-hand);
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  line-height: 1.15;
+}
+
+/* Заголовок карточки (H3/H4 по UI-киту: Medeo Medium 24 px). */
+@utility title-card {
+  font-size: var(--text-h4);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
+/* Мелкая подпись над значением: «Адрес», «Когда», дата события. */
+@utility label {
+  font-size: var(--text-caption);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * Ссылки и кнопки в стиле Ба.
+ * ───────────────────────────────────────────────────────────────────────────── */
+
+/* Рукописная подчёркивающая линия из айдентики (фон — чтобы линия тянулась по ширине текста). */
+@utility hand-underline {
+  background: url("/images/tagline-underline.svg") no-repeat left 100% / 100% 0.35em;
+  padding-bottom: 0.3em;
+}
+
+/* Рукописная ссылка-акцент: «Все события», «Всё меню», «Листайте вниз». */
+@utility hand-link {
+  display: inline-block;
+  font-family: var(--font-hand);
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  line-height: 1.2;
+  background: url("/images/tagline-underline.svg") no-repeat left 100% / 100% 0.35em;
+  padding-bottom: 0.3em;
+}
+
+/*
+ * Акцентная кнопка: неровная «нарисованная» заливка + смещённый контур от руки,
+ * надпись рукописным шрифтом; при наведении слегка покачивается.
+ */
+@utility hand-button {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  padding: 0.6em 1.5em 0.7em;
+  font-family: var(--font-hand);
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--color-paper);
+  background: url("/images/button-fill.svg") center / 100% 100% no-repeat;
+  rotate: -1.5deg;
+  cursor: pointer;
+  transition: rotate 320ms var(--ease-out-soft), scale 320ms var(--ease-out-soft);
+  &::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -5px -6px -4px -5px;
+    background: url("/images/button-outline.svg") center / 100% 100% no-repeat;
+    pointer-events: none;
+    transition: translate 320ms var(--ease-out-soft), rotate 320ms var(--ease-out-soft);
+  }
+  @media (hover: hover) {
+    &:hover { rotate: 1deg; scale: 1.04; }
+    &:hover::after { translate: 3px 2px; rotate: -1.5deg; }
+  }
+  &:active { scale: 0.97; }
+  &:disabled { opacity: 0.6; cursor: default; }
+  &:focus-visible { outline-offset: 6px; }
+}
+
+/* Второстепенная кнопка: тот же контур от руки, без заливки. */
+@utility hand-button-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  padding: 0.6em 1.5em 0.7em;
+  font-family: var(--font-hand);
+  font-size: 1.375rem;
+  line-height: 1;
+  color: var(--color-ink);
+  background: url("/images/button-outline.svg") center / 100% 100% no-repeat;
+  rotate: 1deg;
+  cursor: pointer;
+  transition: rotate 320ms var(--ease-out-soft), scale 320ms var(--ease-out-soft);
+  @media (hover: hover) {
+    &:hover { rotate: -1deg; scale: 1.04; }
+  }
+  &:active { scale: 0.97; }
+  &:focus-visible { outline-offset: 6px; }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * Движение.
+ * ───────────────────────────────────────────────────────────────────────────── */
+
+/* Иллюстрация мягко «въезжает», когда появляется на экране при прокрутке.
+   Не ставить на первый экран: там прокрутки нет, и картинка осталась бы полупрозрачной. */
+@utility reveal-on-scroll {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      animation: reveal-in auto linear both;
+      animation-timeline: view();
+      animation-range: entry 5% cover 35%;
+    }
+  }
+}
+
+@keyframes reveal-in {
+  from { opacity: 0; translate: 0 1.5rem; rotate: -3deg; }
+  to { opacity: 1; translate: 0 0; rotate: 0deg; }
+}
