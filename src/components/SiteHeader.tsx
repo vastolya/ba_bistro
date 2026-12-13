@@ -1,32 +1,26 @@
 import Link from "next/link";
-import { nav, site } from "@/content/site";
+import { site } from "@/content/site";
 import { GoalLink } from "./GoalLink";
+import { HeaderNav } from "./HeaderNav";
 
 export function SiteHeader() {
   return (
     <header className="relative z-20 border-b border-mist-2 bg-paper">
-      <div className="mx-auto flex h-16 max-w-[90rem] items-center gap-6 px-4 sm:px-8">
+      <div className="mx-auto flex h-20 max-w-[90rem] items-center gap-8 px-4 sm:px-8">
         <Link href="/" className="shrink-0" aria-label="БА — на главную">
           {/* eslint-disable-next-line @next/next/no-img-element -- векторный логотип, оптимизатор не нужен */}
-          <img src="/brand/logo-1.svg" alt="" width={469} height={296} className="h-10 w-auto" />
+          <img src="/brand/logo-1.svg" alt="" width={469} height={296} className="h-11 w-auto" />
         </Link>
 
         <nav aria-label="Основное меню" className="ml-auto hidden md:block">
-          <ul className="flex items-center gap-6 text-small font-medium uppercase tracking-wide">
-            {nav.map((item) => (
-              <li key={item.href}>
-                <Link href={item.href} className="py-2 transition-opacity hover:opacity-60">
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <HeaderNav variant="desktop" />
         </nav>
 
+        {/* Та же контрастная кнопка, что на странице франшизы, чуть компактнее. */}
         <GoalLink
           goal="phone_click"
           href={`tel:${site.phone.tel}`}
-          className="ml-auto hidden rounded-full border border-ink px-4 py-2 text-small font-medium whitespace-nowrap transition-colors hover:bg-ink hover:text-paper sm:inline-block md:ml-0"
+          className="hand-button ml-auto hidden whitespace-nowrap text-[1.125rem]! sm:inline-flex md:ml-0"
         >
           {site.phone.display}
         </GoalLink>
@@ -38,16 +32,10 @@ export function SiteHeader() {
             <span aria-hidden className="block h-0.5 w-5 bg-ink shadow-[0_-6px_0_var(--color-ink),0_6px_0_var(--color-ink)] group-open:shadow-none group-open:rotate-45 transition-transform" />
           </summary>
           <nav aria-label="Мобильное меню" className="absolute right-0 top-14 w-64 rounded-2xl border border-mist bg-paper p-4 shadow-lg">
-            <ul className="grid gap-1 text-body font-medium uppercase">
-              {nav.map((item) => (
-                <li key={item.href}>
-                  <Link href={item.href} className="block rounded-lg px-3 py-3 hover:bg-cream-3">
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-              <li className="mt-2 border-t border-mist pt-3">
-                <GoalLink goal="phone_click" href={`tel:${site.phone.tel}`} className="block px-3 py-2">
+            <ul className="grid gap-1">
+              <HeaderNav variant="mobile" />
+              <li className="mt-3 border-t border-mist pt-4 text-center">
+                <GoalLink goal="phone_click" href={`tel:${site.phone.tel}`} className="hand-button text-[1.125rem]!">
                   {site.phone.display}
                 </GoalLink>
               </li>

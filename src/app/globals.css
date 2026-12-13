@@ -123,6 +123,46 @@
   padding-bottom: 0.3em;
 }
 
+/* Пункт меню в шапке: под каждым своя линия от руки (inline SVG, см. HeaderNav).
+   При наведении линия «рисуется пером» через stroke-dashoffset, у текущей страницы видна всегда.
+   Место под линию зарезервировано — текст не прыгает. */
+@utility nav-underline {
+  position: relative;
+  padding-bottom: 0.4em;
+  & > svg {
+    position: absolute;
+    left: -4%;
+    bottom: -0.05em;
+    width: 108%;
+    height: 0.55em;
+    overflow: visible;
+    pointer-events: none;
+  }
+  & > svg path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    /* длина пути = 1 (pathLength); зазор и сдвиг с запасом, чтобы скруглённый кончик не оставлял точку */
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1.05;
+    /* стирается быстро, без задержки */
+    transition: stroke-dashoffset 220ms ease-in;
+  }
+  @media (hover: hover) {
+    &:hover > svg path {
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 520ms cubic-bezier(0.55, 0.1, 0.35, 1);
+    }
+  }
+  &:focus-visible > svg path,
+  &[aria-current="page"] > svg path { stroke-dashoffset: 0; }
+  @media (prefers-reduced-motion: reduce) {
+    & > svg path, &:hover > svg path { transition: none; }
+  }
+}
+
 /* Рукописная ссылка-акцент: «Все события», «Всё меню», «Листайте вниз». */
 @utility hand-link {
   display: inline-block;
