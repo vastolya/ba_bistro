@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- фото блюд уже нарезаны под srcset */
 import { PageHero } from "@/components/PageHero";
+import { PattyBlock } from "@/components/menu/PattyBlock";
 import { JsonLd } from "@/components/JsonLd";
 import { menu } from "@/content/menu";
 import { menuJsonLd, pageMetadata } from "@/lib/seo";
@@ -24,6 +25,8 @@ export default function MenuPage() {
         lead={<p>Котлетки на гриле, лосось терияки, блины и горячие напитки, чтобы согреться после склона.</p>}
         illustration="grandma-with-plate"
       />
+
+      <PattyBlock />
 
       <nav aria-label="Разделы меню" className="sticky top-0 z-10 border-y border-mist-2 bg-paper/95 px-4 backdrop-blur sm:px-8">
         <ul className="mx-auto flex max-w-[85rem] gap-6 overflow-x-auto py-3 text-small font-medium uppercase tracking-wide">

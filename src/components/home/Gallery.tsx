@@ -6,14 +6,14 @@ import { useEffect, useRef, useState } from "react";
 type Photo = { srcSet: string; src: string; alt: string; cutout?: boolean };
 
 const photos: Photo[] = [
-  { src: "/images/gallery-dj-800.webp", srcSet: "/images/gallery-dj-480.webp 480w, /images/gallery-dj-800.webp 800w, /images/gallery-dj-1200.webp 1200w", alt: "Диджейский пульт среди снежных гор" },
-  { src: "/images/gallery-cups-800.webp", srcSet: "/images/gallery-cups-480.webp 480w, /images/gallery-cups-800.webp 800w, /images/gallery-cups-1200.webp 1200w", alt: "Стаканчики с рисунками БА" },
-  { src: "/images/hero-mobile-480.webp", srcSet: "/images/hero-mobile-480.webp 480w, /images/hero-mobile-768.webp 768w", alt: "Футболка БА с иллюстрациями в ресторане" },
   { src: "/images/story-kitchen-320.webp", srcSet: "/images/story-kitchen-240.webp 240w, /images/story-kitchen-320.webp 320w, /images/story-kitchen-560.webp 560w", alt: "Семейная кухня ресторана БА" },
   { src: "/images/story-portrait-320.webp", srcSet: "/images/story-portrait-240.webp 240w, /images/story-portrait-320.webp 320w, /images/story-portrait-560.webp 560w, /images/story-portrait-800.webp 800w", alt: "Девушка в светлой шапке и очках на фоне гор Манжерока" },
+  { src: "/images/gallery-cups-800.webp", srcSet: "/images/gallery-cups-480.webp 480w, /images/gallery-cups-800.webp 800w, /images/gallery-cups-1200.webp 1200w", alt: "Стаканчики с рисунками БА" },
+  { src: "/images/hero-mobile-480.webp", srcSet: "/images/hero-mobile-480.webp 480w, /images/hero-mobile-768.webp 768w", alt: "Футболка БА с иллюстрациями в ресторане" },
   { src: "/images/story-rice-320.webp", srcSet: "/images/story-rice-240.webp 240w, /images/story-rice-320.webp 320w, /images/story-rice-560.webp 560w, /images/story-rice-800.webp 800w", alt: "Котлета на гриле с рисом в миске на снегу" },
   { src: "/images/cutlets-full-384.webp", srcSet: "/images/cutlets-full-384.webp 384w, /images/cutlets-full-640.webp 640w, /images/cutlets-full-960.webp 960w", alt: "Три котлетки на белой тарелке", cutout: true },
   { src: "/images/salmon-384.webp", srcSet: "/images/salmon-384.webp 384w, /images/salmon-640.webp 640w, /images/salmon-960.webp 960w", alt: "Филе лосося терияки на белой тарелке", cutout: true },
+  { src: "/images/gallery-dj-800.webp", srcSet: "/images/gallery-dj-480.webp 480w, /images/gallery-dj-800.webp 800w, /images/gallery-dj-1200.webp 1200w", alt: "Диджейский пульт среди снежных гор" },
   { src: "/images/winter-mobile-480.webp", srcSet: "/images/winter-mobile-480.webp 480w, /images/winter-mobile-768.webp 768w", alt: "Девушка в шапке БА на фоне снежных гор" },
   { src: "/images/hat-400.webp", srcSet: "/images/hat-240.webp 240w, /images/hat-400.webp 400w", alt: "Светлая шапка-капор от Ба", cutout: true },
   { src: "/images/mittens-400.webp", srcSet: "/images/mittens-240.webp 240w, /images/mittens-400.webp 400w", alt: "Тёмные варежки от Ба на шнурке", cutout: true },

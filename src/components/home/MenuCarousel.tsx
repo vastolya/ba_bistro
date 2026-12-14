@@ -52,6 +52,7 @@ export function MenuCarousel() {
     for (const animation of animations.current.values()) animation.cancel();
     animations.current.clear();
     dishRefs.current.forEach((d) => d?.classList.remove("is-moving"));
+    captionRefs.current.forEach((c) => c?.classList.remove("is-moving"));
   };
 
   useEffect(() => {
@@ -59,6 +60,34 @@ export function MenuCarousel() {
     const onChange = (e: MediaQueryListEvent) => e.matches && stopMotion();
     media.addEventListener("change", onChange);
     return () => media.removeEventListener("change", onChange);
+  }, []);
+
+  // Свайп двумя пальцами по тачпаду (горизонтальная прокрутка): один жест — одно блюдо.
+  // Слушатель не пассивный, чтобы горизонтальный жест не листал историю браузера.
+  const moveRef = useRef<(step: number) => void>(() => {});
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    let sum = 0;
+    let locked = false;
+    let idle: number | undefined;
+    const onWheel = (event: WheelEvent) => {
+      if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+      event.preventDefault();
+      // Жест закончился, когда события перестали приходить (инерция тоже часть жеста).
+      clearTimeout(idle);
+      idle = window.setTimeout(() => { sum = 0; locked = false; }, 220);
+      if (locked) return;
+      sum += event.deltaX;
+      if (Math.abs(sum) < 40) return;
+      locked = true;
+      moveRef.current(sum > 0 ? 1 : -1);
+    };
+    stage.addEventListener("wheel", onWheel, { passive: false });
+    return () => {
+      stage.removeEventListener("wheel", onWheel);
+      clearTimeout(idle);
+    };
   }, []);
 
   function move(step: number) {
@@ -73,6 +102,13 @@ export function MenuCarousel() {
     const animate = !reduced && typeof incoming.animate === "function";
     const outgoingTransform = animate && animations.current.has(outgoing) ? getComputedStyle(outgoing).transform : "none";
     const incomingTransform = animate && animations.current.has(incoming) ? getComputedStyle(incoming).transform : undefined;
+    const captionOut = captionRefs.current[outIndex];
+    const captionIn = captionRefs.current[inIndex];
+    // Подпись, прерванная на полпути, продолжает с того места, где была.
+    const captionFrom = (el: HTMLElement | null | undefined) =>
+      el && animate && animations.current.has(el) ? { transform: getComputedStyle(el).transform, opacity: getComputedStyle(el).opacity } : undefined;
+    const captionOutFrom = captionFrom(captionOut);
+    const captionInFrom = captionFrom(captionIn);
 
     stopMotion();
     activeRef.current = inIndex;
@@ -81,7 +117,8 @@ export function MenuCarousel() {
     if (!animate) return;
 
     // Оба конца движения — за пределами сцены, даже когда тарелка наклонена.
-    const travel = step * stage.clientWidth * 1.08;
+    // Сцена может быть уже экрана: тарелка уезжает ещё и на ширину поля сбоку.
+    const travel = step * (stage.clientWidth * 1.08 + Math.max(0, stage.getBoundingClientRect().left));
     const dip = Math.min(36, stage.clientWidth * 0.055);
     stage.classList.remove("is-switching");
     requestAnimationFrame(() => stage.classList.add("is-switching"));
@@ -112,11 +149,35 @@ export function MenuCarousel() {
       if (animations.current.get(incoming) === enter) animations.current.delete(incoming);
     };
 
-    captionRefs.current[inIndex]?.animate(
-      [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }],
-      { duration: 320, delay: 300, easing, fill: "backwards" },
-    );
+    // Заголовок и описание уезжают вслед за тарелкой: в ту же сторону, но короче и с растворением.
+    const shift = step * Math.min(220, stage.clientWidth * 0.22);
+    if (captionOut) {
+      captionOut.classList.add("is-moving");
+      const out = captionOut.animate(
+        [captionOutFrom ?? { transform: "none", opacity: 1 }, { transform: `translateX(${-shift}px)`, opacity: 0 }],
+        { duration: 480, easing: "cubic-bezier(.36, .05, .56, .97)", fill: "forwards" },
+      );
+      animations.current.set(captionOut, out);
+      out.onfinish = () => {
+        if (animations.current.get(captionOut) !== out) return;
+        captionOut.classList.remove("is-moving");
+        animations.current.delete(captionOut);
+        out.cancel();
+      };
+    }
+    if (captionIn) {
+      const into = captionIn.animate(
+        [captionInFrom ?? { transform: `translateX(${shift}px)`, opacity: 0 }, { transform: "none", opacity: 1 }],
+        { duration: 640, delay: captionInFrom ? 0 : 220, easing, fill: "backwards" },
+      );
+      animations.current.set(captionIn, into);
+      into.onfinish = () => {
+        if (animations.current.get(captionIn) === into) animations.current.delete(captionIn);
+      };
+    }
   }
+
+  useEffect(() => { moveRef.current = move; });
 
   return (
     <section className="menu screen" aria-labelledby="menu-title" aria-roledescription="карусель">
@@ -125,7 +186,8 @@ export function MenuCarousel() {
         className="menu-stage"
         ref={stageRef}
         onPointerDown={(event) => {
-          if (!event.isPrimary || event.pointerType === "mouse" || (event.target as HTMLElement).closest("button")) return;
+          // Тянуть можно и пальцем, и мышью (левой кнопкой).
+          if (!event.isPrimary || event.button !== 0 || (event.target as HTMLElement).closest("button")) return;
           gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
           event.currentTarget.setPointerCapture(event.pointerId);
         }}
@@ -189,16 +251,17 @@ export function MenuCarousel() {
       </div>
       <div className="menu-copy">
         {dishes.map((dish, i) => (
-          <div key={dish.id} className="dish-caption" data-caption={dish.id} hidden={i !== active} ref={(el) => { captionRefs.current[i] = el; }}>
+          <div key={dish.id} className="dish-caption" data-caption={dish.id} aria-hidden={i !== active || undefined} ref={(el) => { captionRefs.current[i] = el; }}>
             <h3>{dish.title}</h3>
             <p>
               {dish.lines[0]}
               <br />
               {dish.lines[1]}
             </p>
+            {/* Обводка — внутри подписи, чтобы уезжать вместе с заголовком. */}
+            <img className="dish-circle" src="/images/dish-circle.svg" alt="" width={2461} height={582} loading="lazy" />
           </div>
         ))}
-        <img className="dish-circle" src="/images/dish-circle.svg" alt="" width={2461} height={582} loading="lazy" />
       </div>
       <p className="menu-end mt-6 text-center">
         <Link href="/menu" className="hand-link">

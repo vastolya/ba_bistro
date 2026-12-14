@@ -1,7 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- арт-директорская вёрстка прототипа: свои srcset и <picture> */
 import Link from "next/link";
 import { MenuCarousel } from "@/components/home/MenuCarousel";
-import { PattyBlock } from "@/components/home/PattyBlock";
 import { TugOfPatty } from "@/components/home/TugOfPatty";
 import { Gallery } from "@/components/home/Gallery";
 import { EventsBlock } from "@/components/home/EventsBlock";
@@ -74,35 +73,11 @@ export default function HomePage() {
             </div>
           </div>
         </div>
-        <div className="screen">
-          <div className="intro-frame">
-            <div className="stories">
-              <figure>
-                <img src="/images/story-kitchen-320.webp" srcSet="/images/story-kitchen-240.webp 240w, /images/story-kitchen-320.webp 320w, /images/story-kitchen-560.webp 560w" sizes="(max-width: 700px) 28vw, 19vw" width={320} height={559} alt="Семейная кухня ресторана БА" loading="lazy" decoding="async" />
-                <figcaption>Ба ждёт, всё готово!</figcaption>
-              </figure>
-              <figure>
-                <img src="/images/story-portrait-320.webp" srcSet="/images/story-portrait-240.webp 240w, /images/story-portrait-320.webp 320w, /images/story-portrait-560.webp 560w, /images/story-portrait-800.webp 800w" sizes="(max-width: 700px) 28vw, 19vw" width={320} height={559} alt="Девушка в светлой шапке и очках на фоне гор Манжерока" loading="lazy" decoding="async" />
-                <figcaption>
-                  Катайся, веселись <br className="wide-break" />
-                  (шапку не забудь)!
-                </figcaption>
-              </figure>
-              <figure>
-                <img src="/images/story-rice-320.webp" srcSet="/images/story-rice-240.webp 240w, /images/story-rice-320.webp 320w, /images/story-rice-560.webp 560w, /images/story-rice-800.webp 800w" sizes="(max-width: 700px) 28vw, 19vw" width={320} height={559} alt="Котлета на гриле с рисом в миске на снегу" loading="lazy" decoding="async" />
-                <figcaption>
-                  Приходи есть <br className="wide-break" />и согреваться!
-                </figcaption>
-              </figure>
-              <img className="runner" src="/images/running-ba.svg" alt="" width={337} height={238} loading="lazy" decoding="async" />
-            </div>
-          </div>
-        </div>
       </section>
 
-      <PattyBlock />
-
       <MenuCarousel />
+
+      <Gallery />
 
       <EventsBlock />
 
@@ -170,8 +145,6 @@ export default function HomePage() {
         </nav>
         </div>
       </section>
-
-      <Gallery />
 
       <JsonLd data={restaurantJsonLd()} />
     </main>

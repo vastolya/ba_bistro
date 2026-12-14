@@ -35,14 +35,14 @@ const MODELS = [
   },
 ];
 
-/** Блок «Покрути миску» после интро: первые две модели по бокам от текста, остальные — рядом по центру под ним. */
+/** Блок «Покрути миску» на странице меню, под шапкой: первые две модели по бокам от текста, остальные — рядом по центру под ним. */
 export function PattyBlock() {
   const models = MODELS.filter((m) => existsSync(path.join(process.cwd(), "public", m.src)));
   if (models.length === 0) return null;
   const [left, right, ...rest] = models;
 
   return (
-    <section aria-labelledby="patty-title" className="screen overflow-hidden px-4 py-12 sm:px-8">
+    <section aria-labelledby="patty-title" className="overflow-hidden px-4 py-12 sm:px-8">
       <div className="mx-auto grid max-w-[85rem] gap-y-6">
         <div className="grid grid-cols-2 items-center gap-x-4 gap-y-6 md:grid-cols-4 md:gap-x-8">
           <h2

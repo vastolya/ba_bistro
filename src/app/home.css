@@ -162,35 +162,6 @@
   width: calc(2031 * var(--u));
   transform: rotate(1.77deg);
 }
-.stories {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: .92cqw;
-  width: 58.35cqw;
-  margin: 8.6cqw 0 0 21.35cqw;
-}
-.stories figure > img {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1233 / 2153;
-  object-fit: cover;
-}
-.stories figure:nth-child(2) > img { object-position: 50% 42%; }
-.stories figcaption {
-  margin-top: .75cqw;
-  font-size: max(.7rem, 1.15cqw);
-  line-height: 1;
-  letter-spacing: .01em;
-}
-.runner {
-  position: absolute;
-  left: 100%;
-  top: 17.15cqw;
-  width: 17.55cqw;
-  height: auto;
-  transform: scaleX(-1);
-}
 
 .menu { position: relative; padding-bottom: 8.8cqw; }
 /* Заголовок секции главной («Что будешь?», «Что будет у Ба», «Галерея»): рукописный, по центру. */
@@ -215,6 +186,10 @@
   -webkit-user-select: none;
   user-select: none;
 }
+@media (pointer: fine) {
+  .menu-stage { cursor: grab; }
+  .menu-stage:active { cursor: grabbing; }
+}
 .menu-stage img { max-inline-size: none; height: auto; pointer-events: none; }
 .cat {
   position: absolute;
@@ -226,6 +201,20 @@
   pointer-events: none;
 }
 .cat > img { width: 100%; }
+/* Линии стола, продолженные за края рисунка: на десктопе сцена уже экрана, и стол всё равно идёт от края до края. */
+.table-lines {
+  position: absolute;
+  top: 0;
+  width: calc(3000 / 2125 * 100%);
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: #1f1f1f;
+  stroke-width: 10;
+  stroke-linecap: round;
+}
+.table-lines-left { right: 100%; }
+.table-lines-right { left: 100%; }
 /* Зрачки поверх рисунка: тот же viewBox, поэтому совпадают с глазами при любом размере. */
 .cat-pupils {
   position: absolute;
@@ -239,7 +228,7 @@
   inset: 0;
   pointer-events: none;
   /* Follow the foreground edge of the new drawing while the two plates move. */
-  clip-path: polygon(0 51.57%, 6% 51.84%, 8.8% 52.35%, 13.7% 52.55%, 20% 53.28%, 22% 53.85%, 29% 53.56%, 31% 53.91%, 38.7% 53.77%, 42% 54.35%, 46% 54.96%, 50% 56.4%, 52.7% 56.85%, 59% 56.87%, 65% 57.62%, 72% 58.46%, 79% 60.2%, 81% 60.2%, 89% 61.43%, 96% 62.47%, 100% 62.9%, 100% 100%, 0 100%);
+  clip-path: polygon(-300% 51.5%, 0 51.57%, 6% 51.84%, 8.8% 52.35%, 13.7% 52.55%, 20% 53.28%, 22% 53.85%, 29% 53.56%, 31% 53.91%, 38.7% 53.77%, 42% 54.35%, 46% 54.96%, 50% 56.4%, 52.7% 56.85%, 59% 56.87%, 65% 57.62%, 72% 58.46%, 79% 60.2%, 81% 60.2%, 89% 61.43%, 96% 62.47%, 100% 62.9%, 400% 62.9%, 400% 100%, -300% 100%);
 }
 .dish {
   position: absolute;
@@ -280,7 +269,11 @@
   padding-top: calc(84 * var(--u));
   text-align: center;
   translate: calc(29.5 * var(--u)) 0;
+  /* Подписи лежат в одной ячейке: уходящая видна, пока уезжает, и не сдвигает приходящую. */
+  display: grid;
 }
+.dish-caption { position: relative; grid-area: 1 / 1; }
+.dish-caption[aria-hidden="true"]:not(.is-moving) { visibility: hidden; }
 .dish-caption h3 {
   font-size: calc(357.707 * var(--u));
   line-height: 1.1;
@@ -296,7 +289,7 @@
 }
 .dish-circle {
   position: absolute;
-  top: calc(-10.5 * var(--u));
+  top: calc(-94.5 * var(--u)); /* −10.5 от верха блока, минус его отступ 84 */
   left: 50%;
   translate: -50% 0;
   width: calc(2461 * var(--u));
@@ -519,9 +512,6 @@
   }
   .intro-tagline { margin-top: 0; grid-column: 1 / -1; justify-self: end; max-width: 13em; white-space: normal; }
   .intro-tagline img { bottom: -.53em; right: -.2em; width: 115%; }
-  .stories { width: 100%; gap: 3%; margin-left: 0; margin-top: clamp(2.5rem, 10cqw, 5rem); }
-  .stories figcaption { margin-top: .65rem; line-height: 1.12; }
-  .runner { left: auto; right: 0; top: auto; bottom: -2.2rem; width: 12%; }
   .menu { padding-bottom: clamp(2.75rem, 12cqw, 5rem); }
   .home-heading { font-size: clamp(1.75rem, 7.5cqw, 3.5rem); }
   .menu-stage { margin-top: 1.6rem; }
@@ -529,7 +519,7 @@
   .menu-copy { min-height: 0; padding-top: .28rem; }
   .dish-caption h3 { font-size: clamp(1.375rem, 6cqw, 2.5rem); }
   .dish-caption p { margin-top: max(1.1rem, 4cqw); line-height: 1.15; }
-  .dish-circle { top: -.15rem; width: clamp(9.25rem, 41cqw, 16rem); height: clamp(2rem, 9.7cqw, 3.8rem); }
+  .dish-circle { top: -.43rem; /* −.15rem от верха блока, минус отступ .28rem */ width: clamp(9.25rem, 41cqw, 16rem); height: clamp(2rem, 9.7cqw, 3.8rem); }
   .winter-cover { aspect-ratio: 1 / .92; }
   .winter-cover h2 { top: 52%; font-size: clamp(1.25rem, 5.95cqw, 2rem); }
   .winter-cover #winter-title { bottom: 10%; font-size: clamp(1.875rem, 10cqw, 4rem); }
@@ -553,22 +543,22 @@
   .hero .cover-photo img { animation: settle-photo 1050ms var(--ease-out-soft) both; }
   .hero .hero-slogan, .hero-wordmark { animation: settle-cover 700ms var(--ease-out-soft) both; }
   .hero-wordmark { animation-delay: 90ms; }
-  .carousel-button, .stories figure > img, .product-photo { transition: transform 360ms var(--ease-out-soft), background-color 240ms ease; }
+  .carousel-button, .product-photo { transition: transform 360ms var(--ease-out-soft); }
+  .carousel-button img { transition: translate 360ms var(--ease-out-soft); }
   .carousel-button:active { transform: scale(.88); }
   .menu-stage.is-switching .cat { animation: cat-nudge 580ms var(--ease-out-soft); }
   @media (hover: hover) {
-    .carousel-button:hover { background: rgb(31 31 31 / .065); transform: scale(1.08); }
-    .stories figure:hover > img { transform: translateY(-.22rem); }
+    /* Стрелка на ховере отъезжает в свою сторону. translate не трогает зеркалящий transform у «вперёд». */
+    .carousel-button.prev:not([aria-disabled="true"]):hover img { translate: -14% 0; }
+    .carousel-button.next:not([aria-disabled="true"]):hover img { translate: 14% 0; }
     .product:hover .product-photo { transform: translateY(-.35rem) rotate(-3deg); }
   }
   @supports (animation-timeline: view()) and (animation-range: entry) {
-    .stories figure, .winter-cover #winter-title, .hours-bubble {
+    .winter-cover #winter-title, .hours-bubble {
       animation: arrive auto linear both;
       animation-timeline: view();
       animation-range: entry 3% cover 25%;
     }
-    .stories figure:nth-child(2) { animation-range: entry 8% cover 29%; }
-    .stories figure:nth-child(3) { animation-range: entry 13% cover 33%; }
   }
 }
 @keyframes settle-photo { from { transform: scale(1.045); } to { transform: scale(1); } }
@@ -583,7 +573,7 @@
 /*
  * Экраны — только на десктопе (шире 700 px): главная листается экранами, как презентация
  * (CSS scroll snap, без JS). Каждый .screen — ровно один экран; блок выше экрана прокручивается внутри своего снапа.
- * Порядок: обложка · «Эй, идите…» · сторис · 3D-тарелки · меню · события · «Утеплиться» · мерч · часы · галерея+подвал.
+ * Порядок: обложка · «Эй, идите…» · меню · галерея · события · «Утеплиться» · мерч · часы+подвал.
  *
  * На телефоне — обычная прокрутка, секции идут плотно, как в прототипе:
  * растянутые на высоту экрана короткие секции оставляли на узком экране большие пустоты.
@@ -617,15 +607,32 @@
     justify-content: center;
   }
 
+  /* Сцена с котом — не шире 127 % высоты экрана, иначе кот огромный; линии стола продолжены до краёв (.table-lines).
+     Сверху — отступ, чтобы кот стоял под заголовком на том же расстоянии, что и при сцене во всю ширину
+     (верх кота — 11.61 % ширины сцены). */
+  /* Стрелки — за краями сцены, подальше от тарелки (по бокам от сцены есть поле). Когда сцена во всю ширину
+     и поля нет, стрелка не уходит за экран: от края — не меньше половины кнопки. --side — поле сбоку от сцены. */
+  .menu-stage .carousel-button {
+    --side: calc((100vw - 100%) / 2);
+    --half: max(22px, calc(241.5 * var(--u)));
+  }
+  .menu-stage .carousel-button.prev { left: max(-4%, calc(var(--half) - var(--side))); }
+  .menu-stage .carousel-button.next { left: min(104%, calc(100% - var(--half) + var(--side))); }
+  .menu-stage {
+    --stage-w: min(100%, 127svh);
+    width: var(--stage-w);
+    margin: calc(.1161 * (100% - var(--stage-w))) auto 0;
+  }
   /* Меню: сцена с котом во всю ширину (линии стола касаются краёв экрана), поэтому она выше экрана.
      Два снапа: начало блока (заголовок и кот) и его конец (тарелка, подпись, «Всё меню»). */
-  .menu-end { scroll-snap-align: end; scroll-snap-stop: always; }
-  /* Рукописный заголовок выступает над строкой — отступ, чтобы на своём экране он не обрезался. */
-  .menu.screen { padding-top: 2.5rem; }
+  .menu-end { scroll-snap-align: end; scroll-snap-stop: always; scroll-margin-bottom: 14svh; }
+  /* Рукописный заголовок выступает над строкой — отступ сверху, чтобы на своём экране он не обрезался.
+     Под «Всё меню» — воздух: второй снап ставит кнопку выше края экрана (scroll-margin) ровно на нижний
+     отступ блока, так что до снапа галереи остаётся целый экран прокрутки. */
+  .menu.screen { padding-top: 2.5rem; padding-bottom: 14svh; }
   .menu.screen > .home-heading { top: 2.5rem; }
 
   .intro { padding-block: 0; }
-  .intro .stories { margin-top: 0; }
   /* Интро масштабируется от ширины своей рамки (cqw и --u считаются от ближайшего контейнера).
      Рамка не шире 165 высот экрана: на широком и невысоком окне композиция не упирается в края. */
   .intro-frame { container-type: inline-size; width: min(100%, 165svh); margin-inline: auto; }
