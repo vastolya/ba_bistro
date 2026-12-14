@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { HandUnderline } from "../HandUnderline";
 import { getUpcomingEvents } from "@/content/events";
 import { EventCard } from "../EventCard";
 import { Illustration } from "../Illustration";
@@ -22,7 +23,7 @@ export async function EventsBlock() {
       <div className="mx-auto w-full max-w-[85rem]">
         <header className="relative mb-10 text-center md:mb-14">
           <h2 id="events-title" className="home-heading">Что будет у&nbsp;Ба</h2>
-          <Link href="/sobytiya" className="hand-link mt-4">Все события</Link>
+          <Link href="/sobytiya" className="hand-link mt-4">Все события<HandUnderline /></Link>
           <Illustration
             name="two-characters-with-plate"
             reveal

@@ -169,21 +169,48 @@
   font-family: var(--font-hand);
   font-size: clamp(1.5rem, 2.5vw, 2rem);
   line-height: 1.2;
-  background: url("/images/tagline-underline.svg") no-repeat left 100% / 100% 0.35em;
+  position: relative;
   padding-bottom: 0.3em;
-  /* линия видна всегда (это признак ссылки); при наведении перерисовывается слева направо */
-  @media (hover: hover) {
-    &:hover { animation: hand-link-redraw 520ms cubic-bezier(0.55, 0.1, 0.35, 1); }
+  /* Линия — <HandUnderline /> внутри ссылки. Видна всегда (это признак ссылки);
+     при наведении старая стирается, затем пером рисуется другая случайная. */
+  & > svg {
+    position: absolute;
+    left: -3%;
+    bottom: -0.05em;
+    width: 106%;
+    height: 0.45em;
+    overflow: visible;
+    pointer-events: none;
   }
-  &:focus-visible { animation: hand-link-redraw 520ms cubic-bezier(0.55, 0.1, 0.35, 1); }
+  & > svg path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 0;
+  }
+  /* сначала старая линия стирается (быстро, как в шапке), потом рисуется новая */
+  & > svg path.is-erasing {
+    animation: hand-link-erase 220ms ease-in both;
+  }
+  & > svg path.is-drawing {
+    animation: hand-link-draw 520ms cubic-bezier(0.55, 0.1, 0.35, 1) both;
+  }
   @media (prefers-reduced-motion: reduce) {
-    &:hover, &:focus-visible { animation: none; }
+    & > svg path.is-erasing, & > svg path.is-drawing { animation: none; }
   }
 }
 
-@keyframes hand-link-redraw {
-  from { background-size: 0% 0.35em; }
-  to   { background-size: 100% 0.35em; }
+@keyframes hand-link-erase {
+  from { stroke-dashoffset: 0; }
+  to   { stroke-dashoffset: 1.05; }
+}
+
+@keyframes hand-link-draw {
+  from { stroke-dashoffset: 1.05; }
+  to   { stroke-dashoffset: 0; }
 }
 
 /*

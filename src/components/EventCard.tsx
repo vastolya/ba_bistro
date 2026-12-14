@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- обложки событий уже в webp; из админки пойдут через next/image */
 import Link from "next/link";
+import { HandUnderline } from "./HandUnderline";
 import { formatEventDate, formatEventDay, type BaEvent } from "@/content/events";
 
 type Props = {
@@ -19,7 +20,7 @@ export function EventCard({ event, layout = "column", headingLevel = "h3" }: Pro
   const row = layout === "row";
 
   return (
-    <article className={`group relative flex h-full flex-col overflow-hidden bg-paper ${row ? "sm:flex-row" : ""}`}>
+    <article data-hand-trigger className={`group relative flex h-full flex-col overflow-hidden bg-paper ${row ? "sm:flex-row" : ""}`}>
       <div className={`shrink-0 overflow-hidden ${row ? "sm:w-[42%]" : ""}`}>
         <img
           src={event.image.src}
@@ -49,6 +50,7 @@ export function EventCard({ event, layout = "column", headingLevel = "h3" }: Pro
           <span className="hand-link whitespace-nowrap" aria-hidden="true">
             Подробнее{" "}
             <span className="inline-block transition-transform duration-300 ease-out-soft group-hover:translate-x-1.5">→</span>
+            <HandUnderline />
           </span>
         </div>
       </div>

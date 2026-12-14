@@ -2,6 +2,7 @@
 /* eslint-disable @next/next/no-img-element -- фото уже нарезаны под srcset, как в прототипе */
 
 import Link from "next/link";
+import { HandUnderline } from "../HandUnderline";
 import { useEffect, useRef, useState } from "react";
 import { CatAtTable } from "./CatAtTable";
 
@@ -266,6 +267,7 @@ export function MenuCarousel() {
       <p className="menu-end mt-6 text-center">
         <Link href="/menu" className="hand-link">
           Всё меню
+          <HandUnderline />
         </Link>
       </p>
       <p className="visually-hidden" role="status" aria-atomic="true">{status}</p>

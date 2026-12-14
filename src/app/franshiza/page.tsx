@@ -1,3 +1,4 @@
+import { HandUnderline } from "@/components/HandUnderline";
 import { Illustration } from "@/components/Illustration";
 import { LeadForm } from "@/components/LeadForm";
 import { Slide } from "@/components/franchise/Slide";
@@ -54,7 +55,7 @@ function CoverSlide() {
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-6">
             <a href="#zayavka" className="hand-button">Оставить заявку</a>
-            <a href="#chto-takoe-ba" className="hand-link">Листайте вниз ↓</a>
+            <a href="#chto-takoe-ba" className="hand-link">Листайте вниз ↓<HandUnderline /></a>
           </div>
         </div>
         <Illustration name="grandma-moving" priority className="mx-auto w-full max-w-[34rem]" />
