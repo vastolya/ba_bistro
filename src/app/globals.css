@@ -56,15 +56,15 @@
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
- * Зерно старой плёнки на фоне модалки события (за карточкой). Тайл шума —
+ * Зерно старой плёнки на фоне фирменного окна HandDialog (за листом). Тайл шума —
  * SVG feTurbulence: матрица оставляет только тёмные крупинки с разной
  * прозрачностью, остальное прозрачно, поэтому фон не сереет. Слой больше окна и
  * прыгает по случайным точкам рывками (steps) ~12 кадров в секунду — как зерно,
  * которое «кипит» на кинопленке. Двигается translate, это дёшево для браузера.
- * Карточка (.event-modal-stage идёт позже в DOM) лежит поверх и остаётся
+ * Лист (.hand-dialog-stage идёт позже в DOM) лежит поверх и остаётся
  * чистой. При reduced motion зерно стоит на месте.
  * ────────────────────────────────────────────────────────────────────────── */
-.event-modal::before {
+.hand-dialog::before {
   content: "";
   position: absolute;
   inset: -8rem;
@@ -73,7 +73,7 @@
   opacity: .09; /* сила зерна: больше — грубее плёнка; кадры ниже мерцают около неё. */
 }
 @media (prefers-reduced-motion: no-preference) {
-  .event-modal::before { animation: film-grain .8s steps(1) infinite; }
+  .hand-dialog::before { animation: film-grain .8s steps(1) infinite; }
 }
 @keyframes film-grain {
   0%   { translate: 0 0;           opacity: .09; }
@@ -406,14 +406,12 @@
   to { opacity: 0; translate: 0 120%; rotate: 2deg; }
 }
 
-/* ─── Событие модалкой (EventModal) ─────────────────────────────────────────────
- * Как просмотр фото в галерее: размытый фон с зерном, карточка по центру всплывает.
- * Окно всегда в высоту экрана: карточка не выше экрана минус поля. Шире 768 px — фото слева
- * во всю высоту, текст справа; уже — невысокое фото сверху. Если текст всё же не влез
- * (очень низкий экран), прокручивается только колонка с текстом, а не окно.
+/* ─── Фирменное окно (HandDialog): событие, просмотр фото ────────────────────────
+ * Белая пелена с зерном и размытием, лист по центру всплывает. Лист не выше экрана минус поля.
+ * Раскладку содержимого задаёт класс окна: .event-modal (ниже), .lightbox (home.css).
  * ───────────────────────────────────────────────────────────────────────────── */
-html:has(.event-modal[open]) { overflow: hidden; }
-.event-modal {
+html:has(.hand-dialog[open]) { overflow: hidden; }
+.hand-dialog {
   position: fixed;
   inset: 0;
   width: 100%;
@@ -428,8 +426,8 @@ html:has(.event-modal[open]) { overflow: hidden; }
   color: var(--color-ink);
   overflow: hidden;
 }
-.event-modal::backdrop { background: transparent; }
-.event-modal-stage {
+.hand-dialog::backdrop { background: transparent; }
+.hand-dialog-stage {
   position: absolute;
   inset: 0;
   display: grid;
@@ -437,15 +435,13 @@ html:has(.event-modal[open]) { overflow: hidden; }
   padding: 1.5rem;
 }
 /*
- * Рамка (.event-modal-frame) — лист с контуром от руки (тот же штрих, что у кнопок и баннера cookie)
- * и тень по форме листа. Карточка внутри обрезана маской той же формы: фото заходит под край
- * и режется по нарисованному контуру. Контур — поверх карточки (::after), крестик —
- * в правом верхнем углу, поверх всего. flex, а не grid: колонки тянутся на высоту карточки, ограниченную
- * max-height, — и текст прокручивается внутри.
+ * Рамка (.hand-dialog-frame) — лист с контуром от руки (тот же штрих, что у кнопок и баннера cookie)
+ * и тень по форме листа. Лист внутри обрезан маской той же формы: фото заходит под край
+ * и режется по нарисованному контуру (штрих не масштабируется, поэтому подходит листу любых пропорций).
+ * Контур — поверх листа (::after), крестик — в правом верхнем углу, поверх всего.
  */
-.event-modal-frame {
+.hand-dialog-frame {
   position: relative;
-  width: min(100%, 62rem);
   filter: drop-shadow(0 1.25rem 2rem rgb(31 31 31 / .16));
   &::after {
     content: "";
@@ -455,13 +451,19 @@ html:has(.event-modal[open]) { overflow: hidden; }
     pointer-events: none;
   }
 }
-.event-modal-card {
-  display: flex;
+.hand-dialog-card {
   max-height: calc(100dvh - 3rem);
   background: var(--color-paper);
   mask: url("/images/modal-mask.svg") center / 100% 100% no-repeat;
-  &:focus { outline: none; } /* фокус ставится на карточку при открытии — рамка тут не нужна */
+  &:focus { outline: none; } /* фокус ставится на лист при открытии — рамка тут не нужна */
 }
+/*
+ * Событие: шире 768 px — фото слева во всю высоту, текст справа; уже — невысокое фото сверху.
+ * flex, а не grid: колонки тянутся на высоту листа, ограниченную max-height, — и текст прокручивается
+ * внутри, если не влез (очень низкий экран), а не всё окно.
+ */
+.event-modal .hand-dialog-frame { width: min(100%, 62rem); }
+.event-modal .hand-dialog-card { display: flex; }
 .event-modal-photo {
   display: block;
   flex: 1 1 0;
@@ -508,7 +510,7 @@ html:has(.event-modal[open]) { overflow: hidden; }
  * При наведении крестик пружинисто проворачивается на четверть оборота: перелетает, откатывается
  * и затихает (linear() — затухающее колебание); уводишь курсор — так же пружинит обратно.
  */
-.event-modal-close {
+.hand-dialog-close {
   position: absolute;
   z-index: 1; /* над контуром рамки (::after) */
   top: clamp(1rem, 1.6vw, 1.4rem);
@@ -543,17 +545,19 @@ html:has(.event-modal[open]) { overflow: hidden; }
     &:hover svg { rotate: 90deg; }
   }
 }
+/* Просмотр фото: крестик всегда над листом — на тёмном фото штрихи потерялись бы (остальное — в home.css, .lightbox). */
+.lightbox .hand-dialog-close { top: -3.4rem; right: -.6rem; }
 @media (max-width: 767px) {
-  .event-modal-stage { padding: 3.25rem .75rem .75rem; place-items: end center; }
-  .event-modal-frame { width: 100%; }
-  .event-modal-card {
+  /* на телефоне крестик — над листом, справа (на листе сверху фото — на нём крестик не виден) */
+  .hand-dialog-close { top: -3.1rem; right: .5rem; }
+  .event-modal .hand-dialog-stage { padding: 3.25rem .75rem .75rem; place-items: end center; }
+  .event-modal .hand-dialog-frame { width: 100%; }
+  .event-modal .hand-dialog-card {
     flex-direction: column;
     max-height: calc(100dvh - 4rem);
   }
   .event-modal-photo { flex: none; height: clamp(7rem, 22dvh, 14rem); }
   .event-modal-body { flex: 1 1 auto; padding: 1.25rem 1.25rem 1.25rem; }
-  /* на телефоне сверху фото — крестик над листом, справа, как в просмотре фото галереи */
-  .event-modal-close { top: -3.1rem; right: .5rem; }
   .event-modal-title { padding-right: 0; }
 }
 
@@ -595,19 +599,19 @@ html:has(.event-modal[open]) { overflow: hidden; }
 }
 @media (prefers-reduced-motion: no-preference) {
   /* display/overlay с allow-discrete держат окно видимым, пока идёт анимация закрытия. */
-  .event-modal {
+  .hand-dialog {
     opacity: 0;
     transition: opacity 280ms var(--ease-out-soft), display 280ms allow-discrete, overlay 280ms allow-discrete;
   }
-  .event-modal[open] { opacity: 1; }
-  .event-modal-frame {
+  .hand-dialog[open] { opacity: 1; }
+  .hand-dialog-frame {
     translate: 0 1.5rem;
     scale: .96;
     transition: translate 420ms var(--ease-out-soft), scale 420ms var(--ease-out-soft);
   }
-  .event-modal[open] .event-modal-frame { translate: 0 0; scale: 1; }
+  .hand-dialog[open] .hand-dialog-frame { translate: 0 0; scale: 1; }
   @starting-style {
-    .event-modal[open] { opacity: 0; }
-    .event-modal[open] .event-modal-frame { translate: 0 1.5rem; scale: .96; }
+    .hand-dialog[open] { opacity: 0; }
+    .hand-dialog[open] .hand-dialog-frame { translate: 0 1.5rem; scale: .96; }
   }
 }

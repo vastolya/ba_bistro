@@ -1,10 +1,10 @@
 /* eslint-disable @next/next/no-img-element -- арт-директорская вёрстка прототипа: свои srcset и <picture> */
-import Link from "next/link";
 import { MenuCarousel } from "@/components/home/MenuCarousel";
 import { TugOfPatty } from "@/components/home/TugOfPatty";
 import { Gallery } from "@/components/home/Gallery";
 import { EventsBlock } from "@/components/home/EventsBlock";
 import { MerchLine } from "@/components/home/MerchLine";
+import { HomeFinale } from "@/components/home/HomeFinale";
 import { JsonLd } from "@/components/JsonLd";
 import { pageMetadata, restaurantJsonLd } from "@/lib/seo";
 import { site } from "@/content/site";
@@ -101,32 +101,7 @@ export default function HomePage() {
 
       <Gallery />
 
-      <section className="footer-screen screen" aria-labelledby="hours-title">
-        <div className="footer">
-        <h2 id="hours-title" className="visually-hidden">Часы работы и контакты</h2>
-        <div className="hours">
-          <img className="hours-bubble" src="/images/hours-outline.svg" alt="" width={3361} height={2443} loading="lazy" />
-          {site.hours.map((h) => (
-            <p key={h.label} className="hours-days">{h.label}</p>
-          ))}
-          <p className="hours-time">
-            {site.hours[0].opens} – {site.hours[0].closes}
-          </p>
-          <p className="hours-wordmark">
-            <span>Ба</span>Ресторан
-          </p>
-          <img className="grandma" src="/images/grandma.svg" alt="" width={692} height={1027} loading="lazy" />
-        </div>
-        <nav className="footer-notes" aria-label="Гостям и партнёрам">
-          <Link href="/franshiza">Франшиза</Link>
-          <Link href="/partneram">Партнерам</Link>
-          <Link href="/kak-najti" className="directions">
-            Как попасть?
-            <img src="/images/directions.svg" alt="" width={439} height={65} loading="lazy" />
-          </Link>
-        </nav>
-        </div>
-      </section>
+      <HomeFinale />
 
       <JsonLd data={restaurantJsonLd()} />
     </main>

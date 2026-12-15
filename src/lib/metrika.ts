@@ -1,5 +1,5 @@
 /** Цели Метрики из КП: звонок, адрес и маршрут, мессенджеры/соцсети, заявки. */
-export type Goal = "phone_click" | "route_click" | "map_open" | "messenger_click" | "franchise_lead" | "partner_lead";
+export type Goal = "phone_click" | "route_click" | "map_open" | "messenger_click" | "franchise_lead" | "partner_lead" | "job_application";
 
 type Ym = (id: number, method: string, ...args: unknown[]) => void;
 

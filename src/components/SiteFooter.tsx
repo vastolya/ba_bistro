@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { fullAddress, nav, site, yandexRouteUrl } from "@/content/site";
+import { fullAddress, nav, secondaryNav, site, yandexRouteUrl } from "@/content/site";
 import { GoalLink } from "./GoalLink";
 
 export function SiteFooter() {
@@ -28,7 +28,7 @@ export function SiteFooter() {
         <nav aria-label="Разделы сайта">
           <ul className="grid gap-2 text-small uppercase tracking-wide">
             <li><Link href="/" className="hover:opacity-60">Главная</Link></li>
-            {nav.map((item) => (
+            {[...nav, ...secondaryNav].map((item) => (
               <li key={item.href}>
                 <Link href={item.href} className="hover:opacity-60">{item.label}</Link>
               </li>

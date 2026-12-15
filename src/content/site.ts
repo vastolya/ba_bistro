@@ -23,8 +23,10 @@ export const site = {
   email: "hello@ba-restoran.ru", // TODO(заказчик)
   telegram: "https://t.me/ba_manzherok", // TODO(заказчик)
   address: {
-    street: "курорт «Манжерок», нижняя станция подъёмника", // TODO(заказчик): точный адрес
+    // Адрес подтверждён заказчиком 15.12.2026.
+    street: "микрорайон Курорт Манжерок, здание 19, строение 1",
     locality: "село Озёрное",
+    settlement: "Манжерокское сельское поселение",
     region: "Республика Алтай",
     district: "Майминский район",
     postalCode: "649113", // TODO: сверить
@@ -39,15 +41,23 @@ export const site = {
   social: [] as string[], // TODO(заказчик): ссылки на ВК, Telegram-канал — пойдут в sameAs
 } as const;
 
-export const fullAddress = `${site.address.region}, ${site.address.district}, ${site.address.locality}, ${site.address.street}`;
+/** Коротко, для глаз гостя: регион и район и так понятны. Полный — в fullAddress (Schema.org, «Как найти»). */
+export const shortAddress = `${site.address.locality}, ${site.address.street.replace("микрорайон Курорт Манжерок", "курорт «Манжерок»")}`;
+export const fullAddress = `${site.address.region}, ${site.address.district}, ${site.address.settlement}, ${site.address.locality}, ${site.address.street}`;
 
 export const yandexRouteUrl = `https://yandex.ru/maps/?rtext=~${site.geo.lat},${site.geo.lon}&rtt=auto`;
 export const yandexMapUrl = `https://yandex.ru/maps/?pt=${site.geo.lon},${site.geo.lat}&z=16&l=map`;
 
+/** Шапка — для гостей: еда, дорога, события и группы (корпоративы, банкеты — на странице «Партнёрам»). */
 export const nav = [
   { href: "/menu", label: "Меню" },
   { href: "/kak-najti", label: "Как найти" },
   { href: "/sobytiya", label: "События" },
   { href: "/partneram", label: "Партнёрам" },
+] as const;
+
+/** Не для гостей (бизнес и кандидаты) — только в подвале. */
+export const secondaryNav = [
   { href: "/franshiza", label: "Франшиза" },
+  { href: "/rabota", label: "Работа у нас" },
 ] as const;

@@ -74,7 +74,7 @@
   row-gap: 3cqw;
   padding-inline: calc(367 * var(--u)) calc(280 * var(--u));
 }
-.intro-tagline, .home-heading, .dish-caption h3, .winter-cover h2, .hours-time, .footer-notes {
+.intro-tagline, .home-heading, .dish-caption h3, .winter-cover h2 {
   font-family: var(--font-hand);
   font-weight: 400;
 }
@@ -92,8 +92,8 @@
   text-transform: uppercase;
   white-space: nowrap;
 }
-.welcome span, .intro-tagline span, .directions { position: relative; display: inline-block; }
-.welcome img, .intro-tagline img, .directions img {
+.welcome span, .intro-tagline span { position: relative; display: inline-block; }
+.welcome img, .intro-tagline img {
   position: absolute;
   pointer-events: none;
   max-width: none;
@@ -490,47 +490,156 @@
   overflow: visible;
   & path { stroke: var(--color-ink); stroke-width: 2.2; }
 }
-.footer { position: relative; margin: 3.08cqw 0 7cqw; }
-.hours {
+/*
+ * Финал (HomeFinale) — он же подвал. Тёмный экран, как у мерча. Сверху — три колонки на сетке галереи,
+ * снизу — «Ба ждёт!» во всю ширину уходит за низ кадра (зеркало «Ба, мне три!» на обложке),
+ * на буквах стоит Ба с пирогом.
+ */
+.finale {
+  --finale-gutter: clamp(2.75rem, 5.6cqw, 4.75rem);
+  /* размер надписи: от ширины, но не выше трети экрана — на широком и низком мониторе */
+  /* строка «Ба ждёт» (4,494 em) + зазор (0,1) + Ба (0,78) = 5,37 em: 17,5cqw — во всю ширину с полями по ~3 % */
+  --title-size: min(17.5cqw, 30svh);
+  --grandma-h: calc(var(--title-size) * 1.12);
   position: relative;
-  width: 51.36cqw;
-  aspect-ratio: 986 / 1040;
-  margin-left: 8.75cqw;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-top: clamp(2.5rem, 9svh, 6rem);
+  color: var(--color-paper);
+  background: var(--color-ink);
+  view-timeline: --finale;
+}
+.finale.screen { justify-content: space-between; }
+.finale-info {
+  box-sizing: border-box;
+  width: min(100%, 85rem);
+  margin-inline: auto;
+  padding-inline: var(--finale-gutter);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1.5rem, 3cqw, 3rem);
+}
+.finale-col { display: grid; align-content: start; justify-items: start; gap: .55rem; }
+.finale-label {
+  margin-bottom: .35rem;
+  font-family: var(--font-hand);
   font-weight: 400;
-  line-height: .96;
-  letter-spacing: -.03em;
+  font-size: clamp(1.25rem, 1.9cqw, 1.75rem);
+  line-height: 1;
+  color: var(--color-cream);
 }
-.hours > * { position: absolute; }
-.hours-bubble { width: 100%; height: auto; }
-.hours-days, .hours-time, .hours-wordmark { left: 38.3%; translate: -50% 0; white-space: nowrap; }
-.hours-days { top: 21.54%; font-size: max(.6875rem, 1.78cqw); text-transform: uppercase; }
-.hours-time { top: 26.47%; font-size: 5.35cqw; }
-.hours-wordmark {
-  display: grid;
-  gap: .95cqw;
-  top: 44.9%;
-  font-size: max(.5rem, 1.16cqw);
-  text-align: center;
+.finale-days {
+  font-size: .8125rem;
+  letter-spacing: .08em;
   text-transform: uppercase;
+  color: rgb(255 255 255 / .6);
 }
-.hours-wordmark span { font-size: max(.625rem, 1.78cqw); }
-.grandma { top: 71.03%; left: 19.27%; width: 20.59%; height: auto; }
-.footer-notes {
+.finale-time, .finale-phone {
+  font-family: var(--font-hand);
+  font-weight: 400;
+  line-height: 1.05;
+  white-space: nowrap;
+}
+.finale-time { font-size: clamp(2.25rem, 4.1cqw, 3.75rem); }
+.finale-phone {
+  font-size: clamp(1.75rem, 2.75cqw, 2.6rem);
+  color: inherit;
+  text-decoration: none;
+  transition: color 200ms ease;
+  &:hover { color: var(--color-cream); }
+}
+.finale-address {
+  max-width: 19em;
+  font-style: normal;
+  font-size: clamp(1rem, 1.2cqw, 1.1875rem);
+  line-height: 1.45;
+  color: rgb(255 255 255 / .75);
+}
+.finale-links { display: flex; flex-wrap: wrap; gap: .25em 1.4em; margin-top: .25rem; }
+.finale-status {
+  display: flex;
+  align-items: center;
+  gap: .45em;
+  font-family: var(--font-hand);
+  font-size: clamp(1.0625rem, 1.45cqw, 1.375rem);
+  color: rgb(255 255 255 / .6);
+  & svg { width: .65em; height: .65em; overflow: visible; }
+  & path { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+  &.is-open { color: var(--color-cream); }
+  &.is-open path { fill: currentColor; }
+}
+
+/* партнёрам и документы — тонкой строкой под колонками */
+.finale-meta {
+  grid-column: 1 / -1;
+  margin-top: clamp(1rem, 2cqw, 2rem);
+  padding-top: 1.1rem;
+  border-top: 1px solid rgb(255 255 255 / .12);
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1.6rem;
+  font-size: .8125rem;
+  line-height: 1.4;
+  color: rgb(255 255 255 / .5);
+  & a { color: inherit; text-decoration: none; transition: color 200ms ease; }
+  & a:hover { color: var(--color-paper); }
+  & span { margin-left: auto; }
+}
+/* место над буквами — под Ба и точки «Ё» */
+/* «Ба ждёт» и Ба одной строкой по центру, низом к краю экрана; сверху — место под рост Ба */
+.finale-bottom {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: calc(var(--title-size) * .1);
+  margin-top: clamp(1.5rem, 5svh, 4rem);
+}
+.finale-title {
+  margin-bottom: -.07em; /* низ букв уходит за край экрана */
+  font-size: var(--title-size);
+  font-weight: 900;
+  line-height: .76;
+  letter-spacing: -.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--color-cream);
+}
+/* Ба — восклицательный знак: ростом выше букв, ногами на той же линии, что и низ строки */
+.finale-ba {
+  position: relative;
+  flex: none;
+  height: var(--grandma-h);
+  aspect-ratio: 104.7 / 150.6;
+  margin-bottom: calc(var(--title-size) * -.02);
+}
+.finale-grandma {
+  display: block;
+  height: 100%;
+  background: var(--color-cream);
+  mask: url(/images/grandma.svg) center / contain no-repeat;
+}
+/* пар — только когда наводят на Ба: проявляется и тает плавно */
+.finale-steam {
   position: absolute;
-  top: 71.8%;
-  left: 49.6%;
-  translate: -50% 0;
-  display: grid;
-  justify-items: center;
-  gap: 1.63cqw;
-  font-size: 3.52cqw;
-  line-height: 1.04;
-  letter-spacing: .01em;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  opacity: 0;
+  transition: opacity 500ms ease;
+  & path {
+    fill: none;
+    stroke: var(--color-cream);
+    stroke-width: 9;
+    stroke-linecap: round;
+    opacity: .45; /* без анимаций — пар просто стоит */
+  }
 }
-.footer-notes a { color: inherit; text-decoration: none; }
-.footer-notes a:not(.directions) { opacity: .4; transition: opacity 200ms ease; }
-.footer-notes a:not(.directions):hover { opacity: 1; }
-.directions img { width: 110%; top: 53%; left: -5%; transform: rotate(7.2deg); }
+@media (hover: hover) {
+  .finale-ba:hover .finale-steam { opacity: 1; }
+}
 
 /* .events (блок «Что будет у Ба») стоит на той же сетке, что и галерея, — чтобы два блока рифмовались. */
 .gallery, .events {
@@ -699,39 +808,13 @@
   50% { opacity: .55; translate: -3px 0; }
 }
 
-/* Просмотр фото крупно (GalleryLightbox): карточка по центру, страница сзади размыта. */
-html:has(.lightbox[open]) { overflow: hidden; }
-.lightbox {
-  --lightbox-arrow: clamp(44px, 4.5vw, 64px);
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  max-width: none;
-  height: 100%;
-  max-height: none;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: rgb(244 239 226 / .78); /* cream-3 */
-  backdrop-filter: blur(12px);
-  color: var(--color-ink);
-  overflow: hidden;
-}
-.lightbox::backdrop { background: transparent; }
-.lightbox-stage {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  padding: 1.5rem;
-}
-.lightbox-frame {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  gap: .5rem;
-  margin: 0;
-}
+/*
+ * Просмотр фото крупно (GalleryLightbox) — в фирменном окне HandDialog (globals.css), как событие.
+ * Лист — по размеру фото; стрелки — у краёв листа по центру, счётчик — под листом, крестик — над ним
+ * (на фото крестик из штрихов потерялся бы).
+ */
+.lightbox { --lightbox-arrow: clamp(44px, 4.5vw, 64px); }
+.lightbox-figure { margin: 0; }
 .lightbox-photo {
   display: block;
   width: auto;
@@ -742,48 +825,35 @@ html:has(.lightbox[open]) { overflow: hidden; }
   object-fit: contain;
   user-select: none;
   touch-action: pan-y;
-  box-shadow: 0 1.5rem 3.5rem -1.5rem rgb(31 31 31 / .35);
 }
 .lightbox-photo.is-cutout { padding: 4%; background: #f5f4f1; }
 .lightbox-counter {
+  position: absolute;
+  top: calc(100% + .6rem);
+  left: 50%;
+  translate: -50% 0;
   font-family: var(--font-hand);
   font-size: 1.5rem;
   line-height: 1.2;
 }
-/* стрелки — у краёв карточки, по центру фото (без счётчика под ним) */
+/* окно — порталом в <body>, вне .home: размеры стрелок задаём здесь, а не от --u главной */
 .lightbox .carousel-button {
-  top: calc(50% - 1.1rem);
+  top: 50%;
   width: var(--lightbox-arrow);
 }
 .lightbox .carousel-button img { width: 100%; height: auto; }
 .lightbox .carousel-button.prev { left: calc(var(--lightbox-arrow) / -2 - 1rem); }
 .lightbox .carousel-button.next { left: calc(100% + var(--lightbox-arrow) / 2 + 1rem); }
-.lightbox-close {
-  position: absolute;
-  top: -3.25rem;
-  right: -.5rem;
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--color-ink);
-  cursor: pointer;
-}
-.lightbox-close svg { width: 28px; height: 28px; overflow: visible; }
-.lightbox-close path { fill: none; stroke: currentColor; stroke-width: 3.6; stroke-linecap: round; }
 @media (max-width: 700px) {
-  /* на телефоне фото во всю ширину, стрелки — под ним по бокам от счётчика */
+  /* на телефоне фото во всю ширину, стрелки — под листом по бокам от счётчика */
   .lightbox-photo { max-width: calc(100vw - 2rem); max-height: 64dvh; }
-  .lightbox-frame { grid-template-columns: auto auto auto; align-items: center; column-gap: 2.5rem; }
-  .lightbox-photo { grid-column: 1 / -1; }
-  .lightbox-counter { grid-row: 2; grid-column: 2; }
-  .lightbox .carousel-button { position: static; translate: none; }
-  .lightbox .carousel-button.prev { grid-row: 2; grid-column: 1; }
-  .lightbox .carousel-button.next { grid-row: 2; grid-column: 3; }
-  .lightbox-close { right: -.25rem; }
+  .lightbox .carousel-button {
+    top: calc(100% + .25rem);
+    translate: none;
+  }
+  .lightbox .carousel-button.prev { left: 0; }
+  .lightbox .carousel-button.next { left: auto; right: 0; }
+  .lightbox-counter { top: calc(100% + .75rem); }
 }
 
 @media (min-width: 701px) and (max-width: 900px) {
@@ -860,35 +930,14 @@ html:has(.lightbox[open]) { overflow: hidden; }
   .product-warmer { --t: .813; --photo-width: 27cqw; }
   .merch-pin { top: -2.6cqw; width: 3.2cqw; }
   .merch-tag-name { font-size: clamp(.8125rem, 3.4cqw, 1.125rem); }
-  .footer { margin: 6cqw 0 12cqw; }
-  .hours { width: 74cqw; margin-left: 6cqw; }
-  .hours-time { font-size: 7.8cqw; }
-  .hours-wordmark { gap: .2rem; }
-  .footer-notes { left: 65%; top: 71.4%; gap: 1.65cqw; font-size: 5.55cqw; }
+  .finale-info { grid-template-columns: 1fr; gap: 2.5rem; }
+  .finale-meta { margin-top: 0; }
+  .finale-meta span { flex-basis: 100%; margin-left: 0; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .gallery-photos { scroll-behavior: smooth; }
-  /* Открытие и закрытие: фон проявляется, карточка всплывает; при закрытии — наоборот.
-     display/overlay с allow-discrete держат окно видимым, пока идёт анимация закрытия. */
-  .lightbox {
-    opacity: 0;
-    transition: opacity 300ms var(--ease-out-soft), display 300ms allow-discrete, overlay 300ms allow-discrete;
-  }
-  .lightbox[open] { opacity: 1; }
-  .lightbox-frame {
-    translate: 0 1.25rem;
-    scale: .94;
-    transition: translate 420ms var(--ease-out-soft), scale 420ms var(--ease-out-soft);
-  }
-  .lightbox[open] .lightbox-frame { translate: 0 0; scale: 1; }
-  @starting-style {
-    .lightbox[open] { opacity: 0; }
-    .lightbox[open] .lightbox-frame { translate: 0 1.25rem; scale: .94; }
-  }
   /* при листании новое фото проявляется */
   .lightbox[open] .lightbox-photo { animation: lightbox-photo-in 320ms var(--ease-out-soft); }
-  .lightbox-close { transition: rotate 360ms var(--ease-out-soft); }
-  @media (hover: hover) { .lightbox-close:hover { rotate: 90deg; } }
   .hero .cover-photo img { animation: settle-photo 1050ms var(--ease-out-soft) both; }
   .hero .hero-slogan, .hero-wordmark { animation: settle-cover 700ms var(--ease-out-soft) both; }
   .hero-wordmark { animation-delay: 90ms; }
@@ -902,12 +951,24 @@ html:has(.lightbox[open]) { overflow: hidden; }
     .carousel-button.next:not([aria-disabled="true"]):hover img { translate: 14% 0; }
   }
   @supports (animation-timeline: view()) and (animation-range: entry) {
-    .winter-cover #winter-title, .hours-bubble {
+    .winter-cover #winter-title {
       animation: arrive auto linear both;
       animation-timeline: view();
       animation-range: entry 3% cover 25%;
     }
+    /* «Ба ждёт!» и Ба поднимаются из-под края, пока финал въезжает в экран */
+    .finale-title, .finale-ba {
+      animation: finale-rise auto linear both;
+      animation-timeline: --finale;
+      animation-range: entry 35% entry 100%;
+    }
   }
+  /* пар над котлетами (виден по наведению на Ба): струйки по очереди поднимаются и тают; сама Ба неподвижна */
+  .finale-steam path { animation: steam-rise 3.6s ease-in-out infinite; }
+  .finale-steam path:nth-child(2) { animation-delay: -1.2s; }
+  .finale-steam path:nth-child(3) { animation-delay: -2.4s; }
+  .finale-status { animation: status-in 600ms var(--ease-out-soft) both; }
+  .finale-status.is-open path { animation: status-pulse 2.4s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
 }
 @keyframes lightbox-photo-in { from { opacity: 0; scale: .97; } }
 @keyframes settle-photo { from { transform: scale(1.045); } to { transform: scale(1); } }
@@ -917,6 +978,14 @@ html:has(.lightbox[open]) { overflow: hidden; }
   35% { scale: 1 1.012; }
 }
 @keyframes arrive { from { opacity: .55; translate: 0 .8rem; } to { opacity: 1; translate: 0 0; } }
+@keyframes steam-rise {
+  0% { opacity: 0; translate: 0 24px; }
+  35% { opacity: .65; }
+  100% { opacity: 0; translate: 0 -36px; }
+}
+@keyframes status-pulse { 50% { scale: .72; } }
+@keyframes status-in { from { opacity: 0; translate: 0 .3em; } }
+@keyframes finale-rise { from { translate: 0 45%; } }
 }
 
 /*
@@ -934,17 +1003,9 @@ html:has(.lightbox[open]) { overflow: hidden; }
 .hero .hero-slogan { top: -2.25cqw; }
 .hero-wordmark { top: 13.5cqw; }
 
-/* Часы: пузырь масштабируется от ширины — ограничиваем блок так, чтобы он влезал по высоте (свой контейнер для cqw). */
-.footer-screen .footer {
-  container-type: inline-size;
-  width: min(100%, 150svh);
-  margin: 0 auto;
-}
-
 @media (min-width: 701px) {
   html:has(main.home) { scroll-snap-type: y mandatory; }
   body:has(main.home) > header { scroll-snap-align: start; }
-  body:has(main.home) > footer { scroll-snap-align: end; }
 
   .screen {
     box-sizing: border-box;
@@ -1001,3 +1062,8 @@ html:has(.lightbox[open]) { overflow: hidden; }
   .hero-wordmark { top: 23.7cqw; }
 }
 }
+
+/* Вне слоёв: общий тёмный подвал на главной не нужен — его заменяет финал (HomeFinale). */
+body:has(main.home) > footer { display: none; }
+/* рукописные ссылки финала — чуть мельче общих, чтобы «Как добраться» и «Маршрут» шли в одну строку */
+.finale .hand-link { font-size: clamp(1.375rem, 1.9cqw, 1.75rem); }
