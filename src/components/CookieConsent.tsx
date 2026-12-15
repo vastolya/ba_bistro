@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { HandUnderline } from "./HandUnderline";
 
 const KEY = "ba-cookie-consent";
 type Choice = "all" | "necessary";
@@ -19,38 +20,63 @@ const readChoice = () => localStorage.getItem(KEY) as Choice | null;
 export function CookieConsent({ counterId }: { counterId?: string }) {
   const stored = useSyncExternalStore(subscribe, readChoice, () => "necessary" as Choice);
   const [choice, setChoice] = useState<Choice | null>(null);
+  /** Выбор сделан, баннер доигрывает анимацию ухода. */
+  const [leaving, setLeaving] = useState<Choice | null>(null);
   const current = choice ?? stored;
 
   useEffect(() => {
     if (current === "all" && counterId) loadMetrika(counterId);
   }, [current, counterId]);
 
-  if (current) return null;
+  // выбор уже сохранён в localStorage, но баннер ещё доигрывает уход — не прячем его раньше времени
+  if (current && !leaving) return null;
 
   const decide = (value: Choice) => {
     localStorage.setItem(KEY, value);
-    setChoice(value);
+    // Без анимаций — сразу; иначе сначала баннер уезжает вниз (см. onAnimationEnd).
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) setChoice(value);
+    else setLeaving(value);
   };
 
   return (
     <div
       role="dialog"
       aria-label="Использование cookie"
-      className="fixed inset-x-3 bottom-3 z-40 mx-auto flex max-w-2xl flex-col gap-3 rounded-2xl bg-ink p-4 text-small text-paper shadow-xl sm:flex-row sm:items-center"
+      className={`cookie-banner${leaving ? " is-leaving" : ""}`}
+      onAnimationEnd={(e) => { if (leaving && e.animationName === "cookie-out") { setChoice(leaving); setLeaving(null); } }}
     >
-      <p className="flex-1">
-        Мы используем cookie и Яндекс Метрику, чтобы сайт работал лучше.{" "}
-        <Link href="/politika" className="underline underline-offset-4">Подробнее</Link>
-      </p>
-      <div className="flex gap-2">
-        <button type="button" onClick={() => decide("necessary")} className="rounded-full border border-paper/40 px-4 py-2 hover:border-paper">
+      <CookieDrawing />
+      <div className="cookie-text">
+        <p className="cookie-title">Ба угощает печеньками</p>
+        <p>
+          Мы используем cookie и Яндекс Метрику, чтобы сайт работал лучше.{" "}
+          <Link href="/politika" className="underline underline-offset-4">Подробнее</Link>
+        </p>
+      </div>
+      <div className="cookie-actions">
+        <button type="button" onClick={() => decide("necessary")} className="hand-link cookie-secondary">
           Только нужные
+          <HandUnderline />
         </button>
-        <button type="button" onClick={() => decide("all")} className="rounded-full bg-paper px-4 py-2 font-medium text-ink hover:bg-cream">
+        <button type="button" onClick={() => decide("all")} className="hand-button cookie-primary">
           Принять
         </button>
       </div>
     </div>
+  );
+}
+
+/** Печенье от руки — в стиле иллюстраций Ба: контур с лёгкой неровностью и шоколадные крошки. */
+function CookieDrawing() {
+  return (
+    <svg className="cookie-drawing" viewBox="0 0 64 64" aria-hidden>
+      <path d="M33 6c4 1 3 6 7 7s7-2 9 2-1 7 2 9 7 1 7 6c0 14-11 27-27 27C16 57 6 46 6 32 6 17 17 5 33 6Z" />
+      <path className="crumb" d="M22 22c2-1 4 0 4 2s-3 3-4 1" />
+      <path className="crumb" d="M37 30c1-2 4-2 4 0s-2 3-4 2" />
+      <path className="crumb" d="M20 38c2-1 4 1 3 3s-4 1-3-1" />
+      <path className="crumb" d="M33 44c1-1 3-1 3 1s-3 2-3 0" />
+      <path className="crumb" d="M45 41c1-1 3 0 2 2" />
+    </svg>
   );
 }
 

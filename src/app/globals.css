@@ -55,6 +55,39 @@
   }
 }
 
+/* ─────────────────────────────────────────────────────────────────────────────
+ * Зерно старой плёнки на фоне модалки события (за карточкой). Тайл шума —
+ * SVG feTurbulence: матрица оставляет только тёмные крупинки с разной
+ * прозрачностью, остальное прозрачно, поэтому фон не сереет. Слой больше окна и
+ * прыгает по случайным точкам рывками (steps) ~12 кадров в секунду — как зерно,
+ * которое «кипит» на кинопленке. Двигается translate, это дёшево для браузера.
+ * Карточка (.event-modal-stage идёт позже в DOM) лежит поверх и остаётся
+ * чистой. При reduced motion зерно стоит на месте.
+ * ────────────────────────────────────────────────────────────────────────── */
+.event-modal::before {
+  content: "";
+  position: absolute;
+  inset: -8rem;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 4 0 0 0 -2.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  opacity: .09; /* сила зерна: больше — грубее плёнка; кадры ниже мерцают около неё. */
+}
+@media (prefers-reduced-motion: no-preference) {
+  .event-modal::before { animation: film-grain .8s steps(1) infinite; }
+}
+@keyframes film-grain {
+  0%   { translate: 0 0;           opacity: .09; }
+  10%  { translate: -3rem 1.5rem;  opacity: .1; }
+  20%  { translate: 2rem -4rem;    opacity: .08; }
+  30%  { translate: -5rem -2rem;   opacity: .095; }
+  40%  { translate: 4rem 3rem;     opacity: .11; }
+  50%  { translate: -1rem 5rem;    opacity: .085; }
+  60%  { translate: 5rem -1rem;    opacity: .1; }
+  70%  { translate: -4rem 4rem;    opacity: .09; }
+  80%  { translate: 1rem -5rem;    opacity: .11; }
+  90%  { translate: -2rem -3rem;   opacity: .08; }
+}
+
 @utility visually-hidden {
   position: absolute;
   inline-size: 1px;
@@ -293,4 +326,288 @@
 @keyframes reveal-in {
   from { opacity: 0; translate: 0 1.5rem; rotate: -3deg; }
   to { opacity: 1; translate: 0 0; rotate: 0deg; }
+}
+
+/*
+ * Баннер cookie (CookieConsent): кремовая карточка в рамке от руки, печенье, рукописные кнопки.
+ * Появляется снизу, после выбора уезжает обратно.
+ */
+.cookie-banner {
+  position: fixed;
+  z-index: 40;
+  inset-inline: 0.75rem;
+  bottom: 0.75rem;
+  margin-inline: auto;
+  max-width: 46rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem 1.25rem;
+  padding: 1rem 1.25rem 1rem 1rem;
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  color: var(--color-ink);
+  rotate: -0.6deg;
+  isolation: isolate;
+  /* тень по форме карточки, а не прямоугольником */
+  filter: drop-shadow(0 0.75rem 1.5rem rgb(31 31 31 / 0.18));
+  /* кремовая карточка с рамкой от руки (контур как у кнопок; штрих не растягивается) */
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -0.25rem -0.4rem;
+    background: url("/images/card-outline.svg") center / 100% 100% no-repeat;
+    pointer-events: none;
+  }
+}
+.cookie-drawing {
+  flex: none;
+  width: 3.25rem;
+  height: 3.25rem;
+  overflow: visible;
+  rotate: -8deg;
+  & path { fill: none; stroke: var(--color-ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  & path:first-child { fill: var(--color-cream); }
+  & .crumb { fill: var(--color-ink); stroke-width: 1.6; }
+}
+.cookie-text { flex: 1; min-width: 0; }
+.cookie-title {
+  font-family: var(--font-hand);
+  font-size: 1.375rem;
+  line-height: 1.1;
+  margin-bottom: 0.2rem;
+}
+.cookie-actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+.cookie-secondary.hand-link { font-size: 1.125rem; cursor: pointer; }
+.cookie-primary.hand-button { font-size: 1.125rem; padding: 0.55em 1.3em 0.65em; }
+@media (max-width: 640px) {
+  .cookie-banner { flex-wrap: wrap; rotate: -0.4deg; }
+  .cookie-drawing { width: 2.75rem; height: 2.75rem; }
+  .cookie-text { flex-basis: calc(100% - 4rem); }
+  .cookie-actions { width: 100%; justify-content: flex-end; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cookie-banner { animation: cookie-in 560ms var(--ease-out-soft) 400ms both; }
+  .cookie-banner.is-leaving { animation: cookie-out 320ms ease-in both; }
+  .cookie-drawing { transition: rotate 420ms var(--ease-out-soft); }
+  @media (hover: hover) {
+    .cookie-banner:hover .cookie-drawing { rotate: 8deg; }
+  }
+}
+@keyframes cookie-in {
+  from { opacity: 0; translate: 0 120%; rotate: 2deg; }
+}
+@keyframes cookie-out {
+  to { opacity: 0; translate: 0 120%; rotate: 2deg; }
+}
+
+/* ─── Событие модалкой (EventModal) ─────────────────────────────────────────────
+ * Как просмотр фото в галерее: размытый фон с зерном, карточка по центру всплывает.
+ * Окно всегда в высоту экрана: карточка не выше экрана минус поля. Шире 768 px — фото слева
+ * во всю высоту, текст справа; уже — невысокое фото сверху. Если текст всё же не влез
+ * (очень низкий экран), прокручивается только колонка с текстом, а не окно.
+ * ───────────────────────────────────────────────────────────────────────────── */
+html:has(.event-modal[open]) { overflow: hidden; }
+.event-modal {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: rgb(255 255 255 / .8); /* белая пелена + зерно, без бежевого */
+  backdrop-filter: blur(12px);
+  color: var(--color-ink);
+  overflow: hidden;
+}
+.event-modal::backdrop { background: transparent; }
+.event-modal-stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+}
+/*
+ * Рамка (.event-modal-frame) — лист с контуром от руки (тот же штрих, что у кнопок и баннера cookie)
+ * и тень по форме листа. Карточка внутри обрезана маской той же формы: фото заходит под край
+ * и режется по нарисованному контуру. Контур — поверх карточки (::after), крестик —
+ * в правом верхнем углу, поверх всего. flex, а не grid: колонки тянутся на высоту карточки, ограниченную
+ * max-height, — и текст прокручивается внутри.
+ */
+.event-modal-frame {
+  position: relative;
+  width: min(100%, 62rem);
+  filter: drop-shadow(0 1.25rem 2rem rgb(31 31 31 / .16));
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: url("/images/modal-stroke.svg") center / 100% 100% no-repeat;
+    pointer-events: none;
+  }
+}
+.event-modal-card {
+  display: flex;
+  max-height: calc(100dvh - 3rem);
+  background: var(--color-paper);
+  mask: url("/images/modal-mask.svg") center / 100% 100% no-repeat;
+  &:focus { outline: none; } /* фокус ставится на карточку при открытии — рамка тут не нужна */
+}
+.event-modal-photo {
+  display: block;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+.event-modal-body {
+  flex: 1.15 1 0;
+  min-width: 0;
+  min-height: 0;
+  /* колонка: шапка сверху, «Когда / Вход» и кнопка прижаты к низу (см. EventBody, variant modal) */
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: clamp(1.75rem, 3vw, 2.5rem) clamp(1.5rem, 2.8vw, 2.5rem) clamp(1.5rem, 2.5vw, 2.25rem);
+}
+.event-modal-date {
+  font-family: var(--font-hand);
+  font-size: 1.375rem;
+  line-height: 1.1;
+  color: var(--color-ink-soft);
+}
+.event-modal-title {
+  margin-top: .35rem;
+  padding-right: 2.75rem; /* чтобы не упираться в крестик в углу */
+  font-family: var(--font-hand);
+  font-size: clamp(2rem, 3.4vw, 2.875rem);
+  font-weight: 600;
+  line-height: 1;
+  text-wrap: balance;
+}
+.event-modal-lead {
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+  font-size: 1.125rem;
+  line-height: 1.45;
+}
+/*
+ * Крестик — два перечёркнутых штриха от руки, тем же пером, что линии в шапке и у ссылок.
+ * При наведении крестик пружинисто проворачивается на четверть оборота: перелетает, откатывается
+ * и затихает (linear() — затухающее колебание); уводишь курсор — так же пружинит обратно.
+ */
+.event-modal-close {
+  position: absolute;
+  z-index: 1; /* над контуром рамки (::after) */
+  top: clamp(1rem, 1.6vw, 1.4rem);
+  right: clamp(1.1rem, 1.8vw, 1.6rem);
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-ink);
+  cursor: pointer;
+  & svg { width: 2rem; height: 2rem; overflow: visible; }
+  & path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3.6; /* ≈2.4 px — как контур рамки и кнопок */
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    & svg {
+      transition: rotate 750ms linear(
+        0, 0.2 4%, 0.62 10%, 1.02 17%, 1.22 23%, 1.26 27%, 1.2 32%, 1.04 40%,
+        0.94 47%, 0.92 52%, 0.96 60%, 1.01 70%, 1.02 78%, 1 90%, 1
+      ), scale 160ms var(--ease-out-soft);
+    }
+    &:active svg { scale: .88; } /* нажатие — крестик чуть вжимается */
+  }
+  @media (hover: hover) {
+    &:hover svg { rotate: 90deg; }
+  }
+}
+@media (max-width: 767px) {
+  .event-modal-stage { padding: 3.25rem .75rem .75rem; place-items: end center; }
+  .event-modal-frame { width: 100%; }
+  .event-modal-card {
+    flex-direction: column;
+    max-height: calc(100dvh - 4rem);
+  }
+  .event-modal-photo { flex: none; height: clamp(7rem, 22dvh, 14rem); }
+  .event-modal-body { flex: 1 1 auto; padding: 1.25rem 1.25rem 1.25rem; }
+  /* на телефоне сверху фото — крестик над листом, справа, как в просмотре фото галереи */
+  .event-modal-close { top: -3.1rem; right: .5rem; }
+  .event-modal-title { padding-right: 0; }
+}
+
+/* «Когда / Вход» у события: кремовая карточка в рамке от руки, как баннер cookie; подписи — рукописные. */
+.event-details {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: .6rem 1.25rem;
+  align-items: baseline;
+  padding: 1.1rem 1.4rem 1.2rem;
+  rotate: -.6deg;
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: url("/images/card-outline.svg") center / 100% 100% no-repeat;
+    pointer-events: none;
+  }
+  & > div { display: contents; }
+  & dt {
+    font-family: var(--font-hand);
+    font-size: 1.375rem;
+    line-height: 1;
+  }
+  & dd { line-height: 1.4; }
+}
+/* Маленькая бабушка у кнопки записи — идёт к Ба. */
+.event-details-doodle {
+  flex: none;
+  width: auto;
+  height: clamp(3.5rem, 6vw, 4.75rem);
+  margin-right: .5rem;
+  rotate: 4deg;
+  /* на телефоне место по высоте дороже — без неё */
+  @media (max-width: 767px) { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* display/overlay с allow-discrete держат окно видимым, пока идёт анимация закрытия. */
+  .event-modal {
+    opacity: 0;
+    transition: opacity 280ms var(--ease-out-soft), display 280ms allow-discrete, overlay 280ms allow-discrete;
+  }
+  .event-modal[open] { opacity: 1; }
+  .event-modal-frame {
+    translate: 0 1.5rem;
+    scale: .96;
+    transition: translate 420ms var(--ease-out-soft), scale 420ms var(--ease-out-soft);
+  }
+  .event-modal[open] .event-modal-frame { translate: 0 0; scale: 1; }
+  @starting-style {
+    .event-modal[open] { opacity: 0; }
+    .event-modal[open] .event-modal-frame { translate: 0 1.5rem; scale: .96; }
+  }
 }

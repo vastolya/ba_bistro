@@ -253,18 +253,22 @@ export function MenuCarousel() {
       <div className="menu-copy">
         {dishes.map((dish, i) => (
           <div key={dish.id} className="dish-caption" data-caption={dish.id} aria-hidden={i !== active || undefined} ref={(el) => { captionRefs.current[i] = el; }}>
-            <h3>{dish.title}</h3>
+            {/* Обводка — вокруг самого названия: подстраивается под его длину и уезжает вместе с ним. */}
+            <h3>
+              <span className="dish-title">
+                {dish.title}
+                <img className="dish-circle" src="/images/dish-circle.svg" alt="" width={2461} height={582} loading="lazy" />
+              </span>
+            </h3>
             <p>
               {dish.lines[0]}
               <br />
               {dish.lines[1]}
             </p>
-            {/* Обводка — внутри подписи, чтобы уезжать вместе с заголовком. */}
-            <img className="dish-circle" src="/images/dish-circle.svg" alt="" width={2461} height={582} loading="lazy" />
           </div>
         ))}
       </div>
-      <p className="menu-end mt-6 text-center">
+      <p className="menu-end text-center">
         <Link href="/menu" className="hand-link">
           Всё меню
           <HandUnderline />

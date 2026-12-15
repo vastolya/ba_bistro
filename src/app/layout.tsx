@@ -48,7 +48,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#ffffff" };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children, modal }: LayoutProps<"/">) {
   return (
     <html lang="ru" className={`${medeo.variable} ${valera.variable} antialiased`}>
       <body className="flex min-h-dvh flex-col">
@@ -63,6 +63,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </div>
         <SiteFooter />
+        {/* Событие модалкой поверх страницы (перехват /sobytiya/[slug], см. app/@modal). */}
+        {modal}
         <CookieConsent counterId={process.env.NEXT_PUBLIC_METRIKA_ID} />
         <JsonLd data={organizationJsonLd()} />
       </body>

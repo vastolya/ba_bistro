@@ -4,6 +4,7 @@ import { MenuCarousel } from "@/components/home/MenuCarousel";
 import { TugOfPatty } from "@/components/home/TugOfPatty";
 import { Gallery } from "@/components/home/Gallery";
 import { EventsBlock } from "@/components/home/EventsBlock";
+import { MerchLine } from "@/components/home/MerchLine";
 import { JsonLd } from "@/components/JsonLd";
 import { pageMetadata, restaurantJsonLd } from "@/lib/seo";
 import { site } from "@/content/site";
@@ -77,8 +78,6 @@ export default function HomePage() {
 
       <MenuCarousel />
 
-      <Gallery />
-
       <EventsBlock />
 
       <section className="winter" aria-labelledby="merch-title">
@@ -97,27 +96,10 @@ export default function HomePage() {
             утеплиться!
           </p>
         </div>
-        <div className="merch">
-          <div className="merch-products">
-            <figure className="product product-hat">
-              <img className="product-photo" src="/images/hat-400.webp" srcSet="/images/hat-240.webp 240w, /images/hat-400.webp 400w" sizes="(max-width: 700px) 25vw, 16vw" width={400} height={596} alt="Светлая шапка-капор от Ба" loading="lazy" decoding="async" />
-              <figcaption>Шапка от Ба</figcaption>
-              <img className="swatches" src="/images/cap-colors.svg" alt="" width={268} height={111} loading="lazy" />
-            </figure>
-            <figure className="product product-mittens">
-              <img className="product-photo" src="/images/mittens-400.webp" srcSet="/images/mittens-240.webp 240w, /images/mittens-400.webp 400w" sizes="(max-width: 700px) 31vw, 23vw" width={400} height={500} alt="Тёмные варежки от Ба на шнурке" loading="lazy" decoding="async" />
-              <figcaption>Варежки от Ба</figcaption>
-              <img className="swatches" src="/images/gloves-colors.svg" alt="" width={268} height={111} loading="lazy" />
-            </figure>
-            <figure className="product product-warmer">
-              <img className="product-photo" src="/images/warmer-400.webp" srcSet="/images/warmer-240.webp 240w, /images/warmer-400.webp 400w" sizes="(max-width: 700px) 27vw, 20vw" width={400} height={600} alt="Грелка в светлом вязаном чехле от Ба" loading="lazy" decoding="async" />
-              <img className="warmer-mark" src="/images/bottle-logo.svg" alt="" width={110} height={66} loading="lazy" />
-              <figcaption>Грелка от Ба</figcaption>
-              <img className="swatches" src="/images/bottle-color.svg" alt="" width={111} height={111} loading="lazy" />
-            </figure>
-          </div>
-        </div>
+        <MerchLine />
       </section>
+
+      <Gallery />
 
       <section className="footer-screen screen" aria-labelledby="hours-title">
         <div className="footer">

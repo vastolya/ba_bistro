@@ -9,15 +9,19 @@ type Props = {
   layout?: "row" | "column";
   /** h2 — на странице афиши, h3 — внутри блока с собственным H2. */
   headingLevel?: "h2" | "h3";
+  /** Сокращённая карточка (главная): фото, поверх — дата и название рукописным; без анонса, цифры дня и «Подробнее». */
+  compact?: boolean;
 };
 
 /**
  * Карточка события: фото, дата, название, анонс, рукописная цифра дня и «Подробнее →».
  * Кликабельна вся карточка — ссылка в заголовке растянута на неё (after:inset-0).
  */
-export function EventCard({ event, layout = "column", headingLevel = "h3" }: Props) {
+export function EventCard({ event, layout = "column", headingLevel = "h3", compact = false }: Props) {
   const Heading = headingLevel;
   const row = layout === "row";
+
+  if (compact) return <CompactEventCard event={event} Heading={Heading} />;
 
   return (
     <article data-hand-trigger className={`group relative flex h-full flex-col overflow-hidden bg-paper ${row ? "sm:flex-row" : ""}`}>
@@ -53,6 +57,44 @@ export function EventCard({ event, layout = "column", headingLevel = "h3" }: Pro
             <HandUnderline />
           </span>
         </div>
+      </div>
+    </article>
+  );
+}
+
+/**
+ * Сокращённая карточка (главная): фото во всю карточку, дата и название рукописным шрифтом поверх фото,
+ * без подложки. Читаемость держит лёгкое затемнение снизу и тень у букв.
+ */
+function CompactEventCard({ event, Heading }: { event: BaEvent; Heading: "h2" | "h3" }) {
+  return (
+    // Фото, затемнение и текст — в одной ячейке сетки, без absolute у текста: иначе растянутая ссылка
+    // (after:inset-0) считалась бы от блока с текстом, и клик по фото ничего бы не открывал.
+    // Над фото их держит z-index (у элементов сетки он работает без position): фото при наведении
+    // увеличивается через transform и без этого перекрыло бы текст.
+    <article className="group relative grid h-full overflow-hidden">
+      <img
+        src={event.image.src}
+        alt={event.image.alt}
+        width={event.image.width}
+        height={event.image.height}
+        loading="lazy"
+        decoding="async"
+        className="col-start-1 row-start-1 aspect-[4/5] h-full w-full object-cover transition-transform duration-500 ease-out-soft group-hover:scale-[1.04]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none z-[1] col-start-1 row-start-1 h-3/5 self-end bg-linear-to-t from-black/55 via-black/20 to-transparent"
+      />
+      <div className="z-[2] col-start-1 row-start-1 self-end p-5 text-white [text-shadow:0_1px_12px_rgb(0_0_0/.35)] sm:p-6">
+        <p className="font-hand text-[clamp(1.1rem,1.4vw,1.4rem)] leading-none">
+          <time dateTime={event.startsAt}>{formatEventDate(event.startsAt)}</time>
+        </p>
+        <Heading className="mt-2 font-hand text-[clamp(1.6rem,2.2vw,2.3rem)] font-normal leading-[1.05]">
+          <Link href={`/sobytiya/${event.slug}`} className="after:absolute after:inset-0">
+            {event.title}
+          </Link>
+        </Heading>
       </div>
     </article>
   );

@@ -266,7 +266,7 @@
 .menu-copy {
   position: relative;
   min-height: 13.4cqw;
-  padding-top: calc(84 * var(--u));
+  padding-top: calc(150 * var(--u)); /* овал выступает над названием на .3em */
   text-align: center;
   translate: calc(29.5 * var(--u)) 0;
   /* Подписи лежат в одной ячейке: уходящая видна, пока уезжает, и не сдвигает приходящую. */
@@ -279,23 +279,34 @@
   line-height: 1.1;
   letter-spacing: -.02em;
 }
-.dish-caption[data-caption="salmon"] h3 { scale: .88; }
-.dish-caption p {
-  margin-top: 2.95cqw;
-  font-size: max(.875rem, 1.62cqw);
-  font-weight: 500;
-  line-height: 1.1;
-  letter-spacing: -.02em;
+/* Название и овал: овал в em от названия, с полями по бокам и снизу под хвосты «р», «у», «д».
+   Так он одинаково сидит вокруг любого названия, и шрифт у всех блюд один. */
+.dish-title {
+  position: relative;
+  display: inline-block;
+  padding-inline: .1em;
 }
 .dish-circle {
   position: absolute;
-  top: calc(-94.5 * var(--u)); /* −10.5 от верха блока, минус его отступ 84 */
-  left: 50%;
-  translate: -50% 0;
-  width: calc(2461 * var(--u));
-  height: auto;
+  top: -.3em;
+  left: -.55em;
+  width: calc(100% + 1.1em);
+  height: 1.95em;
+  max-inline-size: none;
   pointer-events: none;
 }
+/* Овал выступает под строку на .55em — это поле заголовка, чтобы описание не прилипало к овалу. */
+.dish-caption h3 { padding-bottom: .55em; }
+/* Ритм под овалом: от овала до описания и от описания до «Всё меню» — один и тот же шаг. */
+.dish-caption p {
+  margin-top: max(1.25rem, 1.9cqw);
+  font-size: max(1rem, 1.2cqw);
+  font-weight: 400;
+  line-height: 1.35;
+  letter-spacing: -.01em;
+  opacity: .85;
+}
+.menu-end { margin-top: max(1.25rem, 1.9cqw); }
 
 /* The handwritten label belongs on the winter photograph. */
 .winter-cover { --shade: .15; aspect-ratio: 1920 / 733.16; }
@@ -329,54 +340,156 @@
   text-align: center;
   text-transform: uppercase;
 }
+/*
+ * Мерч на бельевой верёвке (MerchLine). Верёвка — парабола во всю ширину блока высотой --rope-h;
+ * вещь в колонке с центром в доле --t ширины висит на высоте верёвки в этой точке:
+ * --hang = (10 + 160·t·(1−t)) / 80 — те же константы, что у пути верёвки в MerchLine.
+ * Колонки — 72 % ширины по центру, поэтому центры вещей на 26 %, 50 % и 74 %.
+ */
 .merch {
   min-height: 41.93cqw;
   background: var(--color-ink);
   color: var(--color-paper);
-  padding-block: 1.4cqw 4cqw;
+  padding-block: 2cqw 5cqw;
+}
+.merch-line { --rope-h: 9cqw; position: relative; }
+.merch-rope {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: var(--rope-h);
+  overflow: visible;
+  & path {
+    fill: none;
+    stroke: var(--color-cream);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
 }
 .merch-products {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  width: 60cqw;
-  margin-left: 21.98cqw;
+  align-items: start;
+  width: 72%;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
 }
 .product {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: 29cqw auto auto;
+  --hang: calc((10 + 160 * var(--t) * (1 - var(--t))) / 80);
+  display: flex;
+  justify-content: center;
   min-width: 0;
-  text-align: center;
+  padding-top: calc(var(--hang) * var(--rope-h));
+}
+.product-hat { --t: .26; --photo-width: 15.42cqw; --tag-rot: -4deg; --tag-x: -.26; --tag-y: .045; }
+.product-mittens { --t: .5; --photo-width: 22.81cqw; --tag-rot: 3deg; --lift: .053; --sink: .06; --tag-x: -.19; --tag-y: .065; }
+.product-warmer { --t: .74; --photo-width: 19.23cqw; --tag-rot: -2deg; --lift: .166; --sink: .2; --tag-x: 0; --tag-y: .09; }
+/* Вещь вместе с прищепкой и биркой качается вокруг точки на верёвке. */
+.product-hang {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+}
+/*
+ * Физика (MerchLine): после загрузки верёвка и вещи живут в симуляции — JS двигает их через transform
+ * от их места в вёрстке, а верёвка рисуется по узлам на всю высоту блока. Вещь можно тянуть мышью
+ * (на телефоне — пальцем вбок), провести курсором — толкнуть.
+ */
+.merch-line.is-live .merch-rope { inset: 0; height: 100%; }
+.merch-line.is-live .product-hang { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.merch-line.is-live .product-hang img { -webkit-user-drag: none; pointer-events: none; }
+.merch-line.is-dragging, .merch-line.is-dragging .product-hang { cursor: grabbing; }
+.merch-pin {
+  position: absolute;
+  z-index: 1;
+  top: -1.5cqw;
+  left: 50%;
+  translate: -50% 0;
+  width: max(.9rem, 1.9cqw);
+  height: auto;
+  overflow: visible;
+  & path { fill: var(--color-cream); stroke: var(--color-ink); stroke-width: 1.4; stroke-linejoin: round; }
+  & .spring { fill: none; stroke-linecap: round; }
+}
+/* У вырезанных фото сверху прозрачное поле разной высоты; --lift (доля ширины фото) поднимает вещь,
+   чтобы прищепка держала её за верх, а не висела над пустотой; --sink так же убирает поле снизу —
+   чтобы нитка бирки начиналась у самой вещи. */
+.product-item {
+  position: relative;
+  margin-top: calc(.4cqw - var(--photo-width) * var(--lift, 0));
+  margin-bottom: calc(var(--photo-width) * var(--sink, 0) * -1);
 }
 .product-photo {
+  display: block;
   width: var(--photo-width);
   height: auto;
   max-inline-size: none;
-  align-self: center;
-  translate: 0 var(--photo-shift);
 }
-.product-hat { --photo-width: 15.42cqw; --photo-shift: 2.6cqw; }
-.product-mittens { --photo-width: 22.81cqw; --photo-shift: .03cqw; }
-.product-warmer { --photo-width: 19.23cqw; --photo-shift: .97cqw; translate: -1.3cqw 0; }
 .warmer-mark {
   position: absolute;
-  top: 7.25cqw;
+  top: 21.8%;
   left: 50%;
   translate: -50% 0;
-  width: 2.48cqw;
+  width: 13%;
   height: auto;
   transform: rotate(-5.29deg);
 }
-.product figcaption {
-  margin-top: 0;
-  font-size: max(.75rem, 1.3cqw);
-  font-weight: 500;
-  line-height: 1.1;
+/* Бумажная бирка на нитке: кремовая карточка в рамке от руки (как баннер cookie), дырочка под нитку.
+   Нитка привязана к самой вещи: --tag-x — сдвиг точки от центра, --tag-y — насколько она выше низа
+   вещи (обе доли ширины фото): за уголок платка, за кончик варежки, за низ грелки. */
+.merch-tag {
+  --thread: max(1.1rem, 1.8cqw);
+  position: relative;
+  isolation: isolate;
+  left: calc(var(--photo-width) * var(--tag-x, 0));
+  display: grid;
+  justify-items: center;
+  gap: max(.3rem, .5cqw);
+  margin-top: calc(var(--thread) - var(--photo-width) * var(--tag-y, 0));
+  padding: max(1.1rem, 1.8cqw) max(.9rem, 1.5cqw) max(.6rem, 1cqw);
+  color: var(--color-ink);
+  rotate: var(--tag-rot);
+  transform-origin: 50% 0;
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background:
+      radial-gradient(circle at 50% max(.55rem, .9cqw), transparent max(.16rem, .26cqw), var(--color-ink) 0 max(.27rem, .44cqw), transparent 0),
+      url("/images/card-outline.svg") center / 100% 100% no-repeat;
+    pointer-events: none;
+  }
+  /* нитка: от вещи до дырочки */
+  &::after {
+    content: "";
+    position: absolute;
+    left: calc(50% - .75px);
+    bottom: calc(100% - max(.55rem, .9cqw));
+    width: 1.5px;
+    height: calc(var(--thread) + max(.55rem, .9cqw));
+    background: var(--color-cream);
+    border-radius: 1px;
+  }
 }
-.swatches { width: max(1.7rem, 4.095cqw); height: auto; margin-top: .78cqw; }
-.product-warmer .swatches { width: max(.705rem, 1.696cqw); }
+.merch-tag-name {
+  font-family: var(--font-hand);
+  font-size: max(1rem, 1.45cqw);
+  line-height: 1;
+  white-space: nowrap;
+}
+.merch-tag-colors { display: flex; gap: max(.25rem, .4cqw); }
+.merch-swatch {
+  width: max(1rem, 1.5cqw);
+  height: auto;
+  overflow: visible;
+  & path { stroke: var(--color-ink); stroke-width: 2.2; }
+}
 .footer { position: relative; margin: 3.08cqw 0 7cqw; }
 .hours {
   position: relative;
@@ -419,14 +532,15 @@
 .footer-notes a:not(.directions):hover { opacity: 1; }
 .directions img { width: 110%; top: 53%; left: -5%; transform: rotate(7.2deg); }
 
-.gallery {
+/* .events (блок «Что будет у Ба») стоит на той же сетке, что и галерея, — чтобы два блока рифмовались. */
+.gallery, .events {
   --gallery-gutter: clamp(2.75rem, 5.6cqw, 4.75rem);
   --gallery-gap: clamp(.5rem, 1.5cqw, 1.25rem);
   width: min(100%, 85rem);
   margin-inline: auto;
   padding-block: clamp(2.75rem, 7cqw, 6.5rem);
 }
-.gallery .home-heading { margin: 0 var(--gallery-gutter) .5em; }
+.gallery .home-heading, .events .home-heading { margin: 0 var(--gallery-gutter) .5em; }
 .gallery-carousel { position: relative; }
 .gallery-photos {
   display: grid;
@@ -484,6 +598,107 @@
 .gallery-controls .carousel-button img { height: auto; }
 .gallery-controls .prev { left: calc(var(--gallery-gutter) / 2); }
 .gallery-controls .next { left: calc(100% - var(--gallery-gutter) / 2); }
+
+/* События: колонки ровно как у галереи (треть ряда), неполный ряд — по центру. */
+.events-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, calc((100% - 2 * var(--gallery-gap)) / 3));
+  justify-content: center;
+  gap: var(--gallery-gap);
+  margin: 0 var(--gallery-gutter);
+  padding: 0;
+  list-style: none;
+}
+.events-item { min-width: 0; }
+/* Свободная ячейка при одном-двух событиях: повар и «Все события». */
+.events-spare {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1rem, 2cqw, 1.75rem);
+}
+.events-after {
+  display: flex;
+  justify-content: center;
+  margin-top: clamp(1.5rem, 3cqw, 2.5rem);
+}
+.events.has-spare .events-after { display: none; }
+
+/* Повар в ячейке «Все события» утащил котлету (ChefRunner): при наведении бежит на месте,
+   по клику (.is-running) один раз убегает за правый край страницы, проявляется у левого края ячейки
+   и прибегает на своё место. Дистанции (--chef-run — до края окна, --chef-back — до края ячейки)
+   меряет ChefRunner; за краем окна повар скрыт overflow у .home.
+   На бегу — наклон вперёд, частые шаги с подскоком, линии скорости за спиной.
+   Он нарисован анфас, поэтому шаг — ноги качелями вокруг середины между бёдрами (стопы по очереди
+   подлетают). Ноги качаются одной группой: их линии в рисунке перекрещиваются и при раздельном
+   движении расходятся. */
+.running-chef-trigger {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.running-chef-track {
+  display: flex;
+  justify-content: center;
+  padding-block: .5rem; /* место для подскока и наклона */
+}
+.running-chef-figure { transform-box: view-box; transform-origin: 44px 108px; transition: rotate .25s var(--ease-out-soft); }
+.running-chef-legs { transform-box: view-box; transform-origin: 43.75px 86px; }
+.running-chef-speed { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  /* Наведение — бег на месте. */
+  .running-chef-trigger:is(:hover, :focus-visible) .running-chef-figure {
+    rotate: 8deg;
+    animation: chef-hop .15s ease-in-out infinite;
+  }
+  .running-chef-trigger:is(:hover, :focus-visible) .running-chef-legs,
+  .running-chef-trigger.is-running .running-chef-legs {
+    animation: chef-legs .15s ease-in-out infinite alternate;
+  }
+  .running-chef-trigger:is(:hover, :focus-visible) .running-chef-speed,
+  .running-chef-trigger.is-running .running-chef-speed {
+    animation: chef-speed .15s steps(1) infinite;
+  }
+}
+/* Клик — побег (после правил наведения: при равной специфичности побеждает он). */
+.running-chef-trigger.is-running .running-chef {
+  animation: chef-escape 3s both;
+}
+.running-chef-trigger.is-running .running-chef-figure {
+  animation: chef-hop .15s ease-in-out infinite, chef-lean 3s both;
+}
+/* С разгона за правый край окна; там — короткая пауза, потом повар проявляется у левого края ячейки
+   и прибегает на своё место с торможением. */
+@keyframes chef-escape {
+  0% { translate: 0 0; opacity: 1; animation-timing-function: cubic-bezier(.45, 0, .85, .55); }
+  42% { translate: var(--chef-run, 100vw) 0; opacity: 1; }
+  42.01%, 52% { translate: var(--chef-back, -50%) 0; opacity: 0; animation-timing-function: cubic-bezier(.2, .5, .45, 1); }
+  64% { opacity: 1; }
+  100% { translate: 0 0; opacity: 1; }
+}
+/* Наклон вперёд на всём пути (кликают по наведённому повару — он уже наклонён на 8°). */
+@keyframes chef-lean {
+  0% { rotate: 8deg; }
+  6%, 90% { rotate: 12deg; }
+  100% { rotate: 0deg; }
+}
+@keyframes chef-legs {
+  from { rotate: -14deg; }
+  to { rotate: 14deg; }
+}
+/* Подскок на каждый шаг: шаг — .15 с, в середине шага повар в воздухе. */
+@keyframes chef-hop {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -5px; }
+}
+@keyframes chef-speed {
+  0% { opacity: 1; translate: 0 0; }
+  50% { opacity: .55; translate: -3px 0; }
+}
+
 /* Просмотр фото крупно (GalleryLightbox): карточка по центру, страница сзади размыта. */
 html:has(.lightbox[open]) { overflow: hidden; }
 .lightbox {
@@ -573,10 +788,29 @@ html:has(.lightbox[open]) { overflow: hidden; }
 
 @media (min-width: 701px) and (max-width: 900px) {
   .gallery-photos { grid-auto-columns: calc((100% - var(--gallery-gap)) / 2); }
+  .events-list { grid-template-columns: repeat(auto-fit, calc((100% - var(--gallery-gap)) / 2)); }
+}
+/* Уже трёх колонок — повару места нет, ссылка уходит под сетку. */
+@media (max-width: 900px) {
+  .events-spare { display: none; }
+  .events.has-spare .events-after { display: flex; }
 }
 
 @media (max-width: 700px) {
   .gallery-photos { grid-auto-columns: 88%; }
+  /* Телефон: события — лента со свайпом, как галерея. */
+  .events-list {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 88%;
+    justify-content: start;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .events-list::-webkit-scrollbar { display: none; }
+  .events-item { scroll-snap-align: start; }
   .cover { aspect-ratio: 1 / 1.08; }
   .hero .hero-slogan { top: 5%; left: 0; font-size: clamp(2rem, 13.2cqw, 6rem); }
   .hero-wordmark { top: 22%; right: 5%; gap: .75rem; font-size: clamp(.6875rem, 2.5cqw, 1rem); }
@@ -611,22 +845,21 @@ html:has(.lightbox[open]) { overflow: hidden; }
   .home-heading { font-size: clamp(1.75rem, 7.5cqw, 3.5rem); }
   .menu-stage { margin-top: 1.6rem; }
   .carousel-button img { width: 39px; }
-  .menu-copy { min-height: 0; padding-top: .28rem; }
+  .menu-copy { min-height: 0; padding-top: .75rem; }
   .dish-caption h3 { font-size: clamp(1.375rem, 6cqw, 2.5rem); }
-  .dish-caption p { margin-top: max(1.1rem, 4cqw); line-height: 1.15; }
-  .dish-circle { top: -.43rem; /* −.15rem от верха блока, минус отступ .28rem */ width: clamp(9.25rem, 41cqw, 16rem); height: clamp(2rem, 9.7cqw, 3.8rem); }
+  .dish-caption p { margin-top: max(1rem, 3.5cqw); }
   .winter-cover { aspect-ratio: 1 / .92; }
   .winter-cover h2 { top: 52%; font-size: clamp(1.25rem, 5.95cqw, 2rem); }
   .winter-cover #winter-title { bottom: 10%; font-size: clamp(1.875rem, 10cqw, 4rem); }
-  .merch { padding: 3cqw 2% 7cqw; }
-  .merch-products { width: 100%; margin: 0; }
-  .product { grid-template-rows: 41cqw auto auto; translate: none; }
-  .product-hat { --photo-width: 22cqw; --photo-shift: 3cqw; }
+  /* верёвка выше, колонки шире (94 %) — центры вещей на 18,7 %, 50 % и 81,3 % */
+  .merch { padding: 3cqw 0 9cqw; }
+  .merch-line { --rope-h: 14cqw; }
+  .merch-products { width: 94%; }
+  .product-hat { --t: .187; --photo-width: 22cqw; --tag-x: .12; --tag-y: .21; } /* у края экрана — за хвостик узла */
   .product-mittens { --photo-width: 31cqw; }
-  .product-warmer { --photo-width: 27cqw; }
-  .warmer-mark { top: 10.15cqw; width: 3.55cqw; }
-  .product figcaption { margin-top: .5rem; font-size: clamp(.6875rem, 3.2cqw, 1rem); }
-  .swatches { margin-top: .45rem; }
+  .product-warmer { --t: .813; --photo-width: 27cqw; }
+  .merch-pin { top: -2.6cqw; width: 3.2cqw; }
+  .merch-tag-name { font-size: clamp(.8125rem, 3.4cqw, 1.125rem); }
   .footer { margin: 6cqw 0 12cqw; }
   .hours { width: 74cqw; margin-left: 6cqw; }
   .hours-time { font-size: 7.8cqw; }
@@ -659,7 +892,7 @@ html:has(.lightbox[open]) { overflow: hidden; }
   .hero .cover-photo img { animation: settle-photo 1050ms var(--ease-out-soft) both; }
   .hero .hero-slogan, .hero-wordmark { animation: settle-cover 700ms var(--ease-out-soft) both; }
   .hero-wordmark { animation-delay: 90ms; }
-  .carousel-button, .product-photo { transition: transform 360ms var(--ease-out-soft); }
+  .carousel-button { transition: transform 360ms var(--ease-out-soft); }
   .carousel-button img { transition: translate 360ms var(--ease-out-soft); }
   .carousel-button:active { transform: scale(.88); }
   .menu-stage.is-switching .cat { animation: cat-nudge 580ms var(--ease-out-soft); }
@@ -667,7 +900,6 @@ html:has(.lightbox[open]) { overflow: hidden; }
     /* Стрелка на ховере отъезжает в свою сторону. translate не трогает зеркалящий transform у «вперёд». */
     .carousel-button.prev:not([aria-disabled="true"]):hover img { translate: -14% 0; }
     .carousel-button.next:not([aria-disabled="true"]):hover img { translate: 14% 0; }
-    .product:hover .product-photo { transform: translateY(-.35rem) rotate(-3deg); }
   }
   @supports (animation-timeline: view()) and (animation-range: entry) {
     .winter-cover #winter-title, .hours-bubble {
@@ -690,7 +922,7 @@ html:has(.lightbox[open]) { overflow: hidden; }
 /*
  * Экраны — только на десктопе (шире 700 px): главная листается экранами, как презентация
  * (CSS scroll snap, без JS). Каждый .screen — ровно один экран; блок выше экрана прокручивается внутри своего снапа.
- * Порядок: обложка · «Эй, идите…» · меню · галерея · события · «Утеплиться» · мерч · часы+подвал.
+ * Порядок: обложка · «Эй, идите…» · меню · события · «Утеплиться» · мерч · галерея · часы+подвал.
  *
  * На телефоне — обычная прокрутка, секции идут плотно, как в прототипе:
  * растянутые на высоту экрана короткие секции оставляли на узком экране большие пустоты.
@@ -745,7 +977,7 @@ html:has(.lightbox[open]) { overflow: hidden; }
   .menu-end { scroll-snap-align: end; scroll-snap-stop: always; scroll-margin-bottom: 14svh; }
   /* Рукописный заголовок выступает над строкой — отступ сверху, чтобы на своём экране он не обрезался.
      Под «Всё меню» — воздух: второй снап ставит кнопку выше края экрана (scroll-margin) ровно на нижний
-     отступ блока, так что до снапа галереи остаётся целый экран прокрутки. */
+     отступ блока, так что до снапа событий остаётся целый экран прокрутки. */
   .menu.screen { padding-top: 2.5rem; padding-bottom: 14svh; }
   .menu.screen > .home-heading { top: 2.5rem; }
 
