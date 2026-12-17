@@ -34,6 +34,18 @@ export default function HomePage() {
             decoding="async"
           />
         </picture>
+        {/* Видео поверх фото: фото остаётся постером, LCP и запасным вариантом (reduced motion, нет автоплея). */}
+        <video
+          className="cover-video"
+          src="/videos/hero.mp4"
+          poster="/images/hero-1024.webp"
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          aria-hidden="true"
+        />
         {/* Слоган — визуальный заголовок; H1 — поисковый (seo-strategy.md, раздел 5). */}
         <p className="hero-slogan" aria-hidden="true">{site.slogan}</p>
         <h1 className="hero-wordmark">
