@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { NavLink } from "./NavLink";
 import { usePathname } from "next/navigation";
 import { nav } from "@/content/site";
 import { UNDERLINES } from "./underlines";
@@ -15,13 +15,13 @@ export function HeaderNav({ variant }: { variant: "desktop" | "mobile" }) {
       <>
         {nav.map((item) => (
           <li key={item.href}>
-            <Link
+            <NavLink
               href={item.href}
               aria-current={isActive(item.href) ? "page" : undefined}
               className="block rounded-lg px-3 py-2 font-hand text-[1.625rem] leading-tight hover:bg-cream-3 aria-[current=page]:bg-cream-3"
             >
               {item.label}
-            </Link>
+            </NavLink>
           </li>
         ))}
       </>
@@ -32,7 +32,7 @@ export function HeaderNav({ variant }: { variant: "desktop" | "mobile" }) {
     <ul className="flex items-center gap-7 font-hand text-[1.375rem] leading-none">
       {nav.map((item, i) => (
         <li key={item.href}>
-          <Link
+          <NavLink
             href={item.href}
             aria-current={isActive(item.href) ? "page" : undefined}
             className="nav-underline inline-block pt-2"
@@ -41,7 +41,7 @@ export function HeaderNav({ variant }: { variant: "desktop" | "mobile" }) {
             <svg aria-hidden viewBox="0 0 100 12" preserveAspectRatio="none">
               <path pathLength={1} d={UNDERLINES[i % UNDERLINES.length]} />
             </svg>
-          </Link>
+          </NavLink>
         </li>
       ))}
     </ul>

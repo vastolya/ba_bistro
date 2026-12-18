@@ -16,7 +16,7 @@ npm run build && npm start   # production
 | Что | Где |
 |---|---|
 | Название, адрес, телефон, часы, координаты (NAP) | `src/content/site.ts` — единый источник для вёрстки, Schema.org и метатегов |
-| Меню | `src/content/menu.ts` |
+| Меню | `public/menu.pdf` — заменить файл, имя оставить |
 | События | `src/content/events-data.ts` (позже — админка, см. ниже); карточка — `src/components/EventCard.tsx` (одна на главную и афишу) |
 | Франшиза: тексты и цифры | `src/content/franchise.ts`; слайды — `src/app/franshiza/page.tsx`, `src/components/franchise/` |
 | Иллюстрации из брендбука | файлы в `public/illustrations/`, список с размерами — `src/content/illustrations.ts`, вывод — `<Illustration name="…" />` |
@@ -54,7 +54,7 @@ npm run build && npm start   # production
 
 ## Страницы
 
-`/`, `/menu`, `/kak-najti`, `/sobytiya`, `/sobytiya/[slug]`, `/franshiza`, `/partneram`, `/politika`, `/soglasie`, 404,
+`/`, `/kak-najti`, `/sobytiya`, `/sobytiya/[slug]`, `/franshiza`, `/partneram`, `/politika`, `/soglasie`, 404,
 `/sitemap.xml`, `/robots.txt` (с Clean-param для Яндекса).
 
 ## Решения
@@ -63,7 +63,6 @@ npm run build && npm start   # production
 - **Фото** — готовые webp-нарезки прототипа через `srcset`, без оптимизатора Next.js.
 - **Метрика** грузится только после согласия в cookie-баннере. Цели: `phone_click`, `route_click`, `map_open`, `messenger_click`, `franchise_lead`, `partner_lead`.
 - **Яндекс Карта** на `/kak-najti` грузится по клику (PageSpeed).
-- **3D-миски** на странице меню (`/menu`), под шапкой: `public/models/patty.glb`, `salmon.glb`, `puree.glb`, `pickles.glb` и `salad.glb` (свои модели из Meshy AI, атрибуция не нужна). Исходники по 140–156 МБ сжаты так: `npx @gltf-transform/cli optimize in.glb out.glb --simplify-ratio 0.015 --simplify-error 0.01 --compress quantize --texture-compress webp --texture-size 1024`. Затем `node scripts/tasty-glb.mjs` — цветокор и матовость, чтобы еда не выглядела пластиковой. Свет — своё окружение `public/models/food-env.hdr` из `scripts/food-env.mjs` (направленный тёплый свет, чтобы был объём). Нет файла — нет блока. model-viewer грузится, только когда блок близко к экрану.
 - **События** читаются через `use cache` с тегом `events`. Админка (Payload CMS) после сохранения вызовет `revalidateTag("events")`.
 - **Редиректы** http→https и www→без www — в nginx на VPS.
 

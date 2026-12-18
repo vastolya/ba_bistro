@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { fullAddress, site } from "@/content/site";
-import { menu } from "@/content/menu";
+import { fullAddress, menuPdf, site } from "@/content/site";
 import type { BaEvent } from "@/content/events";
 
 export const absoluteUrl = (path = "/") => new URL(path, site.url).toString();
@@ -64,7 +63,7 @@ export function restaurantJsonLd() {
     hasMap: `https://yandex.ru/maps/?pt=${site.geo.lon},${site.geo.lat}&z=16`,
     servesCuisine: site.cuisine,
     priceRange: site.priceRange,
-    hasMenu: absoluteUrl("/menu"),
+    hasMenu: absoluteUrl(menuPdf),
     acceptsReservations: "True",
     openingHoursSpecification: site.hours.map((h) => ({
       "@type": "OpeningHoursSpecification",
@@ -103,29 +102,6 @@ export function breadcrumbJsonLd(items: { name: string; path: string }[]) {
       position: i + 1,
       name: item.name,
       item: absoluteUrl(item.path),
-    })),
-  };
-}
-
-export function menuJsonLd() {
-  return {
-    "@context": "https://schema.org",
-    "@type": "Menu",
-    name: "Меню ресторана БА",
-    url: absoluteUrl("/menu"),
-    inLanguage: "ru",
-    hasMenuSection: menu.map((section) => ({
-      "@type": "MenuSection",
-      name: section.title,
-      hasMenuItem: section.items.map((item) => ({
-        "@type": "MenuItem",
-        name: item.name,
-        description: item.description,
-        ...(item.image ? { image: absoluteUrl(item.image.src) } : {}),
-        ...(item.price
-          ? { offers: { "@type": "Offer", price: item.price, priceCurrency: "RUB" } }
-          : {}),
-      })),
     })),
   };
 }

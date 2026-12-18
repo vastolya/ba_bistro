@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- фото уже нарезаны под srcset, как в прототипе */
 
-import Link from "next/link";
+import { menuPdf } from "@/content/site";
 import { HandUnderline } from "../HandUnderline";
 import { useEffect, useRef, useState } from "react";
 import { CatAtTable } from "./CatAtTable";
@@ -269,10 +269,10 @@ export function MenuCarousel() {
         ))}
       </div>
       <p className="menu-end text-center">
-        <Link href="/menu" className="hand-link">
+        <a href={menuPdf} target="_blank" rel="noopener" className="hand-link">
           Всё меню
           <HandUnderline />
-        </Link>
+        </a>
       </p>
       <p className="visually-hidden" role="status" aria-atomic="true">{status}</p>
     </section>

@@ -1,0 +1,233 @@
+/*
+ * Афиша (/sobytiya) — в языке главной: та же ширина и поля, что у галереи и блока событий на главной
+ * (85rem, поле clamp(2.75rem, 5.6cqw, 4.75rem)), рукописные заголовки по центру, линии и овалы от руки.
+ */
+@layer components {
+.afisha {
+  container-type: inline-size;
+  --afisha-gutter: clamp(1.25rem, 5.6cqw, 4.75rem);
+  overflow: clip;
+}
+
+/* ─── Шапка: крошки, рукописный заголовок с овалом, рисунок ─── */
+.afisha-intro {
+  position: relative;
+  width: min(100%, 85rem);
+  margin-inline: auto;
+  padding: 1.5rem var(--afisha-gutter) clamp(3rem, 8cqw, 7rem);
+  text-align: center;
+}
+.afisha-crumbs {
+  text-align: left;
+  font-size: var(--text-caption);
+  letter-spacing: .025em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+  & ol { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+  & a { color: inherit; text-decoration: none; transition: color 200ms ease; }
+  & a:hover, & [aria-current] { color: var(--color-ink); }
+}
+.afisha-kicker {
+  font-family: var(--font-hand);
+  font-size: clamp(1.25rem, 2.2cqw, 1.875rem);
+  line-height: 1.15;
+  color: var(--color-ink-soft);
+}
+.afisha-intro .afisha-kicker { margin-top: clamp(2.5rem, 6cqw, 5rem); }
+/* Размер — как у заголовков секций главной (.home-heading), овал — как вокруг «приготовились!». */
+.afisha-title {
+  margin-top: .35em;
+  font-family: var(--font-hand);
+  font-weight: 400;
+  font-size: clamp(2.75rem, 6.5cqw, 6.25rem);
+  line-height: .9;
+  letter-spacing: .01em;
+  & span { position: relative; display: inline-block; }
+  & img {
+    position: absolute;
+    top: -.18em;
+    left: -9%;
+    width: 120%;
+    height: 132%;
+    max-inline-size: none;
+    pointer-events: none;
+  }
+}
+.afisha-lead {
+  max-width: 34rem;
+  margin: clamp(1.5rem, 3cqw, 2.25rem) auto 0;
+  font-size: clamp(1rem, 1.3cqw, 1.1875rem);
+  line-height: 1.5;
+  color: var(--color-ink-soft);
+}
+/* Двое с тарелкой — сбоку от заголовка, как рисунок в интро главной. */
+.afisha-intro-drawing {
+  position: absolute;
+  right: var(--afisha-gutter);
+  bottom: clamp(2rem, 6cqw, 5rem);
+  width: clamp(7rem, 15cqw, 13rem);
+  rotate: 3deg;
+}
+
+/* ─── События: крупные ряды, фото и текст чередуются сторонами ─── */
+.afisha-list {
+  width: min(100%, 85rem);
+  margin: 0 auto;
+  padding: 0 var(--afisha-gutter);
+  list-style: none;
+}
+.afisha-item { position: relative; }
+/* Линия от руки между событиями: ведёт взгляд от одного ряда к следующему; через раз — зеркально. */
+.afisha-connector {
+  width: clamp(2.5rem, 4.5cqw, 4rem);
+  margin: clamp(1.5rem, 3cqw, 2.5rem) auto;
+  opacity: .8;
+}
+.afisha-item:nth-child(odd) .afisha-connector { scale: -1 1; }
+
+.afisha-event {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  align-items: center;
+  gap: clamp(2rem, 6cqw, 6rem);
+}
+.afisha-item:nth-child(even) .afisha-event { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
+.afisha-item:nth-child(even) .afisha-photo { order: 2; rotate: 1.4deg; }
+
+/* Фото 4:5, как в галерее и на карточках главной; чуть наискось — как снимок, приколотый к стене. */
+.afisha-photo {
+  display: block;
+  overflow: hidden;
+  rotate: -1.4deg;
+  box-shadow: 0 .75rem 2rem -.75rem rgb(31 31 31 / .35);
+  transition: rotate 420ms var(--ease-out-soft);
+  & img {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    max-height: 82svh;
+    object-fit: cover;
+    transition: transform 500ms var(--ease-out-soft);
+  }
+}
+
+.afisha-text { display: grid; justify-items: start; }
+.afisha-date time { display: flex; align-items: center; gap: clamp(.75rem, 1.6cqw, 1.5rem); }
+.afisha-day {
+  position: relative;
+  padding-inline: .08em;
+  font-family: var(--font-hand);
+  font-size: clamp(4.5rem, 10cqw, 9rem);
+  line-height: .85;
+  & img {
+    position: absolute;
+    left: -14%;
+    top: 0;
+    width: 128%;
+    height: 96%;
+    max-inline-size: none;
+    rotate: -4deg;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 300ms ease;
+  }
+}
+.afisha-month {
+  display: grid;
+  gap: .4rem;
+  font-family: var(--font-hand);
+  font-size: clamp(1.75rem, 3cqw, 2.75rem);
+  line-height: 1;
+  & small {
+    font-family: var(--font-sans);
+    font-size: .8125rem;
+    font-weight: 500;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+}
+.afisha-name {
+  margin-top: clamp(1.25rem, 2.5cqw, 2rem);
+  font-family: var(--font-hand);
+  font-weight: 600;
+  font-size: clamp(2rem, 3.6cqw, 3.5rem);
+  line-height: 1;
+  text-wrap: balance;
+  & a { color: inherit; text-decoration: none; }
+}
+.afisha-summary {
+  max-width: 32rem;
+  margin-top: 1rem;
+  font-size: clamp(1rem, 1.25cqw, 1.125rem);
+  line-height: 1.5;
+}
+.afisha-entry {
+  max-width: 32rem;
+  margin-top: .75rem;
+  font-size: .9375rem;
+  line-height: 1.45;
+  color: var(--color-ink-soft);
+  & span { margin-right: .35em; font-family: var(--font-hand); font-size: 1.25rem; color: var(--color-ink); }
+}
+.afisha-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 2rem;
+  margin-top: clamp(1.5rem, 3cqw, 2.25rem);
+}
+.afisha-arrow { display: inline-block; transition: translate 300ms var(--ease-out-soft); }
+
+/* Наведение на ряд: фото выпрямляется и чуть приближается, цифру дня обводит круг от руки. */
+@media (hover: hover) {
+  .afisha-event:hover .afisha-photo { rotate: 0deg; }
+  .afisha-event:hover .afisha-photo img { transform: scale(1.04); }
+  .afisha-event:hover .afisha-day img { opacity: 1; }
+  .afisha-event:hover .afisha-arrow { translate: .3em 0; }
+}
+@media (hover: none) {
+  .afisha-day img { opacity: 1; }
+}
+
+/* ─── Пусто и финал ─── */
+.afisha-empty {
+  display: grid;
+  justify-items: center;
+  gap: 1.5rem;
+  padding: clamp(2rem, 6cqw, 5rem) var(--afisha-gutter);
+  text-align: center;
+}
+.afisha-empty-drawing { width: clamp(7rem, 14cqw, 11rem); }
+
+.afisha-outro {
+  display: grid;
+  justify-items: center;
+  margin-top: clamp(4rem, 10cqw, 9rem);
+  padding: clamp(3rem, 7cqw, 6rem) var(--afisha-gutter);
+  text-align: center;
+  background: var(--color-cream-3);
+}
+.afisha-outro-drawing { width: clamp(3.5rem, 6cqw, 5rem); rotate: 4deg; }
+.afisha-outro-title {
+  margin-top: 1.25rem;
+  font-family: var(--font-hand);
+  font-weight: 400;
+  font-size: clamp(2.25rem, 4.6cqw, 4.25rem);
+  line-height: .95;
+}
+.afisha-outro .afisha-lead { margin-top: 1rem; }
+.afisha-outro-links { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem 2.5rem; margin-top: 1.75rem; }
+
+/* ─── Узкие экраны: ряд в столбик, фото сверху ─── */
+@media (max-width: 1000px) {
+  .afisha-intro-drawing { display: none; }
+}
+@media (max-width: 767px) {
+  .afisha-event,
+  .afisha-item:nth-child(even) .afisha-event { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; }
+  .afisha-item:nth-child(even) .afisha-photo { order: 0; }
+  .afisha-photo img { aspect-ratio: 4 / 4.4; max-height: 70svh; }
+  .afisha-actions { gap: 1rem 1.5rem; }
+}
+}

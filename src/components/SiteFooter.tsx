@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { NavLink } from "./NavLink";
 import { fullAddress, nav, secondaryNav, site, yandexRouteUrl } from "@/content/site";
 import { GoalLink } from "./GoalLink";
 
@@ -30,7 +31,7 @@ export function SiteFooter() {
             <li><Link href="/" className="hover:opacity-60">Главная</Link></li>
             {[...nav, ...secondaryNav].map((item) => (
               <li key={item.href}>
-                <Link href={item.href} className="hover:opacity-60">{item.label}</Link>
+                <NavLink href={item.href} className="hover:opacity-60">{item.label}</NavLink>
               </li>
             ))}
           </ul>

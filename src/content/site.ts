@@ -49,8 +49,11 @@ export const yandexRouteUrl = `https://yandex.ru/maps/?rtext=~${site.geo.lat},${
 export const yandexMapUrl = `https://yandex.ru/maps/?pt=${site.geo.lon},${site.geo.lat}&z=16&l=map`;
 
 /** Шапка — для гостей: еда, дорога, события и группы (корпоративы, банкеты — на странице «Партнёрам»). */
+/** Меню — PDF-файл, его обновляет заказчик сам, заменой public/menu.pdf. */
+export const menuPdf = "/menu.pdf";
+
 export const nav = [
-  { href: "/menu", label: "Меню" },
+  { href: menuPdf, label: "Меню" },
   { href: "/kak-najti", label: "Как найти" },
   { href: "/sobytiya", label: "События" },
   { href: "/partneram", label: "Партнёрам" },

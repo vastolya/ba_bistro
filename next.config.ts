@@ -6,6 +6,10 @@ const nextConfig: NextConfig = {
   // Боевой сервер — VPS с nginx: он делает 301 http→https и www→без www.
   // Здесь — только адрес без хвостового слэша (по умолчанию в Next.js).
   poweredByHeader: false,
+  // Страницы меню больше нет — меню в PDF. Старый адрес ведёт на файл.
+  async redirects() {
+    return [{ source: "/menu", destination: "/menu.pdf", statusCode: 301 }];
+  },
   images: {
     // Фото уже нарезаны в webp под srcset (как в прототипе), оптимизатор нужен только для будущих загрузок из админки.
     qualities: [75],

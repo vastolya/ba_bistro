@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Illustration } from "@/components/Illustration";
+import { menuPdf } from "@/content/site";
 
 export const metadata: Metadata = {
   title: "Страница не найдена",
@@ -16,7 +17,7 @@ export default function NotFound() {
       <p className="mt-4 max-w-md">Зато котлетки на месте. Возвращайтесь на главную или загляните в меню.</p>
       <div className="mt-8 flex flex-wrap items-center justify-center gap-5">
         <Link href="/" className="hand-button">На главную</Link>
-        <Link href="/menu" className="hand-button-outline">Меню</Link>
+        <a href={menuPdf} target="_blank" rel="noopener" className="hand-button-outline">Меню</a>
       </div>
     </main>
   );

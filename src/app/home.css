@@ -1013,9 +1013,12 @@
 .hero .hero-slogan { top: -2.25cqw; }
 .hero-wordmark { top: 13.5cqw; }
 
+/* cacheComponents: после перехода прошлая страница остаётся в DOM, скрытая React (style="display: none !important"),
+   чтобы вернуться на неё мгновенно. Поэтому :has(main.home) смотрит только на видимую главную — иначе её снапы
+   и скрытый подвал продолжают действовать на следующей странице (прокрутку отбрасывает наверх). */
 @media (min-width: 701px) {
-  html:has(main.home) { scroll-snap-type: y mandatory; }
-  body:has(main.home) > header { scroll-snap-align: start; }
+  html:has(main.home:not([style*="display: none"])) { scroll-snap-type: y mandatory; }
+  body:has(main.home:not([style*="display: none"])) > header { scroll-snap-align: start; }
 
   .screen {
     box-sizing: border-box;
@@ -1074,6 +1077,6 @@
 }
 
 /* Вне слоёв: общий тёмный подвал на главной не нужен — его заменяет финал (HomeFinale). */
-body:has(main.home) > footer { display: none; }
+body:has(main.home:not([style*="display: none"])) > footer { display: none; }
 /* рукописные ссылки финала — чуть мельче общих, чтобы «Как добраться» и «Маршрут» шли в одну строку */
 .finale .hand-link { font-size: clamp(1.375rem, 1.9cqw, 1.75rem); }
