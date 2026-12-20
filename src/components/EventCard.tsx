@@ -9,7 +9,7 @@ type Props = {
   layout?: "row" | "column";
   /** h2 — на странице афиши, h3 — внутри блока с собственным H2. */
   headingLevel?: "h2" | "h3";
-  /** Сокращённая карточка (главная): фото, поверх — дата и название рукописным; без анонса, цифры дня и «Подробнее». */
+  /** Сокращённая карточка (главная, афиша): фото, поверх — дата и название; без анонса, цифры дня и «Подробнее». */
   compact?: boolean;
 };
 
@@ -63,7 +63,7 @@ export function EventCard({ event, layout = "column", headingLevel = "h3", compa
 }
 
 /**
- * Сокращённая карточка (главная): фото во всю карточку, дата и название рукописным шрифтом поверх фото,
+ * Сокращённая карточка (главная, афиша): фото во всю карточку, поверх — дата рукописным и название печатным Medeo,
  * без подложки. Читаемость держит лёгкое затемнение снизу и тень у букв.
  */
 function CompactEventCard({ event, Heading }: { event: BaEvent; Heading: "h2" | "h3" }) {
@@ -90,7 +90,8 @@ function CompactEventCard({ event, Heading }: { event: BaEvent; Heading: "h2" | 
         <p className="font-hand text-[clamp(1.1rem,1.4vw,1.4rem)] leading-none">
           <time dateTime={event.startsAt}>{formatEventDate(event.startsAt)}</time>
         </p>
-        <Heading className="mt-2 font-hand text-[clamp(1.6rem,2.2vw,2.3rem)] font-normal leading-[1.05]">
+        {/* Название — Medeo Medium 30.61/32, трекинг 0.41 px (макет; там Medeo Sans Display — его нет, берём Medeo Sans). */}
+        <Heading className="mt-2 text-[30.61px] font-medium leading-[32px] tracking-[0.41px]">
           <Link href={`/sobytiya/${event.slug}`} className="after:absolute after:inset-0">
             {event.title}
           </Link>

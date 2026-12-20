@@ -20,9 +20,9 @@ export function Slide({ id, labelledBy, first = false, className = "", children 
     <section
       id={id}
       aria-labelledby={labelledBy}
-      className={`slide relative flex flex-col justify-center overflow-hidden px-4 py-16 sm:px-8 md:py-20 ${first ? "slide-first" : ""} ${className}`}
+      className={`slide relative flex flex-col justify-center overflow-hidden py-16 md:py-20 ${first ? "slide-first" : ""} ${className}`}
     >
-      <div className="mx-auto w-full max-w-[85rem]">{children}</div>
+      <div className="container-ba">{children}</div>
     </section>
   );
 }

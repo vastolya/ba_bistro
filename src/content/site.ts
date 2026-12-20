@@ -17,8 +17,8 @@ export const site = {
   cuisine: ["Русская", "Гриль", "Блины"],
   priceRange: "₽₽",
   phone: {
-    display: "+7 (000) 000-00-00", // TODO(заказчик)
-    tel: "+70000000000",
+    display: "+7 (495) 333-22-00", // из макета главной
+    tel: "+74953332200",
   },
   email: "hello@ba-restoran.ru", // TODO(заказчик)
   telegram: "https://t.me/ba_manzherok", // TODO(заказчик)

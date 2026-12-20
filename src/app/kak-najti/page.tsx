@@ -33,8 +33,8 @@ export default function HowToFindPage() {
         illustration="walking-grandma"
       />
 
-      <section aria-labelledby="contacts-title" className="px-4 pb-16 sm:px-8 md:pb-24">
-        <div className="mx-auto grid max-w-[85rem] gap-8 lg:grid-cols-[1fr_1.4fr]">
+      <section aria-labelledby="contacts-title" className="pb-16 md:pb-24">
+        <div className="container-ba grid gap-8 lg:grid-cols-[1fr_1.4fr]">
           <div className="flex flex-col gap-6">
             <h2 id="contacts-title" className="sr-only">Адрес и контакты</h2>
             <dl className="grid gap-5">
@@ -74,8 +74,8 @@ export default function HowToFindPage() {
         </div>
       </section>
 
-      <section aria-labelledby="routes-title" className="bg-cream-3 px-4 py-16 sm:px-8 md:py-24">
-        <div className="mx-auto max-w-[85rem]">
+      <section aria-labelledby="routes-title" className="bg-cream-3 py-16 md:py-24">
+        <div className="container-ba">
           <h2 id="routes-title" className="title-section">Как доехать до Манжерока</h2>
           <ul className="mt-8 grid gap-5 md:grid-cols-3">
             {routes.map((r) => (
@@ -89,8 +89,8 @@ export default function HowToFindPage() {
         </div>
       </section>
 
-      <section aria-labelledby="parking-title" className="px-4 py-16 sm:px-8 md:py-24">
-        <div className="mx-auto grid max-w-[85rem] gap-8 md:grid-cols-2">
+      <section aria-labelledby="parking-title" className="py-16 md:py-24">
+        <div className="container-ba grid gap-8 md:grid-cols-2">
           <div>
             <h2 id="parking-title" className="title-section">Парковка</h2>
             {/* TODO(заказчик): условия парковки */}

@@ -38,8 +38,8 @@ export default function PartnersPage() {
         illustration="two-characters-with-plate"
       />
 
-      <section aria-labelledby="offers-title" className="px-4 pb-16 sm:px-8 md:pb-24">
-        <div className="mx-auto max-w-[85rem]">
+      <section aria-labelledby="offers-title" className="pb-16 md:pb-24">
+        <div className="container-ba">
           <h2 id="offers-title" className="sr-only">Что предлагаем</h2>
           <ul className="grid gap-5 md:grid-cols-3">
             {offers.map((o) => (
@@ -52,8 +52,8 @@ export default function PartnersPage() {
         </div>
       </section>
 
-      <section aria-labelledby="form-title" className="bg-cream px-4 py-16 sm:px-8 md:py-24">
-        <div className="mx-auto grid max-w-[85rem] gap-10 md:grid-cols-2">
+      <section aria-labelledby="form-title" className="bg-cream py-16 md:py-24">
+        <div className="container-ba grid gap-10 md:grid-cols-2">
           <div>
             <h2 id="form-title" className="title-section">Обсудим?</h2>
             <p className="mt-4 max-w-md">

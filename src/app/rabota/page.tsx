@@ -28,8 +28,8 @@ export default function JobsPage() {
         backdrop
       />
 
-      <section aria-labelledby="form-title" className="bg-cream px-4 py-16 sm:px-8 md:py-24">
-        <div className="mx-auto grid max-w-[85rem] gap-10 md:grid-cols-[1fr_1.4fr]">
+      <section aria-labelledby="form-title" className="bg-cream py-16 md:py-24">
+        <div className="container-ba grid gap-10 md:grid-cols-[1fr_1.4fr]">
           <div>
             <h2 id="form-title" className="title-section">Анкета</h2>
             <p className="mt-4 max-w-md">

@@ -25,7 +25,7 @@ export function PageHero({
   backdrop?: boolean;
 }) {
   return (
-    <div className="relative overflow-hidden bg-paper px-4 pb-12 pt-6 sm:px-8 md:pb-20">
+    <div className="relative overflow-hidden bg-paper pb-12 pt-6 md:pb-20">
       {illustration && backdrop && (
         // Крупнее блока (scale от правого края): верх и низ рисунка уходят за край — подложка, а не картинка в рамке.
         <Illustration
@@ -35,7 +35,7 @@ export function PageHero({
           className="pointer-events-none origin-center scale-125 object-contain opacity-[.07] md:origin-right md:object-right md:scale-[1.35] md:opacity-[.09]"
         />
       )}
-      <div className="relative mx-auto max-w-[85rem]">
+      <div className="relative container-ba">
         <nav aria-label="Хлебные крошки" className="text-caption uppercase tracking-wide text-muted">
           <ol className="flex flex-wrap gap-2">
             <li>

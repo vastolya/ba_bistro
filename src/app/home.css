@@ -28,40 +28,44 @@
   height: 100%;
 }
 .cover-photo img { object-fit: cover; }
-.cover-video {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-@media (prefers-reduced-motion: reduce) {
-  .cover-video { display: none; }
-}
 .cover::after {
   content: "";
   z-index: 1;
   background: rgb(0 0 0 / var(--shade));
   pointer-events: none;
 }
-.hero { --shade: .05; }
-.hero .hero-slogan, .hero-wordmark, .winter-cover #winter-title { position: absolute; z-index: 2; }
+.hero { --shade: .25; } /* затемнение фото обложки — 25 % */
+.winter-cover #winter-title { position: absolute; z-index: 2; }
+/* Обложка: слоган во всю ширину контейнера 1440 под шапкой (шапка лежит поверх, см. ниже), подпись — справа под ним.
+   Фото — на весь экран, текст — в контейнере, по одним краям с логотипом и телефоном. */
+.hero-text {
+  position: absolute;
+  z-index: 2;
+  inset: var(--hero-top, 4.4rem) 0 auto;
+  margin-inline: auto;
+  box-sizing: border-box;
+  max-width: var(--container);
+  padding-inline: var(--gutter);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+/* Размеры из макета (кадр 1440): слоган 216 px Black, трекинг −4.32 px; подпись 19.87 px Medium, трекинг −0.6 px.
+   Слоган заполняет ширину контейнера (строка ≈ 6.4 кегля) и не крупнее 216 px — на широком экране растёт только фото. */
 .hero .hero-slogan {
-  inset: -5.39% 0 auto;
-  font-size: 15cqw;
+  align-self: stretch;
+  font-size: min(216px, (100cqw - 2 * var(--gutter)) / 6.45);
   font-weight: 900;
   letter-spacing: -.02em;
   line-height: 1.2;
   text-transform: uppercase;
-  text-align: center;
   white-space: nowrap;
+  /* строка 1.2 даёт воздух над прописными — подтягиваем, чтобы буквы стояли под шапкой, как в макете */
+  margin-top: -.2em;
 }
 .hero-wordmark {
-  margin: 0;
-  inset: 32.45% 2.35% auto auto;
-  display: flex;
-  gap: 1.1cqw;
-  font-size: max(.625rem, 1.38cqw);
+  margin: max(-30px, -2.1cqw) 0 0;
+  font-size: clamp(.75rem, 1.38cqw, 19.87px);
   font-weight: 500;
   letter-spacing: -.03em;
   line-height: .96;
@@ -510,7 +514,7 @@
   /* размер надписи: от ширины, но не выше трети экрана — на широком и низком мониторе */
   /* строка «Ба ждёт» (4,494 em) + зазор (0,1) + Ба (0,78) = 5,37 em: 17,5cqw — во всю ширину с полями по ~3 % */
   --title-size: min(17.5cqw, 30svh);
-  --grandma-h: calc(var(--title-size) * 1.12);
+  --grandma-h: calc(var(--title-size) * 1.05);
   position: relative;
   overflow: hidden;
   display: flex;
@@ -524,7 +528,7 @@
 .finale.screen { justify-content: space-between; }
 .finale-info {
   box-sizing: border-box;
-  width: min(100%, 85rem);
+  width: min(100%, var(--container));
   margin-inline: auto;
   padding-inline: var(--finale-gutter);
   display: grid;
@@ -603,59 +607,40 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  gap: calc(var(--title-size) * .1);
+  gap: calc(var(--title-size) * .2);
   margin-top: clamp(1.5rem, 5svh, 4rem);
+  padding-bottom: clamp(1.5rem, 4svh, 3rem);
 }
+/* «Ба ждёт» — рукописным Valera кремовым, рядом лыжник из логотипа («Ба logo 0»), как в шапке на телефоне. */
 .finale-title {
-  margin-bottom: -.07em; /* низ букв уходит за край экрана */
+  margin-bottom: 0;
+  font-family: var(--font-hand);
   font-size: var(--title-size);
-  font-weight: 900;
-  line-height: .76;
-  letter-spacing: -.03em;
-  text-transform: uppercase;
+  font-weight: 600;
+  line-height: 1;
   white-space: nowrap;
   color: var(--color-cream);
 }
-/* Ба — восклицательный знак: ростом выше букв, ногами на той же линии, что и низ строки */
 .finale-ba {
   position: relative;
   flex: none;
   height: var(--grandma-h);
-  aspect-ratio: 104.7 / 150.6;
-  margin-bottom: calc(var(--title-size) * -.02);
+  aspect-ratio: 306 / 378;
+  margin-bottom: .15em;
+  font-size: var(--title-size);
 }
 .finale-grandma {
   display: block;
   height: 100%;
   background: var(--color-cream);
-  mask: url(/images/grandma.svg) center / contain no-repeat;
-}
-/* пар — только когда наводят на Ба: проявляется и тает плавно */
-.finale-steam {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  opacity: 0;
-  transition: opacity 500ms ease;
-  & path {
-    fill: none;
-    stroke: var(--color-cream);
-    stroke-width: 9;
-    stroke-linecap: round;
-    opacity: .45; /* без анимаций — пар просто стоит */
-  }
-}
-@media (hover: hover) {
-  .finale-ba:hover .finale-steam { opacity: 1; }
+  mask: url(/brand/logo-0.svg) center / contain no-repeat;
 }
 
 /* .events (блок «Что будет у Ба») стоит на той же сетке, что и галерея, — чтобы два блока рифмовались. */
 .gallery, .events {
   --gallery-gutter: clamp(2.75rem, 5.6cqw, 4.75rem);
   --gallery-gap: clamp(.5rem, 1.5cqw, 1.25rem);
-  width: min(100%, 85rem);
+  width: min(100%, var(--container));
   margin-inline: auto;
   padding-block: clamp(2.75rem, 7cqw, 6.5rem);
 }
@@ -878,22 +863,45 @@
 
 @media (max-width: 700px) {
   .gallery-photos { grid-auto-columns: 88%; }
-  /* Телефон: события — лента со свайпом, как галерея. */
+  /* Телефон: события — лента со свайпом (EventsSlider). Лента от края до края экрана, карточка — 80 %,
+     следующая выглядывает справа; поле слева держит scroll-padding, так что карточка встаёт по сетке. */
   .events-list {
+    --strip-gutter: var(--gutter);
     grid-template-columns: none;
     grid-auto-flow: column;
-    grid-auto-columns: 88%;
+    grid-auto-columns: 80%;
+    gap: .75rem;
     justify-content: start;
+    margin: 0;
+    padding-inline: var(--strip-gutter);
+    scroll-padding-inline: var(--strip-gutter);
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
+    -webkit-tap-highlight-color: transparent;
   }
   .events-list::-webkit-scrollbar { display: none; }
   .events-item { scroll-snap-align: start; }
+  /* отклик на нажатие: карточка чуть проседает */
+  .events-item article { transition: scale 220ms var(--ease-out-soft); }
+  .events-item:active article { scale: .97; }
+  /* подсказка «листается»: карточки уезжают влево и пружинят назад */
+  .events-list.is-nudging > .events-item { animation: events-nudge 1100ms var(--ease-out-soft) 250ms both; }
+
   .cover { aspect-ratio: 1 / 1.08; }
-  .hero .hero-slogan { top: 5%; left: 0; font-size: clamp(2rem, 13.2cqw, 6rem); }
-  .hero-wordmark { top: 22%; right: 5%; gap: .75rem; font-size: clamp(.6875rem, 2.5cqw, 1rem); }
+  /* Телефон (макет Frame 6, 375 px): слоган в две строки «БА,» / «МНЕ ТРИ!», вторая — во всю ширину;
+     верх букв — на 233 px от верха кадра (62cqw). Высота обложки — 820 px (ниже, после общего 100svh). */
+  .hero-text { inset: 60cqw 0 auto; }
+  .hero .hero-slogan {
+    margin-top: 0;
+    font-size: calc((100cqw - 2 * var(--gutter)) / 4.62);
+    line-height: .92;
+    white-space: normal;
+  }
+  .hero .hero-slogan > span { white-space: nowrap; }
+  .hero .hero-slogan > span { display: block; }
+  .hero-wordmark { margin-top: .75rem; font-size: clamp(.8125rem, 3.6cqw, 1rem); }
   .intro { padding: clamp(2.5rem, 9cqw, 4.5rem) 5.6% clamp(2rem, 7cqw, 3.5rem); }
   .intro-notes {
     grid-template-columns: 1fr auto;
@@ -903,8 +911,19 @@
     padding-inline: 0;
   }
   .wide-break { display: none; }
+  .welcome .wide-break { display: inline; }
   .intro-tagline { font-size: clamp(1.625rem, 6.4cqw, 2.75rem); line-height: .86; }
-  .welcome { font-size: clamp(1rem, 4.65cqw, 2rem); white-space: normal; padding: 0; }
+  /* Макет телефона (кадр 430): Medeo SemiBold 26.26/24, трекинг −0.5 px, без капса (600 → Bold: SemiBold в брендбуке нет).
+     Три строки, как в макете: «Эй, идите скорее есть / — котлетки давно / приготовились!». */
+  .welcome {
+    font-size: min(26.26px, 5.9cqw);
+    font-weight: 600;
+    line-height: .914;
+    letter-spacing: -.019em;
+    text-transform: none;
+    white-space: normal;
+    padding: 0;
+  }
   .welcome img {
     top: -12%;
     left: -5%;
@@ -919,7 +938,7 @@
     font-size: clamp(.875rem, 3.25cqw, 1.125rem);
     line-height: 1.35;
   }
-  .intro-tagline { margin-top: 0; grid-column: 1 / -1; justify-self: end; max-width: 13em; white-space: normal; }
+  .intro-tagline { margin-top: 0; grid-column: 1 / -1; justify-self: center; text-align: center; max-width: 13em; white-space: normal; }
   .intro-tagline img { bottom: -.53em; right: -.2em; width: 115%; }
   .menu { padding-bottom: clamp(2.75rem, 12cqw, 5rem); }
   .home-heading { font-size: clamp(1.75rem, 7.5cqw, 3.5rem); }
@@ -940,9 +959,12 @@
   .product-warmer { --t: .813; --photo-width: 27cqw; }
   .merch-pin { top: -2.6cqw; width: 3.2cqw; }
   .merch-tag-name { font-size: clamp(.8125rem, 3.4cqw, 1.125rem); }
-  .finale-info { grid-template-columns: 1fr; gap: 2.5rem; }
-  .finale-meta { margin-top: 0; }
+  .finale-info { grid-template-columns: 1fr; gap: 3rem; }
+  .finale-meta { margin-top: 1rem; }
   .finale-meta span { flex-basis: 100%; margin-left: 0; }
+  /* Телефон (макет): «Ба ждёт» с лыжником — меньше, по ширине экрана. */
+  .finale { --title-size: clamp(3rem, 16cqw, 4.5rem); }
+  .finale-bottom { padding-bottom: 1.25rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .gallery-photos { scroll-behavior: smooth; }
@@ -974,25 +996,23 @@
     }
   }
   /* пар над котлетами (виден по наведению на Ба): струйки по очереди поднимаются и тают; сама Ба неподвижна */
-  .finale-steam path { animation: steam-rise 3.6s ease-in-out infinite; }
-  .finale-steam path:nth-child(2) { animation-delay: -1.2s; }
-  .finale-steam path:nth-child(3) { animation-delay: -2.4s; }
   .finale-status { animation: status-in 600ms var(--ease-out-soft) both; }
   .finale-status.is-open path { animation: status-pulse 2.4s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
 }
 @keyframes lightbox-photo-in { from { opacity: 0; scale: .97; } }
 @keyframes settle-photo { from { transform: scale(1.045); } to { transform: scale(1); } }
+@keyframes events-nudge {
+  0% { translate: 0 0; }
+  38% { translate: -3.5rem 0; }
+  70% { translate: .35rem 0; }
+  100% { translate: 0 0; }
+}
 @keyframes settle-cover { from { opacity: 0; translate: 0 .6rem; } to { opacity: 1; translate: 0 0; } }
 @keyframes cat-nudge {
   0%, 100% { scale: 1 1; }
   35% { scale: 1 1.012; }
 }
 @keyframes arrive { from { opacity: .55; translate: 0 .8rem; } to { opacity: 1; translate: 0 0; } }
-@keyframes steam-rise {
-  0% { opacity: 0; translate: 0 24px; }
-  35% { opacity: .65; }
-  100% { opacity: 0; translate: 0 -36px; }
-}
 @keyframes status-pulse { 50% { scale: .72; } }
 @keyframes status-in { from { opacity: 0; translate: 0 .3em; } }
 @keyframes finale-rise { from { translate: 0 45%; } }
@@ -1001,24 +1021,24 @@
 /*
  * Экраны — только на десктопе (шире 700 px): главная листается экранами, как презентация
  * (CSS scroll snap, без JS). Каждый .screen — ровно один экран; блок выше экрана прокручивается внутри своего снапа.
- * Порядок: обложка · «Эй, идите…» · меню · события · «Утеплиться» · мерч · галерея · часы+подвал.
+ * Порядок: обложка · «Эй, идите…» · меню · галерея · «Утеплиться» · мерч · события · часы+подвал.
  *
  * На телефоне — обычная прокрутка, секции идут плотно, как в прототипе:
  * растянутые на высоту экрана короткие секции оставляли на узком экране большие пустоты.
  */
 @layer components {
-/* Обложка вместе с шапкой (h-16 + 1px рамки) — ровно экран, на любом устройстве.
-   Позиции текста — от ширины, как в прототипе при 6530×2721. */
-.hero { aspect-ratio: auto; height: calc(100svh - 65px); }
-.hero .hero-slogan { top: -2.25cqw; }
-.hero-wordmark { top: 13.5cqw; }
+/* Обложка — ровно экран, шапка лежит поверх неё. */
+.hero { aspect-ratio: auto; height: 100svh; }
+@media (max-width: 700px) {
+  .hero { height: 820px; } /* по макету телефона */
+}
 
 /* cacheComponents: после перехода прошлая страница остаётся в DOM, скрытая React (style="display: none !important"),
    чтобы вернуться на неё мгновенно. Поэтому :has(main.home) смотрит только на видимую главную — иначе её снапы
    и скрытый подвал продолжают действовать на следующей странице (прокрутку отбрасывает наверх). */
 @media (min-width: 701px) {
   html:has(main.home:not([style*="display: none"])) { scroll-snap-type: y mandatory; }
-  body:has(main.home:not([style*="display: none"])) > header { scroll-snap-align: start; }
+  .hero { scroll-snap-align: start; scroll-snap-stop: always; }
 
   .screen {
     box-sizing: border-box;
@@ -1070,10 +1090,15 @@
   }
 }
 
-@media (max-width: 700px) {
-  .hero .hero-slogan { top: 5.4cqw; }
-  .hero-wordmark { top: 23.7cqw; }
 }
+
+/* Вне слоёв (сильнее утилит Tailwind): на главной шапка прозрачная, белая, лежит поверх обложки. */
+body:has(main.home:not([style*="display: none"])) > .site-header {
+  position: absolute;
+  inset: 0 0 auto;
+  border-color: transparent;
+  background: transparent;
+  color: var(--color-paper);
 }
 
 /* Вне слоёв: общий тёмный подвал на главной не нужен — его заменяет финал (HomeFinale). */

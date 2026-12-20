@@ -6,7 +6,7 @@ import { GoalLink } from "./GoalLink";
 export function SiteFooter() {
   return (
     <footer className="bg-ink text-paper">
-      <div className="mx-auto grid max-w-[90rem] gap-10 px-4 py-12 sm:px-8 md:grid-cols-[1.2fr_1fr_1fr]">
+      <div className="container-ba grid gap-10 py-12 md:grid-cols-[1.2fr_1fr_1fr]">
         <div>
           <p className="title-kicker">Ба ждёт, всё готово!</p>
           <address className="mt-4 text-small not-italic text-paper/70">{fullAddress}</address>

@@ -24,6 +24,9 @@ const medeo = localFont({
 });
 
 // UI-кит: H2 — Valera Semibold, акцентный H3 — Valera Regular.
+// Здесь урезанный набор (основная кириллица, 0–3, базовая пунктуация). Недостающие знаки — цифры 4–9, «+», «-»,
+// ₽, э/ц/щ/ъ, латиница — в public/fonts/valera-*-{digits,extra,latin}.woff2: семейство «Valera Extra»
+// с unicode-range (globals.css), браузер качает файл, только когда такой знак есть на странице.
 const valera = localFont({
   src: [
     { path: "../fonts/valera-regular.woff2", weight: "400" },
@@ -32,6 +35,9 @@ const valera = localFont({
   variable: "--font-valera",
   display: "swap",
   preload: false,
+  // Без метрической подмены Arial: иначе знаки, которых нет в этом файле, брались бы из неё,
+  // а не из дополнений «Valera Extra» (globals.css).
+  adjustFontFallback: false,
 });
 
 export const metadata: Metadata = {

@@ -22,36 +22,34 @@ export default function HomePage() {
     <main className="home">
       <header className="cover hero">
         <picture className="cover-photo">
-          <source media="(max-width: 700px)" srcSet="/images/hero-mobile-480.webp 480w, /images/hero-mobile-768.webp 768w" sizes="100vw" />
-          <img
-            src="/images/hero-1024.webp"
-            srcSet="/images/hero-640.webp 640w, /images/hero-1024.webp 1024w"
+          <source
+            media="(max-width: 700px)"
+            srcSet="/images/hero-sweater-mobile-480.webp 480w, /images/hero-sweater-mobile-768.webp 768w, /images/hero-sweater-mobile-1080.webp 1080w"
             sizes="100vw"
-            width={1024}
-            height={427}
+          />
+          <img
+            src="/images/hero-sweater-1920.webp"
+            srcSet="/images/hero-sweater-960.webp 960w, /images/hero-sweater-1440.webp 1440w, /images/hero-sweater-1920.webp 1920w, /images/hero-sweater-2880.webp 2880w"
+            sizes="100vw"
+            width={2880}
+            height={1200}
             alt=""
             fetchPriority="high"
             decoding="async"
           />
         </picture>
-        {/* Видео поверх фото: фото остаётся постером, LCP и запасным вариантом (reduced motion, нет автоплея). */}
-        <video
-          className="cover-video"
-          src="/videos/hero.mp4"
-          poster="/images/hero-1024.webp"
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          aria-hidden="true"
-        />
         {/* Слоган — визуальный заголовок; H1 — поисковый (seo-strategy.md, раздел 5). */}
-        <p className="hero-slogan" aria-hidden="true">{site.slogan}</p>
-        <h1 className="hero-wordmark">
-          <span>Ба</span>
-          <span>Ресторан в Манжероке</span>
-        </h1>
+        <div className="hero-text">
+          <p className="hero-slogan" aria-hidden="true">
+            {/* «Ба,» и «мне три!» — на телефоне двумя строками (home.css). */}
+            <span>{site.slogan.slice(0, site.slogan.indexOf(" "))}</span>{" "}
+            <span>{site.slogan.slice(site.slogan.indexOf(" ") + 1)}</span>
+          </p>
+          <h1 className="hero-wordmark">
+            <span className="sr-only">Ба — </span>
+            <span>Ресторан в Манжероке</span>
+          </h1>
+        </div>
       </header>
 
       <section className="intro" aria-labelledby="welcome-title">
@@ -90,7 +88,7 @@ export default function HomePage() {
 
       <MenuCarousel />
 
-      <EventsBlock />
+      <Gallery />
 
       <section className="winter" aria-labelledby="merch-title">
         <div className="cover winter-cover">
@@ -111,7 +109,7 @@ export default function HomePage() {
         <MerchLine />
       </section>
 
-      <Gallery />
+      <EventsBlock />
 
       <HomeFinale />
 

@@ -5,31 +5,13 @@ import { usePathname } from "next/navigation";
 import { nav } from "@/content/site";
 import { UNDERLINES } from "./underlines";
 
-/** Пункты меню рукописным Valera; текущий раздел подчёркнут линией от руки. */
-export function HeaderNav({ variant }: { variant: "desktop" | "mobile" }) {
+/** Пункты меню (десктоп) печатным Medeo; текущий раздел подчёркнут линией от руки. Телефон — MobileMenu. */
+export function HeaderNav() {
   const pathname = usePathname();
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
-  if (variant === "mobile") {
-    return (
-      <>
-        {nav.map((item) => (
-          <li key={item.href}>
-            <NavLink
-              href={item.href}
-              aria-current={isActive(item.href) ? "page" : undefined}
-              className="block rounded-lg px-3 py-2 font-hand text-[1.625rem] leading-tight hover:bg-cream-3 aria-[current=page]:bg-cream-3"
-            >
-              {item.label}
-            </NavLink>
-          </li>
-        ))}
-      </>
-    );
-  }
-
   return (
-    <ul className="flex items-center gap-7 font-hand text-[1.375rem] leading-none">
+    <ul className="flex items-center gap-10 text-[1.0625rem] leading-[1.2] font-medium">
       {nav.map((item, i) => (
         <li key={item.href}>
           <NavLink

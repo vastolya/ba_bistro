@@ -44,8 +44,8 @@ export default async function EventPage({ params }: PageProps<"/sobytiya/[slug]"
         title={event.title}
         lead={<p>{event.summary}</p>}
       />
-      <article className="px-4 pb-16 sm:px-8 md:pb-24">
-        <div className="mx-auto max-w-[85rem]">
+      <article className="pb-16 md:pb-24">
+        <div className="container-ba">
           <EventBody event={event} />
         </div>
       </article>
