@@ -23,6 +23,12 @@ export function SiteFooter() {
             <GoalLink goal="messenger_click" href={site.telegram} target="_blank" rel="noopener" className="underline underline-offset-4">
               Telegram
             </GoalLink>
+            <GoalLink goal="messenger_click" href={site.max} target="_blank" rel="noopener" className="underline underline-offset-4">
+              MAX
+            </GoalLink>
+            <GoalLink goal="messenger_click" href={site.whatsapp} target="_blank" rel="noopener" className="underline underline-offset-4">
+              WhatsApp
+            </GoalLink>
           </div>
         </div>
 

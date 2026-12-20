@@ -60,6 +60,14 @@ export async function HomeFinale() {
               Телеграм
               <HandUnderline />
             </GoalLink>
+            <GoalLink goal="messenger_click" href={site.max} target="_blank" rel="noopener" className="hand-link">
+              MAX
+              <HandUnderline />
+            </GoalLink>
+            <GoalLink goal="messenger_click" href={site.whatsapp} target="_blank" rel="noopener" className="hand-link">
+              WhatsApp
+              <HandUnderline />
+            </GoalLink>
           </p>
         </section>
 

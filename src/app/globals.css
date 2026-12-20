@@ -880,3 +880,167 @@ html.menu-open { overflow: hidden; }
     animation: none !important;
   }
 }
+
+/* ─── Виджет «Связаться» (ContactWidget) ─────────────────────────────────────────
+ * Справа внизу кругляш с облачком; по нажатию столбиком выпрыгивают звонок, Telegram, MAX, WhatsApp.
+ * Круги кривые, «от руки»; на наведение кнопка темнеет, как пилюли.
+ * ───────────────────────────────────────────────────────────────────────────── */
+.contact-widget {
+  position: fixed;
+  z-index: 30;
+  right: max(0.75rem, env(safe-area-inset-right));
+  bottom: max(0.75rem, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.625rem;
+  color: var(--color-ink);
+  transition: opacity 240ms ease, translate 360ms var(--ease-out-soft);
+}
+@media (min-width: 40rem) {
+  .contact-widget { right: 1.5rem; bottom: 1.5rem; }
+}
+/* Не спорим с открытым меню, а на телефоне — и с плашкой про куки. */
+html.menu-open .contact-widget { opacity: 0; translate: 0 1rem; pointer-events: none; }
+@media (max-width: 40rem) {
+  body:has(.cookie-banner) .contact-widget { opacity: 0; translate: 0 1rem; pointer-events: none; }
+}
+
+.contact-glyph { display: block; width: 100%; height: 100%; overflow: visible; }
+.contact-fill { fill: var(--color-paper); transition: fill 200ms ease; }
+.contact-ring { stroke: var(--color-ink); }
+
+.contact-toggle,
+.contact-item {
+  display: block;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  -webkit-tap-highlight-color: transparent;
+}
+/* На телефоне кружки крупнее — под палец. */
+@media (max-width: 40rem) {
+  .contact-toggle,
+  .contact-item { width: 4rem; height: 4rem; }
+  .contact-list > li { transform-origin: calc(100% - 2rem) 50%; }
+}
+.contact-toggle {
+  color: var(--color-paper);
+  transition: rotate 420ms var(--ease-out-soft), scale 200ms var(--ease-out-soft);
+}
+.contact-toggle .contact-fill { fill: var(--color-ink); }
+.contact-toggle:hover { rotate: -8deg; }
+.contact-toggle:active { scale: 0.92; }
+.contact-toggle .contact-glyph { filter: drop-shadow(0 6px 14px rgb(17 17 17 / 0.22)); }
+
+.contact-toggle-chat,
+.contact-toggle-x {
+  transform-box: view-box;
+  transform-origin: 28px 28px;
+  transition: opacity 220ms ease, scale 380ms var(--ease-out-soft), rotate 380ms var(--ease-out-soft);
+}
+.contact-toggle-x { opacity: 0; scale: 0.4; rotate: -90deg; }
+.contact-widget[data-open="true"] .contact-toggle-chat { opacity: 0; scale: 0.4; rotate: 60deg; }
+.contact-widget[data-open="true"] .contact-toggle-x { opacity: 1; scale: 1; rotate: 0deg; }
+
+/* Пока «тише» облачко: раз в несколько секунд покачивается, приглашая нажать. */
+@media (prefers-reduced-motion: no-preference) {
+  .contact-widget[data-open="false"] .contact-toggle-chat { animation: contact-wiggle 6s ease-in-out 3s infinite; }
+}
+@keyframes contact-wiggle {
+  0%, 88%, 100% { rotate: 0deg; }
+  91% { rotate: -12deg; }
+  94% { rotate: 9deg; }
+  97% { rotate: -4deg; }
+}
+
+/* Закрытый список прозрачный, но занимает место над кнопкой: убираем его из попадания
+   и фокуса и там, где нет inert (Safari < 15.5, Firefox < 112). Скрываем после анимации. */
+.contact-widget[data-open="false"] .contact-list {
+  visibility: hidden;
+  pointer-events: none;
+  transition: visibility 0s linear 400ms;
+}
+.contact-list {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.625rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.contact-list > li {
+  opacity: 0;
+  translate: 0 1.25rem;
+  scale: 0.6;
+  rotate: -10deg;
+  transform-origin: calc(100% - 1.75rem) 50%;
+  transition:
+    opacity 180ms ease calc(var(--i) * 30ms),
+    translate 260ms var(--ease-out-soft) calc(var(--i) * 30ms),
+    scale 260ms var(--ease-out-soft) calc(var(--i) * 30ms),
+    rotate 260ms var(--ease-out-soft) calc(var(--i) * 30ms);
+}
+.contact-widget[data-open="true"] .contact-list > li {
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+  rotate: 0deg;
+  /* Выпрыгивают снизу вверх, с пружинкой. */
+  transition:
+    opacity 200ms ease calc(var(--i) * 55ms),
+    translate 520ms cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--i) * 55ms),
+    scale 520ms cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--i) * 55ms),
+    rotate 520ms cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--i) * 55ms);
+}
+.contact-list > li:nth-child(even) { --tilt: 2deg; }
+.contact-list > li:nth-child(odd) { --tilt: -2deg; }
+
+.contact-item {
+  position: relative;
+  transition: rotate 300ms var(--ease-out-soft), scale 200ms var(--ease-out-soft), color 200ms ease;
+}
+.contact-item:hover,
+.contact-item:focus-visible { color: var(--color-paper); rotate: var(--tilt); }
+.contact-item:hover .contact-fill,
+.contact-item:focus-visible .contact-fill { fill: var(--color-ink); }
+.contact-item:active { scale: 0.92; }
+.contact-item .contact-glyph { filter: drop-shadow(0 4px 10px rgb(17 17 17 / 0.14)); }
+
+/* Подпись слева от кружка — рукописная, в облачке-пилюле. */
+.contact-label {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 0.5rem);
+  translate: 0.5rem -50%;
+  padding: 0.3rem 0.75rem 0.35rem;
+  border-radius: 999px;
+  font-family: var(--font-hand);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--color-ink);
+  background: var(--color-cream-3);
+  border: 1px solid var(--color-ink);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease, translate 280ms var(--ease-out-soft);
+}
+.contact-item:hover .contact-label,
+.contact-item:focus-visible .contact-label { opacity: 1; translate: 0 -50%; }
+/* На касаниях наведения нет — подписи видны сразу, когда список открыт. */
+@media (hover: none) {
+  .contact-widget[data-open="true"] .contact-label {
+    opacity: 1;
+    translate: 0 -50%;
+    transition-delay: calc(var(--i) * 55ms + 180ms);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-list > li,
+  .contact-widget[data-open="true"] .contact-list > li { translate: none; scale: none; rotate: none; transition: opacity 150ms ease; }
+  .contact-toggle, .contact-item { transition: none; }
+}

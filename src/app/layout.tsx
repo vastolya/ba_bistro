@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { CookieConsent } from "@/components/CookieConsent";
+import { ContactWidget } from "@/components/ContactWidget";
 import { JsonLd } from "@/components/JsonLd";
 import { organizationJsonLd } from "@/lib/seo";
 import { site } from "@/content/site";
@@ -71,6 +72,7 @@ export default function RootLayout({ children, modal }: LayoutProps<"/">) {
         <SiteFooter />
         {/* Событие модалкой поверх страницы (перехват /sobytiya/[slug], см. app/@modal). */}
         {modal}
+        <ContactWidget />
         <CookieConsent counterId={process.env.NEXT_PUBLIC_METRIKA_ID} />
         <JsonLd data={organizationJsonLd()} />
       </body>

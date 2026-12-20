@@ -24,15 +24,15 @@ export default function HomePage() {
         <picture className="cover-photo">
           <source
             media="(max-width: 700px)"
-            srcSet="/images/hero-sweater-mobile-480.webp 480w, /images/hero-sweater-mobile-768.webp 768w, /images/hero-sweater-mobile-1080.webp 1080w"
+            srcSet="/images/winter-hero-mobile-480.webp 480w, /images/winter-hero-mobile-640.webp 640w"
             sizes="100vw"
           />
           <img
-            src="/images/hero-sweater-1920.webp"
-            srcSet="/images/hero-sweater-960.webp 960w, /images/hero-sweater-1440.webp 1440w, /images/hero-sweater-1920.webp 1920w, /images/hero-sweater-2880.webp 2880w"
+            src="/images/winter-1696.webp"
+            srcSet="/images/winter-768.webp 768w, /images/winter-1280.webp 1280w, /images/winter-1696.webp 1696w"
             sizes="100vw"
-            width={2880}
-            height={1200}
+            width={1696}
+            height={707}
             alt=""
             fetchPriority="high"
             decoding="async"
@@ -93,8 +93,8 @@ export default function HomePage() {
       <section className="winter" aria-labelledby="merch-title">
         <div className="cover winter-cover">
           <picture className="cover-photo">
-            <source media="(max-width: 700px)" srcSet="/images/winter-mobile-480.webp 480w, /images/winter-mobile-768.webp 768w" sizes="100vw" />
-            <img src="/images/winter-1280.webp" srcSet="/images/winter-768.webp 768w, /images/winter-1280.webp 1280w, /images/winter-1696.webp 1696w" sizes="100vw" width={1280} height={533} alt="" loading="lazy" decoding="async" />
+            <source media="(max-width: 700px)" srcSet="/images/merch-sweater-mobile-480.webp 480w, /images/merch-sweater-mobile-870.webp 870w" sizes="100vw" />
+            <img src="/images/hero-sweater-1920.webp" srcSet="/images/hero-sweater-960.webp 960w, /images/hero-sweater-1440.webp 1440w, /images/hero-sweater-1920.webp 1920w, /images/hero-sweater-2880.webp 2880w" sizes="100vw" width={2880} height={1200} alt="" loading="lazy" decoding="async" />
           </picture>
           <h2 id="merch-title">
             Мерч от Ба

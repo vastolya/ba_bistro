@@ -22,6 +22,8 @@ export const site = {
   },
   email: "hello@ba-restoran.ru", // TODO(заказчик)
   telegram: "https://t.me/ba_manzherok", // TODO(заказчик)
+  whatsapp: "https://wa.me/74953332200", // TODO(заказчик): подтвердить, что на номере есть WhatsApp
+  max: "https://max.ru/", // TODO(заказчик): ссылка на профиль или чат в MAX
   address: {
     // Адрес подтверждён заказчиком 15.12.2026.
     street: "микрорайон Курорт Манжерок, здание 19, строение 1",
