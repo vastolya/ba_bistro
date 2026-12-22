@@ -86,7 +86,7 @@ export function LeadForm({ kind, submitLabel }: { kind: LeadKind; submitLabel: s
       <button
         type="submit"
         disabled={pending}
-        className="hand-button mt-2 justify-self-start"
+        className="pill-button pill-button-dark mt-2 justify-self-start"
       >
         {pending ? "Отправляем…" : submitLabel}
       </button>

@@ -1,18 +1,12 @@
-/**
- * Анкета на работу (/rabota): кого ищем и в каком формате.
- * TODO(заказчик): актуальный список вакансий, условия (график, оплата, питание, жильё) — сейчас общий набор ролей.
- */
-export const jobRoles = [
-  "Повар",
-  "Официант",
-  "Бармен",
-  "Хостес",
-  "Администратор",
-  "Мойщик посуды",
-  "Другое",
-] as const;
+/** Резюме в анкете на работу (/rabota): что принимаем. Проверяется и в браузере, и на сервере. */
+export const resumeExtensions = [".pdf", ".doc", ".docx", ".rtf", ".odt", ".txt", ".jpg", ".jpeg", ".png"];
 
-export const jobSchedules = ["На сезон", "Постоянно", "Подработка"] as const;
+/** Вместе с запасом на остальные поля должно помещаться в bodySizeLimit (next.config.ts). */
+export const RESUME_MAX_MB = 10;
 
-export type JobRole = (typeof jobRoles)[number];
-export type JobSchedule = (typeof jobSchedules)[number];
+/** Текст ошибки или undefined, если файл подходит. */
+export function resumeProblem(file: { name: string; size: number }) {
+  const name = file.name.toLowerCase();
+  if (!resumeExtensions.some((ext) => name.endsWith(ext))) return "Нужен PDF, Word или фото";
+  if (file.size > RESUME_MAX_MB * 1024 * 1024) return `Файл больше ${RESUME_MAX_MB} МБ`;
+}

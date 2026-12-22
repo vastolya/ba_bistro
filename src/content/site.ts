@@ -3,7 +3,7 @@
  * Эти значения попадают в вёрстку, Schema.org и метатеги — меняем только здесь,
  * чтобы сайт совпадал с карточками в Яндекс Картах, 2ГИС и Google.
  *
- * TODO(заказчик): подтвердить адрес, точку входа, телефон, часы и координаты.
+ * Телефон, вход и путь от парковки — с листовки ресторана (18.12.2026). TODO(заказчик): часы и координаты.
  */
 export const site = {
   name: "БА",
@@ -17,12 +17,12 @@ export const site = {
   cuisine: ["Русская", "Гриль", "Блины"],
   priceRange: "₽₽",
   phone: {
-    display: "+7 (495) 333-22-00", // из макета главной
-    tel: "+74953332200",
+    display: "+7 (495) 130-07-60",
+    tel: "+74951300760",
   },
   email: "hello@ba-restoran.ru", // TODO(заказчик)
-  telegram: "https://t.me/ba_manzherok", // TODO(заказчик)
-  whatsapp: "https://wa.me/74953332200", // TODO(заказчик): подтвердить, что на номере есть WhatsApp
+  telegram: "https://t.me/ba_manjerok",
+  whatsapp: "https://wa.me/74951300760", // TODO(заказчик): подтвердить, что на номере есть WhatsApp
   max: "https://max.ru/", // TODO(заказчик): ссылка на профиль или чат в MAX
   address: {
     // Адрес подтверждён заказчиком 15.12.2026.
@@ -34,8 +34,8 @@ export const site = {
     postalCode: "649113", // TODO: сверить
     country: "RU",
   },
-  // TODO(заказчик): точные координаты входа. Сейчас — ориентир на нижнюю станцию курорта.
-  geo: { lat: 51.8203, lon: 85.7909 },
+  // TODO(заказчик): точные координаты Ба. Сейчас — точка курорта «Манжерок» (как на Яндекс Картах), а Ба на горе, у подъёмника «Восход».
+  geo: { lat: 51.8167, lon: 85.8081 },
   hours: [
     // TODO(заказчик): в прототипе только «Пн–Пт 12:00–23:00» — нужен режим выходных.
     { days: ["Mo", "Tu", "We", "Th", "Fr"], label: "Пн – Пт", opens: "12:00", closes: "23:00" },
@@ -48,7 +48,7 @@ export const shortAddress = `${site.address.locality}, ${site.address.street.rep
 export const fullAddress = `${site.address.region}, ${site.address.district}, ${site.address.settlement}, ${site.address.locality}, ${site.address.street}`;
 
 export const yandexRouteUrl = `https://yandex.ru/maps/?rtext=~${site.geo.lat},${site.geo.lon}&rtt=auto`;
-export const yandexMapUrl = `https://yandex.ru/maps/?pt=${site.geo.lon},${site.geo.lat}&z=16&l=map`;
+export const yandexPlaceUrl = `https://yandex.ru/maps/?pt=${site.geo.lon},${site.geo.lat}&z=13`;
 
 /** Шапка — для гостей: еда, дорога, события и группы (корпоративы, банкеты — на странице «Партнёрам»). */
 /** Меню — PDF-файл, его обновляет заказчик сам, заменой public/menu.pdf. */

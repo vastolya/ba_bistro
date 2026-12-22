@@ -41,7 +41,7 @@ export function EventBody({ event, variant = "page" }: Props) {
           </div>
         </dl>
         <div className="flex items-end justify-between gap-4">
-          <GoalLink goal="phone_click" href={`tel:${site.phone.tel}`} className="hand-button">
+          <GoalLink goal="phone_click" href={`tel:${site.phone.tel}`} className="pill-button pill-button-dark">
             Записаться по телефону
           </GoalLink>
           {/* бабушка уже идёт к Ба — подмигивание к кнопке записи */}

@@ -1,6 +1,6 @@
 "use server";
 
-import { clean, deliver, isBot, phoneLooksValid, tooManyFromClient } from "@/lib/leads";
+import { clean, deliver, forgetLastFromClient, isBot, phoneLooksValid, tooManyFromClient } from "@/lib/leads";
 
 export type LeadKind = "franchise" | "partner";
 
@@ -49,6 +49,7 @@ export async function submitLead(_prev: LeadState, formData: FormData): Promise<
     await deliver(text);
   } catch (error) {
     console.error("[lead] delivery failed", error);
+    await forgetLastFromClient();
     return { status: "error", message: "Не получилось отправить заявку. Позвоните нам — ответим сразу." };
   }
   return { status: "ok", message: "Спасибо! Заявка у нас — свяжемся в течение рабочего дня." };

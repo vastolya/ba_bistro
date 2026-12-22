@@ -1,50 +1,58 @@
-import { PageHero } from "@/components/PageHero";
+/* eslint-disable @next/next/no-img-element -- овал от руки — SVG */
 import { JobForm } from "@/components/JobForm";
 import { GoalLink } from "@/components/GoalLink";
-import { pageMetadata } from "@/lib/seo";
+import { HandUnderline } from "@/components/HandUnderline";
+import { Illustration } from "@/components/Illustration";
+import { JsonLd } from "@/components/JsonLd";
+import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 import { site } from "@/content/site";
+import "./rabota.css";
 
 export const metadata = pageMetadata({
   title: "Работа в ресторане БА в Манжероке — анкета для кандидатов",
   description:
-    "Ищем поваров, официантов, барменов и администраторов в ресторан БА у подъёмника курорта Манжерок. На сезон и постоянно — заполните анкету.",
+    "Работа в ресторане БА у подъёмника курорта Манжерок: кухня, зал и бар. Заполните анкету и приложите резюме — перезвоним и позовём знакомиться.",
   path: "/rabota",
 });
 
 export default function JobsPage() {
   return (
-    <main>
-      <PageHero
-        crumbs={[{ name: "Работа у нас", path: "/rabota" }]}
-        kicker="Ба зовёт в команду"
-        title="Работа у Ба"
-        lead={
-          <p>
-            Ищем людей на кухню, в зал и за бар ресторана у подъёмника курорта «Манжерок». На сезон и постоянно.
-            Заполните анкету — перезвоним и позовём знакомиться.
+    <main className="job">
+      <div className="job-body">
+        <header className="job-intro">
+          <p className="job-kicker">Ба зовёт в команду</p>
+          <h1 className="job-title">
+            Работа{" "}
+            <span>
+              у&nbsp;Ба
+              <img src="/images/welcome-circle.svg" alt="" width={2461} height={421} />
+            </span>
+          </h1>
+          <p className="job-lead">
+            Ищем людей на&nbsp;кухню, в&nbsp;зал и&nbsp;за&nbsp;бар ресторана у&nbsp;подъёмника курорта «Манжерок».
+            Оставьте Ба записку&nbsp;— перезвоним и&nbsp;позовём знакомиться.
           </p>
-        }
-        illustration="character-chef"
-        backdrop
-      />
-
-      <section aria-labelledby="form-title" className="bg-cream py-16 md:py-24">
-        <div className="container-ba grid gap-10 md:grid-cols-[1fr_1.4fr]">
-          <div>
-            <h2 id="form-title" className="title-section">Анкета</h2>
-            <p className="mt-4 max-w-md">
-              Пара минут: кем хотите работать, как связаться и немного о себе. Резюме не обязательно.
-            </p>
-            <p className="mt-4 max-w-md">
-              Удобнее голосом — позвоните:{" "}
-              <GoalLink goal="phone_click" href={`tel:${site.phone.tel}`} className="underline underline-offset-4">
-                {site.phone.display}
-              </GoalLink>
-            </p>
-          </div>
+        </header>
+        <div className="job-scene">
+          <Illustration name="grandma-with-plate" priority className="job-grandma" />
+          <p className="job-bubble">
+            <Illustration name="frame-speech" priority fill className="job-bubble-frame" />
+            <span className="job-bubble-text">Садись, рассказывай!</span>
+          </p>
+          <p className="job-call">
+            Удобнее голосом?
+            <br />
+            <GoalLink goal="phone_click" href={`tel:${site.phone.tel}`} className="hand-link mt-1 whitespace-nowrap">
+              {site.phone.display}
+              <HandUnderline />
+            </GoalLink>
+          </p>
+        </div>
+        <div className="job-sheet">
           <JobForm />
         </div>
-      </section>
+      </div>
+      <JsonLd data={breadcrumbJsonLd([{ name: "Работа у нас", path: "/rabota" }])} />
     </main>
   );
 }

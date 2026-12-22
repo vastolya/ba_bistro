@@ -26,6 +26,7 @@ npm run build && npm start   # production
 | Классы заголовков, ссылок и кнопок | `src/app/globals.css` (`@utility`, см. «Вёрстка» ниже) |
 | Шрифты | `src/fonts/`, подключение — `src/app/layout.tsx` |
 | Форма заявки | `src/app/actions/lead.ts`, `src/components/LeadForm.tsx` |
+| Анкета на работу (с резюме) | `src/app/actions/job.ts`, `src/components/JobForm.tsx`, вид — `src/app/rabota/rabota.css`; форматы и размер файла — `src/content/jobs.ts` |
 | 404 для несуществующих событий | `src/proxy.ts` |
 
 ## Вёрстка: правила
@@ -42,7 +43,7 @@ npm run build && npm start   # production
   | `title-card` | заголовок карточки |
   | `label` | мелкая подпись над значением («Адрес», дата события) |
   | `hand-link` | рукописная ссылка с подчёркиванием от руки («Все события») |
-  | `hand-button` / `hand-button-outline` | акцентная / второстепенная кнопка в стиле Ба |
+  | `pill-button pill-button-dark` / `pill-button` | главная (чёрная) / второстепенная (белая) кнопка — та же, что в шапке |
   | `reveal-on-scroll` | иллюстрация «въезжает» при прокрутке (не на первом экране) |
 
 - **Заголовок секции главной** — `.home-heading` в `home.css` («Что будешь?», «Что будет у Ба», «Галерея»).
@@ -54,26 +55,26 @@ npm run build && npm start   # production
 
 ## Страницы
 
-`/`, `/kak-najti`, `/sobytiya`, `/sobytiya/[slug]`, `/franshiza`, `/partneram`, `/politika`, `/soglasie`, 404,
+`/`, `/kak-najti`, `/sobytiya`, `/sobytiya/[slug]`, `/franshiza`, `/partneram`, `/rabota`, `/politika`, `/soglasie`, 404,
 `/sitemap.xml`, `/robots.txt` (с Clean-param для Яндекса).
 
 ## Решения
 
 - **H1 главной** — «Ба · Ресторан в Манжероке» (поисковый), слоган «Ба, мне три!» — визуальный.
 - **Фото** — готовые webp-нарезки прототипа через `srcset`, без оптимизатора Next.js.
-- **Метрика** грузится только после согласия в cookie-баннере. Цели: `phone_click`, `route_click`, `map_open`, `messenger_click`, `franchise_lead`, `partner_lead`.
-- **Яндекс Карта** на `/kak-najti` грузится по клику (PageSpeed).
+- **Метрика** грузится только после согласия в cookie-баннере. Цели: `phone_click`, `route_click`, `map_open`, `messenger_click`, `franchise_lead`, `partner_lead`, `job_application`.
+- **Яндекс Карта** на `/kak-najti` (`YandexMap`) грузится после самой страницы. Её высота — меньше 300 px: выше Яндекс показывает в виджете рекламу (проверено 21.12.2026). В окне «Схема на горе» (`FindMap`) — только схема из буклета, перерисованная вектором (`BookletMap`); путь на горе — рисунок `MountainScene`, вид — `najti.css`.
 - **События** читаются через `use cache` с тегом `events`. Админка (Payload CMS) после сохранения вызовет `revalidateTag("events")`.
-- **Редиректы** http→https и www→без www — в nginx на VPS.
+- **Редиректы** http→https и www→без www — в nginx на VPS. Там же нужен `client_max_body_size 11m;` — иначе резюме больше 1 МБ не пройдёт.
 
 ## Ждём от заказчика (`TODO(заказчик)` в коде)
 
-- адрес, точка входа, координаты, телефон, почта, Telegram, часы работы (включая выходные);
+- точные координаты Ба на горе, почта, ссылка на MAX, часы работы (включая выходные);
 - реквизиты юрлица (ИНН, ОГРН) для подвала и юридических страниц;
 - меню с ценами;
 - реальные события: в материалах их нет, на сайте два демо-события (noindex, не в sitemap, плашка «Демо» — на странице события);
 - цифры франшизы — сейчас на `/franshiza` ВЫМЫШЛЕННЫЕ цифры и условия (`src/content/franchise.ts`), публиковать нельзя;
-- условия для групп и поставщиков; условия парковки;
+- условия для групп и поставщиков;
 - решение по позиционированию («котлетная», «вагю»);
 - домен, счётчик Метрики, бот Telegram для заявок.
 

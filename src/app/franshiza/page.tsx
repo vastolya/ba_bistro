@@ -54,7 +54,7 @@ function CoverSlide() {
             Котлетки на гриле, узнаваемый стиль и мерч, который гости увозят домой.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-6">
-            <a href="#zayavka" className="hand-button">Оставить заявку</a>
+            <a href="#zayavka" className="pill-button pill-button-dark">Оставить заявку</a>
             <a href="#chto-takoe-ba" className="hand-link">Листайте вниз ↓<HandUnderline /></a>
           </div>
         </div>

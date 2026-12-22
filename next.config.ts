@@ -10,6 +10,10 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [{ source: "/menu", destination: "/menu.pdf", statusCode: 301 }];
   },
+  experimental: {
+    // Резюме в анкете на работу — до 10 МБ (src/content/jobs.ts) плюс остальные поля. По умолчанию предел 1 МБ.
+    serverActions: { bodySizeLimit: "11mb" },
+  },
   images: {
     // Фото уже нарезаны в webp под srcset (как в прототипе), оптимизатор нужен только для будущих загрузок из админки.
     qualities: [75],

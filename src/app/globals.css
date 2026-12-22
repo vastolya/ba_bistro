@@ -282,6 +282,7 @@
   font-weight: 600;
   line-height: 1.2;
   white-space: nowrap;
+  cursor: pointer;
   transition: color 160ms ease, scale 200ms ease;
   &::before {
     content: "";
@@ -290,18 +291,26 @@
     inset: 0;
     border: 0 solid transparent;
     border-image: url("/images/pill-light.svg") 23 fill / 23px / 0 round;
+    /* Подложка под серединой: при масштабе экрана 125–150 % между кусками border-image проступает щель. */
+    background: linear-gradient(var(--pill-core, transparent) 0 0) center / calc(100% - 2rem) calc(100% - 9px) no-repeat;
   }
   @media (hover: hover) {
-    &:hover { color: var(--color-paper); }
+    &:hover { --pill-core: var(--color-ink); color: var(--color-paper); }
     &:hover::before { border-image-source: url("/images/pill-dark.svg"); }
   }
   &:active { scale: 0.97; }
+  &:disabled { opacity: 0.6; cursor: default; }
 }
 
-/* Залитая чёрная пилюля (тот же край от руки). */
+/* Залитая чёрная пилюля (тот же край от руки) — главное действие. При наведении — наоборот, белая. */
 @utility pill-button-dark {
+  --pill-core: var(--color-ink);
   color: var(--color-paper);
   &::before { border-image-source: url("/images/pill-dark.svg"); }
+  @media (hover: hover) {
+    &.pill-button:hover:not(:disabled) { --pill-core: transparent; color: var(--color-ink); }
+    &.pill-button:hover:not(:disabled)::before { border-image-source: url("/images/pill-light.svg"); }
+  }
 }
 
 /* Рукописная ссылка-акцент: «Все события», «Всё меню», «Листайте вниз». */
@@ -352,67 +361,6 @@
 @keyframes hand-link-draw {
   from { stroke-dashoffset: 1.05; }
   to   { stroke-dashoffset: 0; }
-}
-
-/*
- * Акцентная кнопка: неровная «нарисованная» заливка + смещённый контур от руки,
- * надпись рукописным шрифтом; при наведении слегка покачивается.
- */
-@utility hand-button {
-  position: relative;
-  isolation: isolate;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4em;
-  padding: 0.6em 1.5em 0.7em;
-  font-family: var(--font-hand);
-  font-size: 1.375rem;
-  font-weight: 600;
-  line-height: 1;
-  color: var(--color-paper);
-  background: url("/images/button-fill.svg") center / 100% 100% no-repeat;
-  rotate: -1.5deg;
-  cursor: pointer;
-  transition: rotate 320ms var(--ease-out-soft), scale 320ms var(--ease-out-soft);
-  &::after {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset: -5px -6px -4px -5px;
-    background: url("/images/button-outline.svg") center / 100% 100% no-repeat;
-    pointer-events: none;
-    transition: translate 320ms var(--ease-out-soft), rotate 320ms var(--ease-out-soft);
-  }
-  @media (hover: hover) {
-    &:hover { rotate: 1deg; scale: 1.04; }
-    &:hover::after { translate: 3px 2px; rotate: -1.5deg; }
-  }
-  &:active { scale: 0.97; }
-  &:disabled { opacity: 0.6; cursor: default; }
-  &:focus-visible { outline-offset: 6px; }
-}
-
-/* Второстепенная кнопка: тот же контур от руки, без заливки. */
-@utility hand-button-outline {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4em;
-  padding: 0.6em 1.5em 0.7em;
-  font-family: var(--font-hand);
-  font-size: 1.375rem;
-  line-height: 1;
-  color: var(--color-ink);
-  background: url("/images/button-outline.svg") center / 100% 100% no-repeat;
-  rotate: 1deg;
-  cursor: pointer;
-  transition: rotate 320ms var(--ease-out-soft), scale 320ms var(--ease-out-soft);
-  @media (hover: hover) {
-    &:hover { rotate: -1deg; scale: 1.04; }
-  }
-  &:active { scale: 0.97; }
-  &:focus-visible { outline-offset: 6px; }
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────

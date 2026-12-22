@@ -44,7 +44,7 @@ export default async function EventsPage() {
           </span>
         </h1>
         <p className="afisha-lead">
-          Праздники, вечера с&nbsp;диджеем и&nbsp;всё, ради чего стоит спуститься с&nbsp;горы пораньше.
+          Праздники, вечера с&nbsp;диджеем и&nbsp;всё, ради чего стоит задержаться на&nbsp;горе.
           Нажмите на&nbsp;событие&nbsp;— там программа, вход и&nbsp;запись.
         </p>
         <Illustration name="two-characters-with-plate" priority className="afisha-intro-drawing" />

@@ -16,8 +16,8 @@ export default function NotFound() {
       <h1 className="title-page mt-4">Такой страницы нет</h1>
       <p className="mt-4 max-w-md">Зато котлетки на месте. Возвращайтесь на главную или загляните в меню.</p>
       <div className="mt-8 flex flex-wrap items-center justify-center gap-5">
-        <Link href="/" className="hand-button">На главную</Link>
-        <a href={menuPdf} target="_blank" rel="noopener" className="hand-button-outline">Меню</a>
+        <Link href="/" className="pill-button pill-button-dark">На главную</Link>
+        <a href={menuPdf} target="_blank" rel="noopener" className="pill-button">Меню</a>
       </div>
     </main>
   );

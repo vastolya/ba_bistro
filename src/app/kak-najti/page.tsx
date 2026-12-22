@@ -1,112 +1,81 @@
-import { PageHero } from "@/components/PageHero";
+import { FindMap } from "@/components/FindMap";
 import { GoalLink } from "@/components/GoalLink";
-import { LazyYandexMap } from "@/components/LazyYandexMap";
-import { pageMetadata } from "@/lib/seo";
-import { fullAddress, site, yandexMapUrl, yandexRouteUrl } from "@/content/site";
+import { JsonLd } from "@/components/JsonLd";
+import { MountainScene } from "@/components/MountainScene";
+import { YandexMap } from "@/components/YandexMap";
+import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
+import { shortAddress, site } from "@/content/site";
+import "./najti.css";
 
 export const metadata = pageMetadata({
   title: "Как добраться до ресторана БА в Манжероке — адрес и парковка",
   description:
-    "Адрес, вход от подъёмника, парковка и маршрут из Горно-Алтайска, Барнаула и Новосибирска. Часы работы и телефон.",
+    "Вход у подъёмника «Восход», парковка P1, схема пути от парковки до ресторана. Адрес, часы работы и телефон.",
   path: "/kak-najti",
 });
 
-// TODO(заказчик): время в пути и ориентиры — сверить с реальным маршрутом.
-const routes = [
-  { from: "Из Горно-Алтайска", time: "≈ 30 минут", text: "По Чуйскому тракту на юг до села Озёрное, поворот к курорту «Манжерок»." },
-  { from: "Из Барнаула", time: "≈ 4 часа", text: "По трассе Р-256 (Чуйский тракт) через Бийск и Майму до Озёрного." },
-  { from: "Из Новосибирска", time: "≈ 7 часов", text: "По Р-256 через Барнаул и Бийск. Удобно заехать на обед по дороге на Алтай." },
+// Путь — с листовки ресторана. На экране его рассказывает гора (MountainScene), этот список — для скринридеров.
+const steps = [
+  "Оставь машину на парковке P1, дальше пешком через вход на курорт",
+  "Поднимись на подъёмнике «Чуйский тракт» до верхней станции",
+  "Съезжай по синей трассе «Кедровая» — на лыжах или сноуборде, пешком не дойти",
+  "Ты у Ба: вход у нижней станции подъёмника «Восход»",
 ];
 
+/**
+ * Задача страницы — чтобы ресторан нашли. Слева сведения по порядку вопросов гостя: где, куда входить, когда открыто,
+ * кому звонить — и кнопка маршрута; справа карта, как доехать до курорта. Ниже во всю ширину — гора: что делать дальше.
+ */
 export default function HowToFindPage() {
   return (
-    <main>
-      <PageHero
-        crumbs={[{ name: "Как найти", path: "/kak-najti" }]}
-        kicker="Ба ждёт, дорогу покажем"
-        title="Как найти БА"
-        lead={
-          <p>
-            Мы на курорте «Манжерок», у нижней станции подъёмника, в селе Озёрное. От парковки курорта — пара минут пешком.
-          </p>
-        }
-        illustration="walking-grandma"
-      />
+    <main className="find">
+      <div className="find-top">
+        <div className="find-info">
+          <h1 className="find-title">
+            Ба на горе!<span className="sr-only"> Как найти ресторан Ба в Манжероке</span>
+          </h1>
 
-      <section aria-labelledby="contacts-title" className="pb-16 md:pb-24">
-        <div className="container-ba grid gap-8 lg:grid-cols-[1fr_1.4fr]">
-          <div className="flex flex-col gap-6">
-            <h2 id="contacts-title" className="sr-only">Адрес и контакты</h2>
-            <dl className="grid gap-5">
-              <div>
-                <dt className="label">Адрес</dt>
-                <dd className="mt-1 text-h4">
-                  <address className="not-italic">{fullAddress}</address>
-                </dd>
-              </div>
-              <div>
-                <dt className="label">Часы работы</dt>
-                {site.hours.map((h) => (
-                  <dd key={h.label} className="mt-1 text-h4">
-                    {h.label}: {h.opens} – {h.closes}
-                  </dd>
-                ))}
-              </div>
-              <div>
-                <dt className="label">Телефон</dt>
-                <dd className="mt-1 text-h4">
-                  <GoalLink goal="phone_click" href={`tel:${site.phone.tel}`} className="underline underline-offset-4">
-                    {site.phone.display}
-                  </GoalLink>
-                </dd>
-              </div>
-            </dl>
-            <div className="flex flex-wrap items-center gap-5">
-              <GoalLink goal="route_click" href={yandexRouteUrl} target="_blank" rel="noopener" className="hand-button">
-                Построить маршрут
+          <dl className="find-facts">
+            <dt className="label">где</dt>
+            <dd>
+              <address className="not-italic">{shortAddress.replace(/(здание|строение) /g, "$1\u00a0")}</address>
+            </dd>
+            <dt className="label">вход</dt>
+            <dd>
+              у нижней станции подъёмника «Восход»
+              <span className="find-note">добраться можно только на лыжах или сноуборде</span>
+            </dd>
+            <dt className="label">когда</dt>
+            <dd>
+              {site.hours.map((h) => (
+                <span key={h.label} className="block">{`${h.label}, ${h.opens} – ${h.closes}`}</span>
+              ))}
+            </dd>
+            <dt className="label">звони</dt>
+            <dd>
+              <GoalLink goal="phone_click" href={`tel:${site.phone.tel}`} className="whitespace-nowrap underline underline-offset-4">
+                {site.phone.display}
               </GoalLink>
-              <GoalLink goal="route_click" href={yandexMapUrl} target="_blank" rel="noopener" className="hand-button-outline">
-                Открыть в Яндекс Картах
-              </GoalLink>
-            </div>
-          </div>
-          <LazyYandexMap lat={site.geo.lat} lon={site.geo.lon} title="Ресторан БА на Яндекс Карте" />
-        </div>
-      </section>
+            </dd>
+          </dl>
 
-      <section aria-labelledby="routes-title" className="bg-cream-3 py-16 md:py-24">
-        <div className="container-ba">
-          <h2 id="routes-title" className="title-section">Как доехать до Манжерока</h2>
-          <ul className="mt-8 grid gap-5 md:grid-cols-3">
-            {routes.map((r) => (
-              <li key={r.from} className="rounded-3xl bg-paper p-6">
-                <h3 className="title-card">{r.from}</h3>
-                <p className="title-kicker mt-1">{r.time}</p>
-                <p className="mt-3 text-small">{r.text}</p>
-              </li>
-            ))}
-          </ul>
+          <div className="find-actions">
+            <FindMap />
+          </div>
         </div>
-      </section>
+        <YandexMap lat={site.geo.lat} lon={site.geo.lon} title="Курорт «Манжерок» на Яндекс Карте" className="find-map" />
+      </div>
 
-      <section aria-labelledby="parking-title" className="py-16 md:py-24">
-        <div className="container-ba grid gap-8 md:grid-cols-2">
-          <div>
-            <h2 id="parking-title" className="title-section">Парковка</h2>
-            {/* TODO(заказчик): условия парковки */}
-            <p className="mt-4 max-w-xl">
-              Оставьте машину на парковке курорта у нижней станции. Зимой берите тёплую обувь: от парковки идти по снегу.
-            </p>
-          </div>
-          <div>
-            <h2 className="title-section">Ориентир</h2>
-            {/* TODO(заказчик): фото фасада и точный ориентир входа */}
-            <p className="mt-4 max-w-xl">
-              Ищите вывеску «БА» и бабушку с тарелкой на фасаде. Рядом — блинная под навесом.
-            </p>
-          </div>
-        </div>
+      <section aria-labelledby="path-title" className="find-path">
+        <h2 id="path-title" className="sr-only">От парковки до Ба</h2>
+        <MountainScene />
+        <ol className="sr-only">
+          {steps.map((step) => (
+            <li key={step}>{step}</li>
+          ))}
+        </ol>
       </section>
+      <JsonLd data={breadcrumbJsonLd([{ name: "Как найти", path: "/kak-najti" }])} />
     </main>
   );
 }
