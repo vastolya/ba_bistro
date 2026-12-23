@@ -500,9 +500,9 @@ html:has(.hand-dialog[open]) { overflow: hidden; }
   padding: 1.5rem;
 }
 /*
- * Рамка (.hand-dialog-frame) — лист с контуром от руки (тот же штрих, что у кнопок и баннера cookie)
- * и тень по форме листа. Лист внутри обрезан маской той же формы: фото заходит под край
- * и режется по нарисованному контуру (штрих не масштабируется, поэтому подходит листу любых пропорций).
+ * Рамка (.hand-dialog-frame) — лист с фирменным контуром «с шумом»: тот же дрожащий штрих, что у кнопок
+ * (frame-light.svg, 320×320, углы по 40 px, стороны повторяются — годится листу любых пропорций), и тень по форме листа.
+ * Лист внутри — скруглённый под углы контура, фото заходит под край и обрезается по скруглению.
  * Контур — поверх листа (::after), крестик — в правом верхнем углу, поверх всего.
  */
 .hand-dialog-frame {
@@ -512,14 +512,17 @@ html:has(.hand-dialog[open]) { overflow: hidden; }
     content: "";
     position: absolute;
     inset: 0;
-    background: url("/images/modal-stroke.svg") center / 100% 100% no-repeat;
+    border: 0 solid transparent;
+    border-image: url("/images/frame-light.svg") 40 / 40px / 0 round;
     pointer-events: none;
   }
 }
 .hand-dialog-card {
   max-height: calc(100dvh - 3rem);
+  margin: 3px; /* край листа — под штрихом контура, а не снаружи */
+  overflow: hidden;
+  border-radius: 2.25rem;
   background: var(--color-paper);
-  mask: url("/images/modal-mask.svg") center / 100% 100% no-repeat;
   &:focus { outline: none; } /* фокус ставится на лист при открытии — рамка тут не нужна */
 }
 /*

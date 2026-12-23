@@ -18,16 +18,18 @@ npm run build && npm start   # production
 | Название, адрес, телефон, часы, координаты (NAP) | `src/content/site.ts` — единый источник для вёрстки, Schema.org и метатегов |
 | Меню | `public/menu.pdf` — заменить файл, имя оставить |
 | События | `src/content/events-data.ts` (позже — админка, см. ниже); карточка — `src/components/EventCard.tsx` (одна на главную и афишу) |
-| Франшиза: тексты и цифры | `src/content/franchise.ts`; слайды — `src/app/franshiza/page.tsx`, `src/components/franchise/` |
 | Иллюстрации из брендбука | файлы в `public/illustrations/`, список с размерами — `src/content/illustrations.ts`, вывод — `<Illustration name="…" />` |
 | Метатеги и JSON-LD | `src/lib/seo.ts` |
 | Главная (перенос прототипа) | `src/app/page.tsx`, стили `src/app/home.css`, карусели `src/components/home/` |
 | Токены айдентики (цвета, шрифты, размеры текста) | `src/app/globals.css` (`@theme`) |
 | Классы заголовков, ссылок и кнопок | `src/app/globals.css` (`@utility`, см. «Вёрстка» ниже) |
 | Шрифты | `src/fonts/`, подключение — `src/app/layout.tsx` |
-| Форма заявки | `src/app/actions/lead.ts`, `src/components/LeadForm.tsx` |
+| Запрос партнёра (окно «Заполните форму» на `/partneram`) | `src/app/actions/partner.ts`, `src/components/PartnerForm.tsx`, вид — `src/app/partneram/partneram.css`; логотипы партнёров и направления — `src/content/partners.ts` |
+| Общее у форм от руки (линии, телефон, согласие, ошибки) | `src/components/handForm.tsx`, `src/components/hand-form.css` |
 | Анкета на работу (с резюме) | `src/app/actions/job.ts`, `src/components/JobForm.tsx`, вид — `src/app/rabota/rabota.css`; форматы и размер файла — `src/content/jobs.ts` |
 | 404 для несуществующих событий | `src/proxy.ts` |
+| Страница 404 («Кот всё съел…») | `src/app/not-found.tsx`, `src/app/not-found.css`; рисунок — `src/components/notfound/` (грузится только на 404, через `CatSnackLazy`) |
+| Переадресации (старые адреса, `/menu` → PDF, `/franshiza` → `/partneram`) | `next.config.ts`, `redirects()`; http→https и www — в nginx |
 
 ## Вёрстка: правила
 
@@ -47,7 +49,7 @@ npm run build && npm start   # production
   | `reveal-on-scroll` | иллюстрация «въезжает» при прокрутке (не на первом экране) |
 
 - **Заголовок секции главной** — `.home-heading` в `home.css` («Что будешь?», «Что будет у Ба», «Галерея»).
-- **Экраны.** Главная и франшиза на десктопе листаются по экрану (CSS scroll snap); на телефоне — обычная прокрутка.
+- **Экраны.** Главная на десктопе листается по экрану (CSS scroll snap); на телефоне — обычная прокрутка.
 - **Шрифтовые файлы.** Medeo Regular/Medium/Bold и Valera Semibold собраны из файлов брендбука («02 Шрифты»)
   в woff2 с подмножеством «кириллица + латиница + ₽ № стрелки» (`python -m fontTools.subset`, имена и лицензия
   сохранены — лицензия Valera разрешает только такое техническое подмножество). Medeo Black — из прототипа
@@ -55,14 +57,14 @@ npm run build && npm start   # production
 
 ## Страницы
 
-`/`, `/kak-najti`, `/sobytiya`, `/sobytiya/[slug]`, `/franshiza`, `/partneram`, `/rabota`, `/politika`, `/soglasie`, 404,
+`/`, `/kak-najti`, `/sobytiya`, `/sobytiya/[slug]`, `/partneram`, `/rabota`, `/politika`, `/soglasie`, 404,
 `/sitemap.xml`, `/robots.txt` (с Clean-param для Яндекса).
 
 ## Решения
 
 - **H1 главной** — «Ба · Ресторан в Манжероке» (поисковый), слоган «Ба, мне три!» — визуальный.
 - **Фото** — готовые webp-нарезки прототипа через `srcset`, без оптимизатора Next.js.
-- **Метрика** грузится только после согласия в cookie-баннере. Цели: `phone_click`, `route_click`, `map_open`, `messenger_click`, `franchise_lead`, `partner_lead`, `job_application`.
+- **Метрика** грузится только после согласия в cookie-баннере. Цели: `phone_click`, `route_click`, `map_open`, `messenger_click`, `partner_lead`, `job_application`.
 - **Яндекс Карта** на `/kak-najti` (`YandexMap`) грузится после самой страницы. Её высота — меньше 300 px: выше Яндекс показывает в виджете рекламу (проверено 21.12.2026). В окне «Схема на горе» (`FindMap`) — только схема из буклета, перерисованная вектором (`BookletMap`); путь на горе — рисунок `MountainScene`, вид — `najti.css`.
 - **События** читаются через `use cache` с тегом `events`. Админка (Payload CMS) после сохранения вызовет `revalidateTag("events")`.
 - **Редиректы** http→https и www→без www — в nginx на VPS. Там же нужен `client_max_body_size 11m;` — иначе резюме больше 1 МБ не пройдёт.
@@ -73,7 +75,6 @@ npm run build && npm start   # production
 - реквизиты юрлица (ИНН, ОГРН) для подвала и юридических страниц;
 - меню с ценами;
 - реальные события: в материалах их нет, на сайте два демо-события (noindex, не в sitemap, плашка «Демо» — на странице события);
-- цифры франшизы — сейчас на `/franshiza` ВЫМЫШЛЕННЫЕ цифры и условия (`src/content/franchise.ts`), публиковать нельзя;
 - условия для групп и поставщиков;
 - решение по позиционированию («котлетная», «вагю»);
 - домен, счётчик Метрики, бот Telegram для заявок.

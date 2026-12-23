@@ -11,7 +11,7 @@ export type JobState = {
   fieldErrors?: Partial<Record<JobField, string>>;
 };
 
-const OK = "Анкета у нас — позвоним, чтобы договориться о встрече.";
+const OK = "Спасибо! Ваша заявка отправлена.";
 
 export async function submitJob(_prev: JobState, formData: FormData): Promise<JobState> {
   if (isBot(formData)) return { status: "ok", message: OK };

@@ -8,7 +8,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: absoluteUrl("/kak-najti"), changeFrequency: "yearly", priority: 0.8 },
     { url: absoluteUrl("/sobytiya"), changeFrequency: "weekly", priority: 0.7 },
     { url: absoluteUrl("/partneram"), changeFrequency: "yearly", priority: 0.6 },
-    { url: absoluteUrl("/franshiza"), changeFrequency: "yearly", priority: 0.6 },
     { url: absoluteUrl("/rabota"), changeFrequency: "monthly", priority: 0.5 },
     { url: absoluteUrl("/politika"), changeFrequency: "yearly", priority: 0.1 },
     { url: absoluteUrl("/soglasie"), changeFrequency: "yearly", priority: 0.1 },

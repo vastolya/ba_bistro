@@ -6,9 +6,19 @@ const nextConfig: NextConfig = {
   // Боевой сервер — VPS с nginx: он делает 301 http→https и www→без www.
   // Здесь — только адрес без хвостового слэша (по умолчанию в Next.js).
   poweredByHeader: false,
-  // Страницы меню больше нет — меню в PDF. Старый адрес ведёт на файл.
   async redirects() {
-    return [{ source: "/menu", destination: "/menu.pdf", statusCode: 301 }];
+    return [
+      // Страницы меню больше нет — меню в PDF. Старый адрес ведёт на файл.
+      { source: "/menu", destination: "/menu.pdf", statusCode: 301 },
+      // Адреса нынешнего сайта заказчика (seo/seo-strategy.md, п. 4): если они в индексе, вес переходит на новые страницы.
+      { source: "/manzherok", destination: "/", statusCode: 301 },
+      { source: "/manzherok/menu", destination: "/menu.pdf", statusCode: 301 },
+      { source: "/visit", destination: "/kak-najti", statusCode: 301 },
+      { source: "/event-opening.html", destination: "/sobytiya", statusCode: 301 },
+      // Франшизу сняли до готовности материалов, страница вернётся: переадресация временная (307),
+      // чтобы браузеры и поисковики её не запомнили. Вернётся страница — удалить строку.
+      { source: "/franshiza", destination: "/partneram", permanent: false },
+    ];
   },
   experimental: {
     // Резюме в анкете на работу — до 10 МБ (src/content/jobs.ts) плюс остальные поля. По умолчанию предел 1 МБ.

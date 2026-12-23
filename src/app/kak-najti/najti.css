@@ -123,8 +123,6 @@ body:has(main.find:not([style*="display: none"])) > .site-header { border-color:
 }
 
 /* ─── Окно «Схема на горе»: один лист, по высоте экрана ─── */
-.find-dialog .hand-dialog-frame { width: min(100%, 46rem, (100dvh - 14rem) * 1.16 + 4.5rem); }
-.find-dialog .hand-dialog-card { display: flex; }
 .find-dialog-body {
   flex: 1;
   min-height: 0;
@@ -134,9 +132,6 @@ body:has(main.find:not([style*="display: none"])) > .site-header { border-color:
   & h2 { margin-bottom: 1rem; font-family: var(--font-hand); font-size: clamp(1.625rem, 2.4vw, 2.125rem); line-height: 1; }
 }
 @media (max-width: 767px) {
-  .find-dialog .hand-dialog-stage { padding: 3.25rem .75rem .75rem; }
-  .find-dialog .hand-dialog-frame { width: 100%; }
-  .find-dialog .hand-dialog-card { max-height: calc(100dvh - 4rem); }
   .find-dialog-body { padding: 1.5rem 1rem; }
 }
 
@@ -219,4 +214,13 @@ body:has(main.find:not([style*="display: none"])) > .site-header { border-color:
   74% { transform: var(--ski-flat); animation-timing-function: ease-out; }
   100% { transform: var(--ski-end); }
 }
+}
+
+/* Окно «Схема на горе» — вне @layer: оформление окна (.hand-dialog-* в globals.css) лежит вне слоёв и иначе перебило бы эти правила. */
+.find-dialog .hand-dialog-frame { width: min(100%, 46rem, (100dvh - 14rem) * 1.16 + 4.5rem); }
+.find-dialog .hand-dialog-card { display: flex; }
+@media (max-width: 767px) {
+  .find-dialog .hand-dialog-stage { padding: 3.25rem .75rem .75rem; }
+  .find-dialog .hand-dialog-frame { width: 100%; }
+  .find-dialog .hand-dialog-card { max-height: calc(100dvh - 4rem); }
 }

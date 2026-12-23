@@ -9,9 +9,9 @@ import { site } from "@/content/site";
 import "./rabota.css";
 
 export const metadata = pageMetadata({
-  title: "Работа в ресторане БА в Манжероке — анкета для кандидатов",
+  title: "Карьера в ресторане БА в Манжероке — отправить резюме",
   description:
-    "Работа в ресторане БА у подъёмника курорта Манжерок: кухня, зал и бар. Заполните анкету и приложите резюме — перезвоним и позовём знакомиться.",
+    "Карьера в ресторане БА у подъёмника курорта Манжерок. Присоединяйтесь к команде профессионалов: заполните анкету и приложите резюме.",
   path: "/rabota",
 });
 
@@ -20,18 +20,23 @@ export default function JobsPage() {
     <main className="job">
       <div className="job-body">
         <header className="job-intro">
-          <p className="job-kicker">Ба зовёт в команду</p>
+          {/* Тексты — из ТЗ заказчика «Создание страницы „Карьера“» (22.12.2026). */}
           <h1 className="job-title">
-            Работа{" "}
+            Присоединяйтесь к&nbsp;нашей{" "}
             <span>
-              у&nbsp;Ба
+              команде
               <img src="/images/welcome-circle.svg" alt="" width={2461} height={421} />
-            </span>
+            </span>{" "}
+            профессионалов!
           </h1>
-          <p className="job-lead">
-            Ищем людей на&nbsp;кухню, в&nbsp;зал и&nbsp;за&nbsp;бар ресторана у&nbsp;подъёмника курорта «Манжерок».
-            Оставьте Ба записку&nbsp;— перезвоним и&nbsp;позовём знакомиться.
-          </p>
+          <div className="job-lead">
+            <p>
+              Мы ценим уникальные способности каждого сотрудника и&nbsp;создаём благоприятную среду для карьерного
+              роста. Если вы готовы воплощать кулинарные идеи в&nbsp;жизнь, мы приглашаем вас стать частью нашей
+              команды.
+            </p>
+            <p>Отправьте своё резюме&nbsp;— вместе мы создаём великолепный опыт для наших гостей!</p>
+          </div>
         </header>
         <div className="job-scene">
           <Illustration name="grandma-with-plate" priority className="job-grandma" />
@@ -52,7 +57,7 @@ export default function JobsPage() {
           <JobForm />
         </div>
       </div>
-      <JsonLd data={breadcrumbJsonLd([{ name: "Работа у нас", path: "/rabota" }])} />
+      <JsonLd data={breadcrumbJsonLd([{ name: "Карьера", path: "/rabota" }])} />
     </main>
   );
 }

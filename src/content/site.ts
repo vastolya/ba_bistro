@@ -63,6 +63,8 @@ export const nav = [
 
 /** Не для гостей (бизнес и кандидаты) — только в подвале. */
 export const secondaryNav = [
-  { href: "/franshiza", label: "Франшиза" },
-  { href: "/rabota", label: "Работа у нас" },
+  { href: "/rabota", label: "Карьера" },
 ] as const;
+
+/** Пользовательское соглашение — документ заказчика (ссылка из ТЗ страницы «Карьера»). */
+export const userAgreementUrl = "https://docs.google.com/document/d/1tERB9_FUssmbxxmZRvEC8w9T7llWEJnx/edit?usp=sharing";

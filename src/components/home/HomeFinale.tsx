@@ -71,10 +71,9 @@ export async function HomeFinale() {
           </p>
         </section>
 
-        <nav className="finale-meta" aria-label="Партнёрам, франшиза, работа и документы">
+        <nav className="finale-meta" aria-label="Партнёрам, карьера и документы">
           <Link href="/partneram">Партнёрам</Link>
-          <Link href="/franshiza">Франшиза</Link>
-          <Link href="/rabota">Работа у нас</Link>
+          <Link href="/rabota">Карьера</Link>
           <Link href="/politika">Политика обработки данных</Link>
           <Link href="/soglasie">Согласие на обработку данных</Link>
           <span>

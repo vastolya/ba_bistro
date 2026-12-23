@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { Illustration } from "./Illustration";
 import { JsonLd } from "./JsonLd";
@@ -7,7 +6,10 @@ import type { IllustrationName } from "@/content/illustrations";
 
 type Crumb = { name: string; path: string };
 
-/** Шапка внутренней страницы: хлебные крошки (+ BreadcrumbList), H1, подзаголовок и рисунок из айдентики. */
+/**
+ * Шапка внутренней страницы: H1, подзаголовок и рисунок из айдентики.
+ * Видимых хлебных крошек на сайте нет (решение заказчика); BreadcrumbList для поисковиков остаётся.
+ */
 export function PageHero({
   crumbs,
   title,
@@ -25,7 +27,7 @@ export function PageHero({
   backdrop?: boolean;
 }) {
   return (
-    <div className="relative overflow-hidden bg-paper pb-12 pt-6 md:pb-20">
+    <div className="relative overflow-hidden bg-paper pb-12 pt-10 md:pb-20 md:pt-16">
       {illustration && backdrop && (
         // Крупнее блока (scale от правого края): верх и низ рисунка уходят за край — подложка, а не картинка в рамке.
         <Illustration
@@ -36,25 +38,7 @@ export function PageHero({
         />
       )}
       <div className="relative container-ba">
-        <nav aria-label="Хлебные крошки" className="text-caption uppercase tracking-wide text-muted">
-          <ol className="flex flex-wrap gap-2">
-            <li>
-              <Link href="/" className="hover:text-ink">Главная</Link>
-            </li>
-            {crumbs.map((c, i) => (
-              <li key={c.path} className="flex gap-2">
-                <span aria-hidden>/</span>
-                {i === crumbs.length - 1 ? (
-                  <span aria-current="page" className="text-ink">{c.name}</span>
-                ) : (
-                  <Link href={c.path} className="hover:text-ink">{c.name}</Link>
-                )}
-              </li>
-            ))}
-          </ol>
-        </nav>
-
-        <div className="mt-10 grid items-end gap-8 md:grid-cols-[1fr_auto]">
+        <div className="grid items-end gap-8 md:grid-cols-[1fr_auto]">
           <div className="max-w-3xl">
             {kicker && <p className="title-kicker mb-3">{kicker}</p>}
             <h1 className="title-page">

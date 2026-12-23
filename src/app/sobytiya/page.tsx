@@ -27,14 +27,6 @@ export default async function EventsPage() {
   return (
     <main className="afisha">
       <header className="afisha-intro">
-        <nav aria-label="Хлебные крошки" className="afisha-crumbs">
-          <ol>
-            <li><Link href="/">Главная</Link></li>
-            <li aria-hidden>/</li>
-            <li aria-current="page">События</li>
-          </ol>
-        </nav>
-
         <p className="afisha-kicker">Афиша ресторана Ба</p>
         <h1 className="afisha-title">
           Что будет{" "}

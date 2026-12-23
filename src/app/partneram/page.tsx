@@ -1,71 +1,69 @@
-import { PageHero } from "@/components/PageHero";
-import { LeadForm } from "@/components/LeadForm";
-import { GoalLink } from "@/components/GoalLink";
-import { pageMetadata } from "@/lib/seo";
-import { site } from "@/content/site";
+/* eslint-disable @next/next/no-img-element -- овал от руки и логотипы партнёров — SVG */
+import { Illustration } from "@/components/Illustration";
+import { JsonLd } from "@/components/JsonLd";
+import { PartnerForm } from "@/components/PartnerForm";
+import { partnerOffers, partners } from "@/content/partners";
+import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
+import "./partneram.css";
 
 export const metadata = pageMetadata({
-  title: "Банкеты и корпоративы в Манжероке — ресторан БА для групп",
+  title: "Партнёрам ресторана БА в Манжероке — совместные проекты, банкеты и группы",
   description:
-    "Корпоративы, банкеты и обеды для туристических групп на курорте Манжерок. Условия для туроператоров и поставщиков.",
+    "Совместные проекты с рестораном БА на курорте Манжерок: корпоративы, банкеты, туристические группы и поставки. Заполните форму — ответим в течение рабочего дня.",
   path: "/partneram",
 });
 
-// TODO(заказчик): вместимость, условия для групп и поставщиков.
-const offers = [
-  {
-    title: "Корпоративы и банкеты",
-    text: "Закроем зал или террасу под вашу компанию: горячее с гриля, блины, глинтвейн и диджей.",
-  },
-  {
-    title: "Туристические группы",
-    text: "Быстрый обед для групп между катанием и экскурсиями. Меню и время согласуем заранее.",
-  },
-  {
-    title: "Поставщикам",
-    text: "Ищем фермерские продукты Алтая: мясо, молочное, облепиху, мёд. Пришлите предложение.",
-  },
-];
-
+/**
+ * Механика — как у gorynych.com/#partners: короткий призыв, ссылка «Заполните форму» открывает окно с формой,
+ * ниже — партнёры логотипами. Вид — наш: рукописный заголовок с овалом, рисунок, форма от руки.
+ */
 export default function PartnersPage() {
   return (
-    <main>
-      <PageHero
-        crumbs={[{ name: "Партнёрам", path: "/partneram" }]}
-        kicker="Приходите всей компанией"
-        title="Партнёрам и группам"
-        lead={<p>Корпоративы, банкеты и обеды для туристических групп на курорте «Манжерок».</p>}
-        illustration="two-characters-with-plate"
-      />
+    <main className="partner">
+      <div className="partner-body">
+        <header className="partner-intro">
+          <p className="partner-kicker">Партнёрам</p>
+          <h1 className="partner-title">
+            Если у&nbsp;вас есть идеи по{" "}
+            <span>
+              совместным
+              <img src="/images/welcome-circle.svg" alt="" width={2461} height={421} />
+            </span>{" "}
+            проектам
+          </h1>
+          <PartnerForm />
+        </header>
+        <Illustration name="character-on-chair" priority className="partner-hero-drawing" />
 
-      <section aria-labelledby="offers-title" className="pb-16 md:pb-24">
-        <div className="container-ba">
-          <h2 id="offers-title" className="sr-only">Что предлагаем</h2>
-          <ul className="grid gap-5 md:grid-cols-3">
-            {offers.map((o) => (
-              <li key={o.title} className="rounded-3xl bg-cream-3 p-6 md:p-8">
-                <h3 className="title-card">{o.title}</h3>
-                <p className="mt-3">{o.text}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+        <ul className="partner-offers">
+          {partnerOffers.map((o) => (
+            <li key={o.title}>
+              <h2>{o.title}</h2>
+              <p>{o.text}</p>
+            </li>
+          ))}
+        </ul>
 
-      <section aria-labelledby="form-title" className="bg-cream py-16 md:py-24">
-        <div className="container-ba grid gap-10 md:grid-cols-2">
-          <div>
-            <h2 id="form-title" className="title-section">Обсудим?</h2>
-            <p className="mt-4 max-w-md">
-              Оставьте контакты или позвоните:{" "}
-              <GoalLink goal="phone_click" href={`tel:${site.phone.tel}`} className="underline underline-offset-4">
-                {site.phone.display}
-              </GoalLink>
-            </p>
-          </div>
-          <LeadForm kind="partner" submitLabel="Отправить" />
-        </div>
-      </section>
+        {partners.length > 0 && (
+          <section aria-labelledby="partners-title" className="partner-list">
+            <h2 id="partners-title" className="partner-kicker">Наши партнёры</h2>
+            <ul>
+              {partners.map((p) => (
+                <li key={p.name}>
+                  {p.href ? (
+                    <a href={p.href} target="_blank" rel="noopener">
+                      <img src={p.logo} alt={p.name} />
+                    </a>
+                  ) : (
+                    <img src={p.logo} alt={p.name} />
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+      <JsonLd data={breadcrumbJsonLd([{ name: "Партнёрам", path: "/partneram" }])} />
     </main>
   );
 }

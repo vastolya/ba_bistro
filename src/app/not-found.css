@@ -1,0 +1,89 @@
+/*
+ * 404 «Кот всё съел…»: текст сверху, внизу — кот из айдентики над котлетой (CatSnack), стол от края до края.
+ * На десктопе всё вместе — один экран: сцена занимает остаток высоты.
+ * Анимации: сцена выезжает снизу, над котлетой всё время поднимается пар; зрачки кота следят за курсором (CatSnack).
+ */
+@layer components {
+/* Шапка без линии: лист один, от логотипа до стола. Сильнее утилиты border-mist-2. */
+body:has(main.nf:not([style*="display: none"])) > .site-header { border-color: transparent !important; }
+
+.nf {
+  display: grid;
+  /* Сцена — остаток экрана, но не ниже минимума. Высота задана строкой грида: иначе cqh в сцене — ноль. */
+  grid-template-rows: auto minmax(clamp(11rem, 36svh, 34rem), 1fr);
+  min-height: calc(100svh - 5rem - 1px); /* экран минус шапка */
+  padding-top: clamp(1.25rem, 5svh, 4rem);
+  overflow: clip; /* стол продолжен далеко за оба края экрана */
+  text-align: center;
+}
+.nf-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-inline: 1rem;
+}
+.nf-title { margin-top: .75rem; }
+.nf-text { max-width: 28rem; margin-top: 1rem; }
+.nf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.25rem;
+  margin-top: clamp(1.25rem, 3.5svh, 2rem);
+}
+
+/* Рисунок 237 × 172 — посередине сцены, вокруг воздух: не шире 50 % экрана и 44rem, по высоте — не больше 76 % сцены. */
+.nf-stage {
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+/* По центру экрана — ось кота и тарелки (x = 93 из 237), а не середина рисунка: справа ещё лапа.
+   Сдвиг от середины рисунка (118.5) к оси — 25.5 единиц. */
+.snack {
+  --axis: calc(25.5 / 237 * 100%);
+  width: min(50cqw, 44rem, 76cqh * 237 / 172);
+  height: auto;
+  translate: var(--axis) 0;
+  overflow: visible;
+}
+.snack-ink { fill: var(--color-ink); }
+.snack-lines,
+.snack-steam {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 1.9;
+  stroke-linecap: round;
+}
+
+/* Телефон: рисунок почти во всю ширину, сцена — по его высоте, текст и рисунок вместе по центру экрана. */
+@media (max-width: 640px) {
+  .nf { grid-template-rows: auto auto; align-content: center; padding-block: 1.5rem; }
+  .nf-stage { height: calc(80vw * 172 / 237 + 3rem); }
+  .snack { width: 80cqw; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .snack { animation: snack-rise 900ms var(--ease-out-soft) 100ms both; }
+  /* Струйка прорисовывается от котлеты вверх, потом её хвост уходит вверх следом и она тает.
+     Длина пути — 1 (pathLength): штрих 1 и промежуток 1 — на линии ровно один штрих. */
+  .snack-steam path {
+    stroke-dasharray: 1 1;
+    animation: snack-wisp 2800ms ease-in-out infinite both;
+  }
+  .snack-steam path:nth-child(2) { animation-delay: -1000ms; animation-duration: 3100ms; }
+  .snack-steam path:nth-child(3) { animation-delay: -1900ms; animation-duration: 2600ms; }
+}
+}
+
+@keyframes snack-rise {
+  from { translate: var(--axis) 14%; opacity: 0; }
+  to { translate: var(--axis) 0; opacity: 1; }
+}
+/* Пар: dashoffset 1 → 0 — струйка растёт снизу вверх; 0 → −1 — хвост уходит вверх, струйка поднимается и тает. */
+@keyframes snack-wisp {
+  0% { stroke-dashoffset: 1; opacity: 0; transform: none; }
+  12% { opacity: 1; }
+  45% { stroke-dashoffset: 0; opacity: 1; transform: translate(-.5px, -1px); }
+  100% { stroke-dashoffset: -1; opacity: 0; transform: translate(.6px, -5px); }
+}

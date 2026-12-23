@@ -10,24 +10,18 @@
 }
 
 /* ─── Шапка ─── */
-.job-kicker {
-  font-family: var(--font-hand);
-  font-size: clamp(1.25rem, 2.2cqw, 1.875rem);
-  line-height: 1.15;
-  color: var(--color-ink-soft);
-}
 .job-title {
-  margin-top: .35em;
   font-family: var(--font-hand);
-  font-size: clamp(2.75rem, 5.6cqw, 5.5rem);
-  line-height: .9;
+  max-width: 13em;
+  font-size: clamp(2.25rem, 3.5cqw, 3.5rem); /* заголовок из ТЗ длинный — три строки, а не одна огромная */
+  line-height: 1.02;
   letter-spacing: .01em;
   & span { position: relative; display: inline-block; }
   & img {
     position: absolute;
     top: -.18em;
-    left: -9%;
-    width: 120%;
+    left: -4%;
+    width: 110%;
     height: 132%;
     max-inline-size: none;
     pointer-events: none;
@@ -39,6 +33,7 @@
   font-size: clamp(1rem, 1.3cqw, 1.1875rem);
   line-height: 1.5;
   color: var(--color-ink-soft);
+  & p + p { margin-top: .6em; }
 }
 
 /* ─── Заголовок и бабушка слева, записка справа ─── */
@@ -92,75 +87,24 @@
   }
 }
 
-/* ─── Лист: форма и контур — как у окна события (modal-mask / modal-stroke) ─── */
+/* Невысокий экран: тексты из ТЗ длиннее, поэтому заголовок и вступление ужимаются по высоте окна, а не только по ширине. */
+@media (min-width: 1001px) and (max-height: 820px) {
+  .job-body { row-gap: 2svh; }
+  .job-title { font-size: clamp(2rem, min(3.5cqw, 6svh), 3.5rem); }
+  .job-lead { max-width: 34rem; margin-top: 2svh; font-size: clamp(.9375rem, 2.2svh, 1.0625rem); line-height: 1.42; }
+  .job-grandma { width: clamp(7rem, 20svh, 11rem); }
+  .job-bubble { width: clamp(9.5rem, 24svh, 13rem); }
+  .job-call { margin-top: .25rem; }
+}
+
+/* ─── Лист: форма и фирменный контур «с шумом» — как у окон сайта (frame-light.svg) ─── */
 .job-sheet {
   position: relative;
   isolation: isolate;
   padding: clamp(1.75rem, 5svh, 3.25rem) clamp(1.5rem, 3.5cqw, 3rem);
   &::before, &::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
-  &::before { background: var(--color-cream-3); mask: url("/images/modal-mask.svg") center / 100% 100% no-repeat; }
-  &::after { background: url("/images/modal-stroke.svg") center / 100% 100% no-repeat; }
-}
-.job-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1rem, 2.6svh, 1.75rem) 1.75rem; }
-.job-wide { grid-column: 1 / -1; }
-
-.job-label {
-  display: block;
-  font-family: var(--font-hand);
-  font-size: 1.375rem;
-  line-height: 1.15;
-}
-.job-field {
-  display: block;
-  & input, & textarea {
-    display: block;
-    width: 100%;
-    padding: .25rem .25rem .125rem;
-    background: transparent;
-    font-size: 1.125rem;
-    line-height: 1.75rem;
-    outline: none; /* фокус показывает обведённая линия */
-  }
-  & textarea { min-height: 3.875rem; max-height: 9rem; resize: none; field-sizing: content; }
-  & ::placeholder { color: var(--color-muted); opacity: 1; }
-}
-/* Линия: бледный карандаш виден всегда, перо обводит его при фокусе и остаётся, когда поле заполнено. */
-.job-line {
-  display: block;
-  width: 100%;
-  height: 12px;
-  overflow: visible;
-  pointer-events: none;
-  & path { fill: none; stroke: var(--color-ink); stroke-linecap: round; stroke-width: 1.25; opacity: .45; transition: stroke 220ms ease, opacity 220ms ease; }
-  & path + path {
-    stroke-width: 2.5;
-    opacity: 1;
-    stroke-dasharray: 1 2;
-    stroke-dashoffset: 1.05;
-    transition: stroke-dashoffset 520ms cubic-bezier(.55, .1, .35, 1), stroke 220ms ease;
-  }
-}
-.job-field:focus-within .job-line path + path,
-.job-field:has(:not(:placeholder-shown):is(input, textarea)) .job-line path + path { stroke-dashoffset: 0; }
-.job-field:has([aria-invalid="true"]) .job-line path { stroke: var(--color-red-700); opacity: 1; }
-/* Ошибка стоит справа в строке названия поля и высоту записки не меняет — страница не прыгает.
-   Тексты короткие (actions/job.ts): в узкой колонке рядом с названием мало места. */
-.job-field, .job-consent, .job-finish { position: relative; }
-.job-error {
-  position: absolute;
-  top: .5rem;
-  right: 0;
-  font-size: .8125rem;
-  line-height: 1.2;
-  color: var(--color-red-700);
-  transition: opacity 220ms ease, translate 220ms ease, visibility 220ms;
-  animation: job-error-in 320ms var(--ease-out-soft) both;
-  &.is-fixed { animation: none; opacity: 0; translate: 0 -.25rem; visibility: hidden; }
-}
-.job-consent .job-error { top: calc(100% + 1px); right: auto; left: 2.625rem; }
-.job-finish > .job-error { top: calc(100% + .25rem); right: auto; left: 0; }
-@keyframes job-error-in {
-  from { opacity: 0; translate: 0 -.375rem; }
+  &::before { inset: 3px; border-radius: 2.25rem; background: var(--color-cream-3); }
+  &::after { border: 0 solid transparent; border-image: url("/images/frame-light.svg") 40 / 40px / 0 round; }
 }
 
 /* ─── Резюме: пустые тарелки → тарелка с котлетами, когда файл приложен ─── */
@@ -172,41 +116,6 @@
 .job-file-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-ink); }
 .job-file-clear { flex: none; width: 1.75rem; height: 1.75rem; font-size: 1.5rem; line-height: 1; cursor: pointer; color: var(--color-ink); }
 
-/* ─── Низ записки: согласие и кнопка в ряд ─── */
-.job-finish { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1.25rem 1.75rem; }
-
-/* ─── Согласие: квадрат и галочка от руки ─── */
-.job-consent { display: flex; align-items: flex-start; gap: .875rem; font-size: var(--text-small); line-height: 1.5; cursor: pointer; }
-.job-check {
-  position: relative;
-  flex: none;
-  width: 1.75rem;
-  height: 1.75rem;
-  margin-top: -.2rem;
-  & input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-  & svg { width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-  & path { fill: none; stroke: var(--color-ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: stroke 220ms ease; }
-  & path + path {
-    stroke-width: 3;
-    stroke-dasharray: 1 2;
-    stroke-dashoffset: 1.05;
-    transition: stroke-dashoffset 260ms ease-out;
-  }
-  & input:checked + svg path + path { stroke-dashoffset: 0; }
-  & input[aria-invalid="true"]:not(:checked) + svg path:first-child { stroke: var(--color-red-700); }
-  &:has(:focus-visible) { outline: 2px solid var(--color-ink); outline-offset: 3px; }
-}
-.job-submit { justify-self: start; min-width: 12.5rem; } /* ширина не меняется на «Отправляем…» */
-
-/* ─── Отправлено ─── */
-.job-done { display: grid; justify-items: center; padding-block: 2rem; text-align: center; }
-.job-done-drawing { width: 11rem; }
-
-@media (prefers-reduced-motion: reduce) {
-  .job-line path + path, .job-check path + path { transition: none; }
-  .job-error { animation: none; transition: none; }
-}
-
 /* Уже 1000 px: всё в одну колонку, записка под бабушкой, обычная прокрутка. */
 @media (max-width: 1000px) {
   .job-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 2rem; }
@@ -216,9 +125,6 @@
   .job-sheet { grid-column: 1; grid-row: auto; width: 100%; max-width: 40rem; margin-inline: auto; }
 }
 @media (max-width: 560px) {
-  .job-form, .job-finish { grid-template-columns: minmax(0, 1fr); }
-  .job-form { gap: 1.625rem; }
-  .job-finish { row-gap: 1.875rem; }
   .job-sheet { padding-block: 2.75rem 2.25rem; }
   .job-resume { grid-template-columns: 4.5rem minmax(0, 1fr); gap: 1rem; }
 }

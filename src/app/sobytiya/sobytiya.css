@@ -9,7 +9,7 @@
   overflow: clip;
 }
 
-/* ─── Шапка: крошки, рукописный заголовок с овалом, рисунок ─── */
+/* ─── Шапка: рукописный заголовок с овалом, рисунок ─── */
 .afisha-intro {
   position: relative;
   width: min(100%, var(--container));
@@ -17,23 +17,13 @@
   padding: 1.5rem var(--afisha-gutter) clamp(3rem, 8cqw, 7rem);
   text-align: center;
 }
-.afisha-crumbs {
-  text-align: left;
-  font-size: var(--text-caption);
-  letter-spacing: .025em;
-  text-transform: uppercase;
-  color: var(--color-muted);
-  & ol { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; padding: 0; list-style: none; }
-  & a { color: inherit; text-decoration: none; transition: color 200ms ease; }
-  & a:hover, & [aria-current] { color: var(--color-ink); }
-}
 .afisha-kicker {
   font-family: var(--font-hand);
   font-size: clamp(1.25rem, 2.2cqw, 1.875rem);
   line-height: 1.15;
   color: var(--color-ink-soft);
 }
-.afisha-intro .afisha-kicker { margin-top: clamp(2.5rem, 6cqw, 5rem); }
+.afisha-intro .afisha-kicker { margin-top: clamp(1rem, 3cqw, 2.5rem); } /* крошек над ним больше нет */
 /* Размер — как у заголовков секций главной (.home-heading), овал — как вокруг «приготовились!». */
 .afisha-title {
   margin-top: .35em;

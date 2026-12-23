@@ -1,23 +1,31 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { Illustration } from "@/components/Illustration";
-import { menuPdf } from "@/content/site";
+import { CatSnackLazy } from "@/components/notfound/CatSnackLazy";
+import "./not-found.css";
 
 export const metadata: Metadata = {
   title: "Страница не найдена",
   robots: { index: false },
 };
 
+/**
+ * 404 «Кот всё съел…»: текст сверху, внизу кот из-за стола смотрит на котлету (CatSnack), стол — от края до края экрана.
+ * На десктопе всё вместе — один экран (not-found.css).
+ */
 export default function NotFound() {
   return (
-    <main className="flex flex-col items-center px-4 py-20 text-center sm:py-28">
-      <Illustration name="cat-front" priority className="w-32" />
-      <p className="title-kicker mt-6">Кот всё съел…</p>
-      <h1 className="title-page mt-4">Такой страницы нет</h1>
-      <p className="mt-4 max-w-md">Зато котлетки на месте. Возвращайтесь на главную или загляните в меню.</p>
-      <div className="mt-8 flex flex-wrap items-center justify-center gap-5">
-        <Link href="/" className="pill-button pill-button-dark">На главную</Link>
-        <a href={menuPdf} target="_blank" rel="noopener" className="pill-button">Меню</a>
+    <main className="nf">
+      <div className="nf-copy">
+        <p className="title-kicker">Кот всё съел…</p>
+        <h1 className="title-page nf-title">Такой страницы нет</h1>
+        <p className="nf-text">Зато котлетки на месте. Возвращайтесь на главную или посмотрите, как нас найти.</p>
+        <div className="nf-actions">
+          <Link href="/" className="pill-button pill-button-dark">На главную</Link>
+          <Link href="/kak-najti" className="pill-button">Как найти</Link>
+        </div>
+      </div>
+      <div className="nf-stage">
+        <CatSnackLazy />
       </div>
     </main>
   );
