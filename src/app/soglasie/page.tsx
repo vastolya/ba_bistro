@@ -8,7 +8,7 @@ export const metadata = pageMetadata({
   path: "/soglasie",
 });
 
-// Шаблон по КП: юридическая экспертиза не входит. TODO(заказчик): реквизиты оператора.
+// Шаблон по КП: юридическая экспертиза не входит.
 export default function ConsentPage() {
   return (
     <LegalDocument title="Согласие на обработку персональных данных" path="/soglasie">
@@ -31,7 +31,7 @@ export default function ConsentPage() {
       </p>
       <h2>Срок действия</h2>
       <p>
-        Согласие действует до достижения цели обработки или до его отзыва. Отозвать согласие можно, написав на {site.email}.
+        Согласие действует до достижения цели обработки или до его отзыва. Отозвать согласие можно, написав на {site.privacyEmail}.
       </p>
     </LegalDocument>
   );

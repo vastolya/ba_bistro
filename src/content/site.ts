@@ -7,10 +7,10 @@
  */
 export const site = {
   name: "БА",
-  legalName: "ООО «ОБЛАКА»", // TODO(заказчик): реквизиты юрлица для подвала
-  inn: "", // TODO(заказчик)
-  ogrn: "", // TODO(заказчик)
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://ba-restoran.ru", // TODO: боевой домен
+  legalName: "ООО «ОБЛАКА»", // реквизиты — из договора (раздел 10)
+  inn: "0400031490",
+  ogrn: "1260400001872",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://ba.cafe",
   slogan: "Ба, мне три!",
   positioning:
     "Ресторан у подъёмника курорта Манжерок в селе Озёрное. Котлетки на гриле, блины и атмосфера каникул у бабушки.",
@@ -20,7 +20,9 @@ export const site = {
     display: "+7 (495) 130-07-60",
     tel: "+74951300760",
   },
-  email: "hello@ba-restoran.ru", // TODO(заказчик)
+  email: "ba@wrf.su",
+  /** Обращения по персональным данным и отзыв согласия — из политики заказчика. */
+  privacyEmail: "privacy@wrf.su",
   telegram: "https://t.me/ba_manjerok",
   whatsapp: "https://wa.me/74951300760", // TODO(заказчик): подтвердить, что на номере есть WhatsApp
   max: "https://max.ru/", // TODO(заказчик): ссылка на профиль или чат в MAX

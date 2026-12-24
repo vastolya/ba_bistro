@@ -1,6 +1,8 @@
+import type { ReactNode } from "react";
 import { LegalDocument } from "@/components/LegalDocument";
-import { pageMetadata } from "@/lib/seo";
+import { policy, policyEdition, type PolicyBlock } from "@/content/policy";
 import { fontCredit, site } from "@/content/site";
+import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
   title: "Политика обработки персональных данных — ресторан БА",
@@ -8,53 +10,70 @@ export const metadata = pageMetadata({
   path: "/politika",
 });
 
-// Шаблон по КП: юридическая экспертиза не входит. TODO(заказчик): реквизиты оператора и дата редакции.
+/** Почта для обращений по персональным данным в тексте — ссылкой. */
+function withMail(text: string): ReactNode {
+  return text.split(site.privacyEmail).flatMap((part, i) =>
+    i === 0
+      ? [part]
+      : [
+          <a key={i} href={`mailto:${site.privacyEmail}`} className="underline underline-offset-4">
+            {site.privacyEmail}
+          </a>,
+          part,
+        ],
+  );
+}
+
+function Block({ block }: { block: PolicyBlock }) {
+  switch (block.type) {
+    case "h2":
+      return <h2>{block.text}</h2>;
+    case "h3":
+      return <h3 className="mt-8 font-medium">{block.text}</h3>;
+    case "p":
+      return <p>{withMail(block.text)}</p>;
+    case "list":
+      return (
+        <ul>
+          {block.items.map((item) => (
+            <li key={item}>{withMail(item)}</li>
+          ))}
+        </ul>
+      );
+    case "facts":
+      return (
+        <dl className="mt-3 border-t border-mist">
+          {block.rows.map((row) => (
+            <div key={row.label} className="grid gap-x-6 gap-y-1 border-b border-mist py-3 md:grid-cols-[12rem_1fr]">
+              <dt className="text-small text-muted">{row.label}</dt>
+              <dd className="text-small [&_ul]:mt-0!">
+                {row.value.length > 1 ? (
+                  <ul>
+                    {row.value.map((value) => (
+                      <li key={value}>{value}</li>
+                    ))}
+                  </ul>
+                ) : (
+                  row.value[0]
+                )}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      );
+  }
+}
+
+// Текст заказчика — src/content/policy.ts.
 export default function PrivacyPolicyPage() {
   return (
     <LegalDocument title="Политика обработки персональных данных" path="/politika">
-      <p>Редакция от «__» ________ 2026 г.</p>
+      <p>{site.legalName}</p>
+      <p>{policyEdition}</p>
 
-      <h2>1. Общие положения</h2>
-      <p>
-        Настоящая политика определяет порядок обработки персональных данных и меры по их защите, которые принимает {site.legalName}{" "}
-        {site.inn && `(ИНН ${site.inn})`} (далее — Оператор) в соответствии с Федеральным законом от 27.07.2006 № 152-ФЗ «О персональных данных».
-      </p>
-      <p>Политика применяется ко всей информации, которую Оператор получает о посетителях сайта {site.url}.</p>
-
-      <h2>2. Какие данные мы обрабатываем</h2>
-      <ul>
-        <li>имя, фамилия, номер телефона, электронная почта и текст сообщения — из формы для партнёров;</li>
-        <li>фамилия, имя, номер телефона, электронная почта, сведения о себе и резюме — из анкеты на работу;</li>
-        <li>данные о посещении сайта: IP-адрес, cookie, сведения о браузере и устройстве — через сервис Яндекс Метрика, только при согласии на cookie.</li>
-      </ul>
-
-      <h2>3. Цели обработки</h2>
-      <ul>
-        <li>обратная связь по запросам на сотрудничество;</li>
-        <li>рассмотрение анкет кандидатов на работу;</li>
-        <li>улучшение работы сайта и анализ посещаемости.</li>
-      </ul>
-
-      <h2>4. Правовые основания</h2>
-      <p>Согласие субъекта персональных данных, которое он даёт, отмечая соответствующее поле в форме или принимая использование cookie.</p>
-
-      <h2>5. Условия обработки и хранения</h2>
-      <p>
-        Данные хранятся на серверах, расположенных на территории Российской Федерации, не дольше, чем этого требуют цели обработки, и
-        не передаются третьим лицам, кроме случаев, предусмотренных законодательством РФ.
-      </p>
-
-      <h2>6. Права субъекта персональных данных</h2>
-      <p>
-        Вы вправе получить сведения об обработке своих данных, потребовать их уточнения, блокирования или уничтожения, а также отозвать
-        согласие, написав на {site.email}.
-      </p>
-
-      <h2>7. Cookie</h2>
-      <p>
-        Сайт использует необходимые cookie для работы и, с вашего согласия, аналитические cookie Яндекс Метрики. Отказаться от аналитики
-        можно в баннере на сайте или в настройках браузера.
-      </p>
+      {policy.map((block, i) => (
+        <Block key={i} block={block} />
+      ))}
 
       <p className="mt-12! text-caption text-muted">
         <a href={fontCredit.href} target="_blank" rel="noopener" className="underline underline-offset-4">{fontCredit.label}</a>
