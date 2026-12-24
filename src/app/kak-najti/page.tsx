@@ -3,8 +3,8 @@ import { GoalLink } from "@/components/GoalLink";
 import { JsonLd } from "@/components/JsonLd";
 import { MountainScene } from "@/components/MountainScene";
 import { YandexMap } from "@/components/YandexMap";
-import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
-import { shortAddress, site } from "@/content/site";
+import { breadcrumbJsonLd, ogImage, pageMetadata } from "@/lib/seo";
+import { shortAddress, site, yandexRouteUrl } from "@/content/site";
 import "./najti.css";
 
 export const metadata = pageMetadata({
@@ -12,6 +12,7 @@ export const metadata = pageMetadata({
   description:
     "Вход у подъёмника «Восход», парковка P1, схема пути от парковки до ресторана. Адрес, часы работы и телефон.",
   path: "/kak-najti",
+  image: ogImage("kak-najti", "Как найти ресторан БА в Манжероке"),
 });
 
 // Путь — с листовки ресторана. На экране его рассказывает гора (MountainScene), этот список — для скринридеров.
@@ -60,6 +61,10 @@ export default function HowToFindPage() {
           </dl>
 
           <div className="find-actions">
+            {/* Маршрут — до курорта: на машине едут до парковки P1, дальше путь показывает гора ниже. */}
+            <GoalLink goal="route_click" href={yandexRouteUrl} target="_blank" rel="noopener" className="pill-button pill-button-dark">
+              Построить маршрут
+            </GoalLink>
             <FindMap />
           </div>
         </div>

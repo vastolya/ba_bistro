@@ -1,6 +1,6 @@
 import { LegalDocument } from "@/components/LegalDocument";
 import { pageMetadata } from "@/lib/seo";
-import { site } from "@/content/site";
+import { fontCredit, site } from "@/content/site";
 
 export const metadata = pageMetadata({
   title: "Политика обработки персональных данных — ресторан БА",
@@ -54,6 +54,10 @@ export default function PrivacyPolicyPage() {
       <p>
         Сайт использует необходимые cookie для работы и, с вашего согласия, аналитические cookie Яндекс Метрики. Отказаться от аналитики
         можно в баннере на сайте или в настройках браузера.
+      </p>
+
+      <p className="mt-12! text-caption text-muted">
+        <a href={fontCredit.href} target="_blank" rel="noopener" className="underline underline-offset-4">{fontCredit.label}</a>
       </p>
     </LegalDocument>
   );

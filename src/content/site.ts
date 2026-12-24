@@ -50,19 +50,18 @@ export const fullAddress = `${site.address.region}, ${site.address.district}, ${
 export const yandexRouteUrl = `https://yandex.ru/maps/?rtext=~${site.geo.lat},${site.geo.lon}&rtt=auto`;
 export const yandexPlaceUrl = `https://yandex.ru/maps/?pt=${site.geo.lon},${site.geo.lat}&z=13`;
 
-/** Шапка — для гостей: еда, дорога, события и группы (корпоративы, банкеты — на странице «Партнёрам»). */
+/** Указание автора — условие лицензии шрифта (src/fonts/valera-license.txt, п. 3). Стоит внизу /politika, не в подвале. */
+export const fontCredit = { label: "Шрифт Valera Sans — Валерий Исаченков", href: "https://valerasketch.ru" } as const;
+
 /** Меню — PDF-файл, его обновляет заказчик сам, заменой public/menu.pdf. */
 export const menuPdf = "/menu.pdf";
 
+/** Шапка, мобильное меню и подвал: еда, дорога, события, группы (корпоративы, банкеты — «Партнёрам») и карьера. */
 export const nav = [
   { href: menuPdf, label: "Меню" },
   { href: "/kak-najti", label: "Как найти" },
   { href: "/sobytiya", label: "События" },
   { href: "/partneram", label: "Партнёрам" },
-] as const;
-
-/** Не для гостей (бизнес и кандидаты) — только в подвале. */
-export const secondaryNav = [
   { href: "/rabota", label: "Карьера" },
 ] as const;
 

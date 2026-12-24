@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { NavLink } from "./NavLink";
-import { fullAddress, nav, secondaryNav, site, yandexRouteUrl } from "@/content/site";
+import { fullAddress, nav, site } from "@/content/site";
 import { GoalLink } from "./GoalLink";
 
 export function SiteFooter() {
@@ -17,9 +17,6 @@ export function SiteFooter() {
             <GoalLink goal="phone_click" href={`tel:${site.phone.tel}`} className="underline underline-offset-4">
               {site.phone.display}
             </GoalLink>
-            <GoalLink goal="route_click" href={yandexRouteUrl} target="_blank" rel="noopener" className="underline underline-offset-4">
-              Построить маршрут
-            </GoalLink>
             <GoalLink goal="messenger_click" href={site.telegram} target="_blank" rel="noopener" className="underline underline-offset-4">
               Telegram
             </GoalLink>
@@ -35,7 +32,7 @@ export function SiteFooter() {
         <nav aria-label="Разделы сайта">
           <ul className="grid gap-2 text-small uppercase tracking-wide">
             <li><Link href="/" className="hover:opacity-60">Главная</Link></li>
-            {[...nav, ...secondaryNav].map((item) => (
+            {nav.map((item) => (
               <li key={item.href}>
                 <NavLink href={item.href} className="hover:opacity-60">{item.label}</NavLink>
               </li>

@@ -4,7 +4,10 @@ import type { BaEvent } from "@/content/events";
 
 export const absoluteUrl = (path = "/") => new URL(path, site.url).toString();
 
-const defaultOgImage = { url: "/images/hero-1024.webp", width: 1024, height: 427, alt: "Ресторан БА в Манжероке" };
+/** Картинка для соцсетей и мессенджеров: public/images/og/<name>.jpg, 1200×630. */
+export const ogImage = (name: string, alt: string) => ({ url: `/images/og/${name}.jpg`, width: 1200, height: 630, alt });
+
+const defaultOgImage = ogImage("home", "БА — ресторан на курорте Манжерок");
 
 /** Метаданные страницы: title, description, canonical и Open Graph — по таблице из seo-strategy.md. */
 export function pageMetadata({
@@ -56,7 +59,7 @@ export function restaurantJsonLd() {
     url: absoluteUrl("/"),
     telephone: site.phone.tel,
     email: site.email,
-    image: [absoluteUrl(defaultOgImage.url), absoluteUrl("/images/gallery-dj-1200.webp")],
+    image: [absoluteUrl("/images/winter-1696.webp"), absoluteUrl("/images/gallery-dj-1200.webp")],
     logo: absoluteUrl("/icon.svg"),
     address: postalAddress,
     geo: { "@type": "GeoCoordinates", latitude: site.geo.lat, longitude: site.geo.lon },
@@ -64,7 +67,7 @@ export function restaurantJsonLd() {
     servesCuisine: site.cuisine,
     priceRange: site.priceRange,
     hasMenu: absoluteUrl(menuPdf),
-    acceptsReservations: "True",
+    acceptsReservations: false, // брони нет: гости просто приезжают
     openingHoursSpecification: site.hours.map((h) => ({
       "@type": "OpeningHoursSpecification",
       dayOfWeek: h.days.map((d) => `https://schema.org/${dayNames[d]}`),

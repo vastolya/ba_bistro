@@ -8,7 +8,7 @@ import { MobileMenu } from "./MobileMenu";
 export function SiteHeader() {
   return (
     <header className="site-header relative z-20 border-b border-mist-2 bg-paper text-ink">
-      <div className="container-ba grid h-20 grid-cols-[1fr_auto_1fr] items-center gap-8">
+      <div className="container-ba grid h-20 grid-cols-[1fr_auto_1fr] items-center gap-6 min-[56rem]:gap-8">
         <Link href="/" className="justify-self-start" aria-label="БА — на главную">
           {/* Логотип маской, чтобы красился цветом шапки: на телефоне — персонаж («Ба logo 0»), шире — надпись «БА». */}
           <span aria-hidden className="brand-mascot block h-14 w-[45px] bg-current md:hidden" />

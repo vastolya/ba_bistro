@@ -138,9 +138,6 @@ export function MerchLine() {
                     loading="lazy"
                     decoding="async"
                   />
-                  {item.key === "warmer" && (
-                    <img className="warmer-mark" src="/images/bottle-logo.svg" alt="" width={110} height={66} loading="lazy" />
-                  )}
                 </div>
                 <figcaption className="merch-tag">
                   <span className="merch-tag-name">{item.name}</span>

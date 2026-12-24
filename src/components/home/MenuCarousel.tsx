@@ -2,6 +2,7 @@
 /* eslint-disable @next/next/no-img-element -- фото уже нарезаны под srcset, как в прототипе */
 
 import { menuPdf } from "@/content/site";
+import { VisitLink } from "@/components/VisitLink";
 import { HandUnderline } from "../HandUnderline";
 import { useEffect, useRef, useState } from "react";
 import { CatAtTable } from "./CatAtTable";
@@ -273,6 +274,7 @@ export function MenuCarousel() {
           Всё меню
           <HandUnderline />
         </a>
+        <VisitLink />
       </p>
       <p className="visually-hidden" role="status" aria-atomic="true">{status}</p>
     </section>

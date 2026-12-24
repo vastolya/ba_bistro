@@ -1,7 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- обложки событий уже в webp */
-import { GoalLink } from "./GoalLink";
+import { VisitLink } from "./VisitLink";
 import { formatEventDate, type BaEvent } from "@/content/events";
-import { site } from "@/content/site";
 
 type Props = {
   event: BaEvent;
@@ -12,7 +11,7 @@ type Props = {
   variant?: "page" | "modal";
 };
 
-/** Содержимое события: описание, когда и вход, запись по телефону. Общее для страницы /sobytiya/[slug] и модалки. */
+/** Содержимое события: описание, когда и вход, кнопка «Приехать». Общее для страницы /sobytiya/[slug] и модалки. */
 export function EventBody({ event, variant = "page" }: Props) {
   const modal = variant === "modal";
   const details = (
@@ -41,10 +40,8 @@ export function EventBody({ event, variant = "page" }: Props) {
           </div>
         </dl>
         <div className="flex items-end justify-between gap-4">
-          <GoalLink goal="phone_click" href={`tel:${site.phone.tel}`} className="pill-button pill-button-dark">
-            Записаться по телефону
-          </GoalLink>
-          {/* бабушка уже идёт к Ба — подмигивание к кнопке записи */}
+          <VisitLink />
+          {/* бабушка уже идёт к Ба — подмигивание к кнопке «Приехать» */}
           <img
             src="/illustrations/walking-grandma.svg"
             alt=""

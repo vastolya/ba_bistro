@@ -1,18 +1,19 @@
 /* eslint-disable @next/next/no-img-element -- овал от руки — SVG */
-import Link from "next/link";
 import { EventCard } from "@/components/EventCard";
 import { HandUnderline } from "@/components/HandUnderline";
 import { Illustration } from "@/components/Illustration";
 import { JsonLd } from "@/components/JsonLd";
+import { VisitLink } from "@/components/VisitLink";
 import { getUpcomingEvents } from "@/content/events";
 import { menuPdf } from "@/content/site";
-import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
+import { breadcrumbJsonLd, ogImage, pageMetadata } from "@/lib/seo";
 import "./sobytiya.css";
 
 export const metadata = pageMetadata({
   title: "События в ресторане БА в Манжероке — афиша",
   description: "Праздники, вечеринки с диджеем и сезонные события в ресторане БА на курорте Манжерок.",
   path: "/sobytiya",
+  image: ogImage("sobytiya", "События в ресторане БА"),
 });
 
 const crumbs = [{ name: "События", path: "/sobytiya" }];
@@ -37,7 +38,7 @@ export default async function EventsPage() {
         </h1>
         <p className="afisha-lead">
           Праздники, вечера с&nbsp;диджеем и&nbsp;всё, ради чего стоит задержаться на&nbsp;горе.
-          Нажмите на&nbsp;событие&nbsp;— там программа, вход и&nbsp;запись.
+          Нажмите на&nbsp;событие&nbsp;— там программа и&nbsp;условия входа.
         </p>
         <Illustration name="two-characters-with-plate" priority className="afisha-intro-drawing" />
       </header>
@@ -66,10 +67,7 @@ export default async function EventsPage() {
             Меню
             <HandUnderline />
           </a>
-          <Link href="/kak-najti" className="hand-link">
-            Как найти
-            <HandUnderline />
-          </Link>
+          <VisitLink />
         </p>
       </section>
 

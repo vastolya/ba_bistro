@@ -29,26 +29,40 @@ type Props = {
  */
 export function HandDialog({ open, onClose, label, className = "", onKeyDown, children, aside }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
+  // Окно закрыто не гостем, а потому что страницу скрыли (см. очистку эффекта) — onClose не зовём.
+  const hidden = useRef(false);
   // Портал — только в браузере: на сервере и при гидратации document ещё нет.
   const mounted = useSyncExternalStore(subscribe, () => true, () => false);
 
   useEffect(() => {
     const el = dialog.current;
     if (!el) return;
+    hidden.current = false;
     if (open && !el.open) {
       el.showModal();
       // Фокус — на сам лист, а не на крестик: иначе браузер сразу рисует вокруг него рамку фокуса.
       el.querySelector<HTMLElement>(".hand-dialog-card")?.focus();
     }
     if (!open && el.open) el.close();
+    // Ушли по ссылке из окна: Next прячет прошлую страницу, не размонтируя. Без close() модальный <dialog>
+    // остался бы открытым невидимкой и блокировал прокрутку и клики на новой странице.
+    return () => {
+      if (!el.open) return;
+      hidden.current = true;
+      el.close();
+    };
   }, [open, mounted]);
 
   const close = () => dialog.current?.close();
+  // Событие close приходит с задержкой: окно к этому моменту могли скрыть или открыть снова.
+  const handleClose = () => {
+    if (!hidden.current && !dialog.current?.open) onClose();
+  };
 
   if (!mounted) return null;
 
   return createPortal(
-    <dialog ref={dialog} className={`hand-dialog ${className}`} aria-label={label} onClose={onClose} onKeyDown={onKeyDown}>
+    <dialog ref={dialog} className={`hand-dialog ${className}`} aria-label={label} onClose={handleClose} onKeyDown={onKeyDown}>
       {/* клик по полю вокруг листа закрывает окно */}
       <div className="hand-dialog-stage" onClick={(e) => { if (e.target === e.currentTarget) close(); }}>
         {/* frame — контур от руки и тень; card внутри обрезана по форме контура (mask); крестик — поверх всего */}

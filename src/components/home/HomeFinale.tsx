@@ -2,7 +2,8 @@ import Link from "next/link";
 import { cacheLife } from "next/cache";
 import { GoalLink } from "@/components/GoalLink";
 import { HandUnderline } from "@/components/HandUnderline";
-import { shortAddress, site, yandexRouteUrl } from "@/content/site";
+import { VisitLink } from "@/components/VisitLink";
+import { shortAddress, site } from "@/content/site";
 import { OpenStatus } from "./OpenStatus";
 
 /** Год для копирайта: при пререндере время «замораживать» нельзя, поэтому — кэш с ротацией. */
@@ -39,14 +40,7 @@ export async function HomeFinale() {
           <h3 id="finale-where" className="finale-label">где</h3>
           <address className="finale-address">{shortAddress}</address>
           <p className="finale-links">
-            <Link href="/kak-najti" className="hand-link">
-              Как добраться
-              <HandUnderline />
-            </Link>
-            <GoalLink goal="route_click" href={yandexRouteUrl} target="_blank" rel="noopener" className="hand-link">
-              Маршрут
-              <HandUnderline />
-            </GoalLink>
+            <VisitLink light />
           </p>
         </section>
 

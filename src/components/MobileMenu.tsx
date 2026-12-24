@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { nav, shortAddress, site } from "@/content/site";
 import { GoalLink } from "./GoalLink";
 import { NavLink } from "./NavLink";
+import { VisitLink } from "./VisitLink";
 import { UNDERLINES } from "./underlines";
 
 /**
@@ -90,7 +91,8 @@ export function MobileMenu() {
         </nav>
 
         <div className="menu-footer" style={{ "--i": nav.length } as CSSProperties}>
-          <GoalLink goal="phone_click" href={`tel:${site.phone.tel}`} className="pill-button pill-button-dark">
+          <VisitLink onClick={() => setOpen(false)} />
+          <GoalLink goal="phone_click" href={`tel:${site.phone.tel}`} className="pill-button">
             {site.phone.display}
           </GoalLink>
           <p>{shortAddress}</p>

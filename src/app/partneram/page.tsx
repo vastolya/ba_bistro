@@ -3,7 +3,7 @@ import { Illustration } from "@/components/Illustration";
 import { JsonLd } from "@/components/JsonLd";
 import { PartnerForm } from "@/components/PartnerForm";
 import { partnerOffers, partners } from "@/content/partners";
-import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
+import { breadcrumbJsonLd, ogImage, pageMetadata } from "@/lib/seo";
 import "./partneram.css";
 
 export const metadata = pageMetadata({
@@ -11,6 +11,7 @@ export const metadata = pageMetadata({
   description:
     "Совместные проекты с рестораном БА на курорте Манжерок: корпоративы, банкеты, туристические группы и поставки. Заполните форму — ответим в течение рабочего дня.",
   path: "/partneram",
+  image: ogImage("partneram", "Партнёрам ресторана БА"),
 });
 
 /**

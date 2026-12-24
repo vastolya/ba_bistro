@@ -11,7 +11,7 @@ export function HeaderNav() {
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   return (
-    <ul className="flex items-center gap-10 text-[1.0625rem] leading-[1.2] font-medium">
+    <ul className="flex items-center gap-4 whitespace-nowrap min-[56rem]:gap-10 text-[1.0625rem] leading-[1.2] font-medium">
       {nav.map((item, i) => (
         <li key={item.href}>
           <NavLink

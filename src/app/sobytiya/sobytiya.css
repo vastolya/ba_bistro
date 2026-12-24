@@ -100,7 +100,7 @@
   line-height: .95;
 }
 .afisha-outro .afisha-lead { margin-top: 1rem; }
-.afisha-outro-links { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem 2.5rem; margin-top: 1.75rem; }
+.afisha-outro-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem 2.5rem; margin-top: 1.75rem; }
 
 /* ─── Узкие экраны ─── */
 @media (max-width: 1000px) {

@@ -1,5 +1,5 @@
-/** Цели Метрики из КП: звонок, адрес и маршрут, мессенджеры/соцсети, заявки. */
-export type Goal = "phone_click" | "route_click" | "map_open" | "messenger_click" | "partner_lead" | "job_application";
+/** Цели Метрики из КП: звонок, адрес и маршрут, мессенджеры/соцсети, заявки. visit_click — кнопка «Приехать» (VisitLink). */
+export type Goal = "phone_click" | "visit_click" | "route_click" | "map_open" | "messenger_click" | "partner_lead" | "job_application";
 
 type Ym = (id: number, method: string, ...args: unknown[]) => void;
 

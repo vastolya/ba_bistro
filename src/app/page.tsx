@@ -5,6 +5,7 @@ import { Gallery } from "@/components/home/Gallery";
 import { EventsBlock } from "@/components/home/EventsBlock";
 import { MerchLine } from "@/components/home/MerchLine";
 import { HomeFinale } from "@/components/home/HomeFinale";
+import { VisitLink } from "@/components/VisitLink";
 import { JsonLd } from "@/components/JsonLd";
 import { pageMetadata, restaurantJsonLd } from "@/lib/seo";
 import { site } from "@/content/site";
@@ -49,6 +50,7 @@ export default function HomePage() {
             <span className="sr-only">Ба — </span>
             <span>Ресторан в Манжероке</span>
           </h1>
+          <VisitLink light className="hero-visit" />
         </div>
       </header>
 

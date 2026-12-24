@@ -4,7 +4,7 @@ import { GoalLink } from "@/components/GoalLink";
 import { HandUnderline } from "@/components/HandUnderline";
 import { Illustration } from "@/components/Illustration";
 import { JsonLd } from "@/components/JsonLd";
-import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
+import { breadcrumbJsonLd, ogImage, pageMetadata } from "@/lib/seo";
 import { site } from "@/content/site";
 import "./rabota.css";
 
@@ -13,6 +13,7 @@ export const metadata = pageMetadata({
   description:
     "Карьера в ресторане БА у подъёмника курорта Манжерок. Присоединяйтесь к команде профессионалов: заполните анкету и приложите резюме.",
   path: "/rabota",
+  image: ogImage("rabota", "Карьера в ресторане БА"),
 });
 
 export default function JobsPage() {
