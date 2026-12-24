@@ -8,9 +8,9 @@ import { shortAddress, site, yandexRouteUrl } from "@/content/site";
 import "./najti.css";
 
 export const metadata = pageMetadata({
-  title: "Как добраться до ресторана БА в Манжероке — адрес и парковка",
+  title: "Как добраться до ресторана БА в Манжероке — адрес на карте, телефон",
   description:
-    "Вход у подъёмника «Восход», парковка P1, схема пути от парковки до ресторана. Адрес, часы работы и телефон.",
+    `Ресторан БА: ${site.address.region}, село Озёрное, курорт Манжерок, здание 19, строение 1. Вход у подъёмника «Восход», парковка P1. Телефон: ${site.phone.display}.`,
   path: "/kak-najti",
   image: ogImage("kak-najti", "Как найти ресторан БА в Манжероке"),
 });

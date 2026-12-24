@@ -1,19 +1,22 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { dragAlongPath } from "./dragAlongPath";
 
 /**
  * Сцена страницы «Как найти»: одна гора и одна фраза вдоль пути — «паркуйся на P1 → вверх на «Чуйском тракте» →
  * вниз по синей «Кедровой» → Ба». Путь и подписи видны сразу, а Ба показывает его сама: выходит с парковки,
- * поднимается в кабинке, скатывается на лыжах мимо знака «Ба» и встаёт справа от него (лыжница идёт под знаком). История идёт один раз, когда гора появилась на экране;
- * нажать на Ба внизу — покажет ещё раз. Время и точки пути — в najti.css («Движение»).
+ * поднимается в кабинке, выходит из неё на вершину, скатывается на лыжах мимо знака «Ба» и встаёт справа от него (лыжница идёт под знаком). История идёт один раз, когда гора появилась на экране.
+ * Время и точки пути — в najti.css («Движение»).
+ * Ба можно в любой момент взять мышкой или пальцем и перенести по пути — дальше она едет сама (dragAlongPath).
  * Кадров два: широкий и вертикальный для телефона — чтобы и там подписи стояли на своих местах, а не списком.
  * Скринридеру путь отдаёт список на странице.
  */
 export function MountainScene() {
   const box = useRef<HTMLDivElement>(null);
+  const wide = useRef<SVGSVGElement>(null);
+  const tall = useRef<SVGSVGElement>(null);
   const [seen, setSeen] = useState(false);
-  const [run, setRun] = useState(0);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -28,25 +31,35 @@ export function MountainScene() {
     return () => observer.disconnect();
   }, []);
 
-  // key: новый показ — новые элементы, анимация начинается с начала.
+  useEffect(() => {
+    const stops = [
+      wide.current && dragAlongPath(wide.current, { reach: 48 }),
+      // На телефоне Ба в конце стоит у края экрана — там её можно взять и за знак «Ба» рядом.
+      tall.current && dragAlongPath(tall.current, { reach: 36, reachEnd: 64 }),
+    ];
+    return () => stops.forEach((stop) => stop?.());
+  }, []);
+
   const walker = (
-    <g key={`walker-${run}`} className="scene-walker">
+    <g className="scene-walker">
       <g className="scene-waddle">
         <Grandma />
       </g>
     </g>
   );
-  const cabin = <Cabin key={`cabin-${run}`} />;
+  // Кабинка рисуется поверх лыжницы: на вершине Ба выходит из-за неё, как внизу — из-за знака парковки.
+  const cabin = <Cabin />;
   const skier = (
-    <g key={`skier-${run}`} className="scene-skier" onClick={() => setRun((n) => n + 1)}>
-      <rect x={-48} y={-108} width={96} height={112} fill="transparent" />
-      <Grandma />
+    <g className="scene-skier">
+      <g className="scene-step">
+        <Grandma />
+      </g>
     </g>
   );
 
   return (
     <div ref={box} className={seen ? "" : "is-waiting"}>
-      <svg viewBox="0 0 1440 290" aria-hidden className="scene scene-wide">
+      <svg ref={wide} viewBox="0 0 1440 290" aria-hidden className="scene scene-wide">
         <path
           className="scene-ground"
           d="M-3000 276C-1500 272-400 276 60 272 240 270 380 268 480 236 590 198 660 44 760 44 850 44 900 128 970 168 1030 200 1090 208 1150 208 1240 208 1290 180 1370 150 1470 112 1600 104 1800 104 2600 100 3600 104 4600 102"
@@ -57,9 +70,9 @@ export function MountainScene() {
         <Station x={330} y={270} scale={0.8} />
         <path className="scene-route" d="M752 44V22M737 26c10-4 21-4 31-1" />
         <path className="scene-route" d="M330 230C470 164 610 96 752 24" />
-        {cabin}
         <path className="scene-blue" d="M792 47C860 64 904 120 974 160 1020 184 1056 196 1096 201 1140 206 1200 204 1256 189" />
         {skier}
+        {cabin}
         <Ba x={1156} y={203} scale={0.78} />
         <g className="scene-labels">
           <text x={94} y={184}>паркуйся на P1</text>
@@ -68,7 +81,7 @@ export function MountainScene() {
         </g>
       </svg>
 
-      <svg viewBox="0 60 390 430" aria-hidden className="scene scene-tall">
+      <svg ref={tall} viewBox="0 60 390 430" aria-hidden className="scene scene-tall">
         <path
           className="scene-ground"
           d="M-900 476C-300 474 0 478 90 470 160 462 176 380 196 280 212 190 222 100 244 100 262 100 272 150 290 190 308 230 325 250 350 254 375 256 395 240 420 220 520 150 700 140 1200 136"
@@ -79,9 +92,9 @@ export function MountainScene() {
         <Station x={118} y={470} scale={0.62} />
         <path className="scene-route" d="M240 98V80M229 82c7-3 15-3 22-1" />
         <path className="scene-route" d="M118 438C158 322 200 202 240 82" />
-        {cabin}
         <path className="scene-blue" d="M259 102C272 130 280 160 296 190 308 214 320 236 340 245 352 250 362 252 372 251" />
         {skier}
+        {cabin}
         <Ba x={322} y={248} scale={0.44} />
         <g className="scene-labels">
           <text x={16} y={392}>паркуйся<tspan x={16} dy={26}>на P1</tspan></text>

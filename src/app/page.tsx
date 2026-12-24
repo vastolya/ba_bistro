@@ -12,9 +12,9 @@ import { site } from "@/content/site";
 import "./home.css";
 
 export const metadata = pageMetadata({
-  title: "БА — ресторан на курорте Манжерок: котлетки на гриле и блины",
+  title: "БА — ресторан и кафе на курорте Манжерок, котлетки на гриле",
   description:
-    "Ресторан у подъёмника курорта Манжерок в селе Озёрное. Котлетки на гриле, блины, глинтвейн. Часы работы, меню и маршрут.",
+    "Ресторан и кафе у подъёмника «Восход» на курорте Манжерок. Котлетки вагю и лосось терияки на гриле, горячие напитки, апре-ски после катания.",
   path: "/",
 });
 
@@ -71,10 +71,11 @@ export default function HomePage() {
               <p className="intro-description">
                 {/* Строки разбиты по смыслу: новое предложение — с новой строки, тире не висит на краю.
                     Неразрывные пробелы держат предлоги и тире при своих словах, когда переносы скрыты (мобильные). */}
-                БА&nbsp;— ресторан с&nbsp;открытой кухней у&nbsp;подъёмника<br className="wide-break" />{" "}
-                курорта «Манжерок» в&nbsp;селе Озёрное.<br className="wide-break" />{" "}
-                В&nbsp;основе меню&nbsp;— котлеты из&nbsp;говядины вагю<br className="wide-break" />{" "}
-                и&nbsp;лосось терияки на&nbsp;гриле.
+                БА&nbsp;— ресторан и&nbsp;кафе с&nbsp;открытой кухней<br className="wide-break" />{" "}
+                на&nbsp;горе, у&nbsp;подъёмника курорта «Манжерок»<br className="wide-break" />{" "}
+                в&nbsp;селе Озёрное. В&nbsp;основе меню&nbsp;— котлеты<br className="wide-break" />{" "}
+                из&nbsp;говядины вагю и&nbsp;лосось терияки на&nbsp;гриле.<br className="wide-break" />{" "}
+                А&nbsp;после катания&nbsp;— апре-ски у&nbsp;Ба.
               </p>
               <p className="intro-tagline">
                 Котлетки вагю на<br className="wide-break" /> гриле в атмосфере<br className="wide-break" />{" "}
@@ -99,7 +100,7 @@ export default function HomePage() {
             <img src="/images/hero-sweater-1920.webp" srcSet="/images/hero-sweater-960.webp 960w, /images/hero-sweater-1440.webp 1440w, /images/hero-sweater-1920.webp 1920w, /images/hero-sweater-2880.webp 2880w" sizes="100vw" width={2880} height={1200} alt="" loading="lazy" decoding="async" />
           </picture>
           <h2 id="merch-title">
-            Мерч от Ба
+            Мерч от Ба<span className="sr-only"> — сувениры из Манжерока</span>
             <img src="/images/merch-title.svg" alt="" width={484} height={114} loading="lazy" />
           </h2>
           <p id="winter-title">

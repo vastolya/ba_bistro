@@ -19,6 +19,9 @@ const nextConfig: NextConfig = {
       // Адреса нынешнего сайта заказчика (seo/seo-strategy.md, п. 4): если они в индексе, вес переходит на новые страницы.
       { source: "/manzherok", destination: "/", statusCode: 301 },
       { source: "/manzherok/menu", destination: "/menu.pdf", statusCode: 301 },
+      // Адреса из семантического ядра заказчика (24.12.2026): контакты у нас — «Как найти», меню — /menu.pdf.
+      { source: "/contacts", destination: "/kak-najti", statusCode: 301 },
+      { source: "/menu-ba.pdf", destination: "/menu.pdf", statusCode: 301 },
       { source: "/visit", destination: "/kak-najti", statusCode: 301 },
       { source: "/event-opening.html", destination: "/sobytiya", statusCode: 301 },
       // Франшизу сняли до готовности материалов, страница вернётся: переадресация временная (307),

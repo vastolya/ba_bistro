@@ -78,7 +78,15 @@ body:has(main.find:not([style*="display: none"])) > .site-header { border-color:
 }
 
 /* ─── Сцена: рельеф бледный, маршрут жирный. Переменные — путь кабинки и лыжницы в каждом из двух кадров ─── */
-.scene { display: block; width: 100%; height: auto; overflow: visible; }
+.scene {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none; /* долгое нажатие на Ба — перенос, а не меню картинки */
+}
 .scene path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .scene-ground { stroke: #c4c1b8; stroke-width: 2.5; }
 .scene-route { stroke: var(--color-ink); stroke-width: 4.5; }
@@ -86,7 +94,7 @@ body:has(main.find:not([style*="display: none"])) > .site-header { border-color:
 .scene .scene-paper { fill: var(--color-paper); }
 .scene .scene-walk { stroke-dasharray: 1 12; stroke-width: 6; }
 .scene-cabin { transform: var(--cabin); }
-.scene-skier { transform: var(--ski-end); cursor: pointer; }
+.scene-skier { transform: var(--ski-end); }
 .scene-walker, .scene-passenger { opacity: 0; } /* видны только во время показа */
 .scene-labels { fill: var(--color-ink); font-family: var(--font-hand); font-size: 34px; & .is-blue { fill: #1f6cb8; } }
 .scene-wide {
@@ -95,6 +103,8 @@ body:has(main.find:not([style*="display: none"])) > .site-header { border-color:
   --walk-to: translate(326px, 268px) scale(.62);
   --cabin: translate(374px, 209px) scale(1); /* у станции, рядом с ней, а не внутри */
   --cabin-top: translate(716px, 42px) scale(1);
+  --ski-door: translate(722px, 94px) scale(.3);
+  --ski-out: translate(752px, 50px) scale(.66);
   --ski-start: translate(796px, 46px) rotate(12deg) scale(.74);
   --ski-mid: translate(886px, 98px) rotate(36deg) scale(.74);
   --ski-low: translate(985px, 164px) rotate(26deg) scale(.74);
@@ -108,6 +118,8 @@ body:has(main.find:not([style*="display: none"])) > .site-header { border-color:
   --walk-to: translate(114px, 470px) scale(.42);
   --cabin: translate(133px, 394px) scale(.7);
   --cabin-top: translate(229px, 114px) scale(.7);
+  --ski-door: translate(230px, 150px) scale(.2);
+  --ski-out: translate(241px, 106px) scale(.42);
   --ski-start: translate(252px, 98px) rotate(6deg) scale(.44);
   --ski-mid: translate(270px, 128px) rotate(34deg) scale(.44);
   --ski-low: translate(287px, 170px) rotate(26deg) scale(.44);
@@ -176,15 +188,17 @@ body:has(main.find:not([style*="display: none"])) > .site-header { border-color:
   .scene-tall { display: block; }
 }
 
-/* ─── Движение: Ба выходит с парковки (0,3–2,1 с), едет в кабинке (2,2–4 с), скатывается мимо знака и встаёт справа от него (4,1–6,3 с).
-   Пустая кабинка тем временем спускается обратно к нижней станции (до 6,4 с). Пока гору не видно — всё стоит на старте. ─── */
+/* ─── Движение: Ба выходит с парковки (0,3–2,1 с), едет в кабинке (2,2–4 с), выходит из-за неё на вершину (4–4,9 с),
+   скатывается мимо знака и встаёт справа от него (до 7,1 с). Пустая кабинка тем временем спускается обратно к нижней станции. Пока гору не видно — всё стоит на старте.
+   Ба переносят пальцем или мышкой: dragAlongPath.ts перематывает эти анимации. Меняешь время здесь — поправь отрезки там. ─── */
 @media (prefers-reduced-motion: no-preference) {
-  .scene-walker { animation: find-walk 1800ms linear 300ms; }
-  .scene-waddle { animation: find-waddle 300ms ease-in-out 300ms 6; }
-  .scene-cabin { animation: find-cabin 6400ms ease-in-out; }
-  .scene-passenger { animation: find-passenger 5400ms linear; }
-  .scene-skier { animation: find-ski 2200ms linear 4100ms backwards; }
-  .is-waiting :is(.scene-walker, .scene-waddle, .scene-cabin, .scene-passenger, .scene-skier) { animation-play-state: paused; }
+  .scene-walker { animation: find-walk 1800ms linear 300ms forwards; }
+  .scene-waddle { animation: find-waddle 300ms ease-in-out 300ms 6 forwards; }
+  .scene-cabin { animation: find-cabin 7100ms ease-in-out forwards; }
+  .scene-passenger { animation: find-passenger 5400ms linear forwards; }
+  .scene-skier { animation: find-ski 3100ms linear 4000ms both; }
+  .scene-step { animation: find-waddle 300ms ease-in-out 4000ms 3 forwards; }
+  .is-waiting :is(.scene-walker, .scene-waddle, .scene-cabin, .scene-passenger, .scene-skier, .scene-step) { animation-play-state: paused; }
 }
 @keyframes find-walk {
   0% { opacity: 1; transform: var(--walk-from); }
@@ -198,20 +212,22 @@ body:has(main.find:not([style*="display: none"])) > .site-header { border-color:
   75% { transform: translateY(-5px) rotate(6deg); }
 }
 @keyframes find-cabin {
-  0%, 34% { transform: var(--cabin); }
-  62%, 67% { transform: var(--cabin-top); }
+  0%, 31% { transform: var(--cabin); }
+  56%, 66% { transform: var(--cabin-top); }
 }
 @keyframes find-passenger {
   0%, 38% { opacity: 0; }
-  40%, 75% { opacity: 1; }
-  77%, 100% { opacity: 0; }
+  40%, 74% { opacity: 1; }
+  76%, 100% { opacity: 0; }
 }
 @keyframes find-ski {
-  0% { opacity: 0; transform: var(--ski-start); animation-timing-function: ease-in; }
-  6% { opacity: 1; }
-  30% { transform: var(--ski-mid); }
-  52% { transform: var(--ski-low); }
-  74% { transform: var(--ski-flat); animation-timing-function: ease-out; }
+  0% { opacity: 0; transform: var(--ski-door); }
+  2% { opacity: 1; }
+  12% { transform: var(--ski-out); }
+  29% { transform: var(--ski-start); animation-timing-function: ease-in; }
+  50% { transform: var(--ski-mid); }
+  66% { transform: var(--ski-low); }
+  82% { transform: var(--ski-flat); animation-timing-function: ease-out; }
   100% { transform: var(--ski-end); }
 }
 }

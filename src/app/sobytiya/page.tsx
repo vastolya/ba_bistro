@@ -10,8 +10,8 @@ import { breadcrumbJsonLd, ogImage, pageMetadata } from "@/lib/seo";
 import "./sobytiya.css";
 
 export const metadata = pageMetadata({
-  title: "События в ресторане БА в Манжероке — афиша",
-  description: "Праздники, вечеринки с диджеем и сезонные события в ресторане БА на курорте Манжерок.",
+  title: "События в ресторане БА на курорте Манжерок — афиша мероприятий",
+  description: "Афиша мероприятий в ресторане БА на курорте Манжерок: праздники, вечеринки с диджеем и сезонные события.",
   path: "/sobytiya",
   image: ogImage("sobytiya", "События в ресторане БА"),
 });

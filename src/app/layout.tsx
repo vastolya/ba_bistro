@@ -47,9 +47,9 @@ export const metadata: Metadata = {
   applicationName: "БА",
   formatDetection: { telephone: false },
   verification: {
-    // TODO: коды подтверждения из Вебмастера и Search Console
-    yandex: process.env.NEXT_PUBLIC_YANDEX_VERIFICATION,
-    google: process.env.NEXT_PUBLIC_GOOGLE_VERIFICATION,
+    // Коды подтверждения прав в Вебмастере и Search Console. Не секрет; не удалять — права слетят.
+    yandex: "30c27b22356a7ac6",
+    google: "LmPFZej_G1xLDjs1YAOpu-DwqWE2DiWhsyiqZVLUUX8",
   },
 };
 
