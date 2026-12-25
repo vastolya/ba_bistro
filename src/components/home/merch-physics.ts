@@ -8,6 +8,9 @@
  *
  * DOM не перестраивается: каждая вещь остаётся на своём месте в вёрстке, а симуляция двигает её
  * через transform (сдвиг + поворот вокруг прищепки). Верёвка — путь SVG по узлам.
+ *
+ * На телефоне (scroller) верёвка длиннее экрана, её листают вбок обычной прокруткой. Вещи при этом
+ * отклоняются по инерции, докачиваются после остановки и висят «вниз» при наклоне телефона.
  */
 
 type Vec = { x: number; y: number };
@@ -34,12 +37,17 @@ type Hanger = {
   angle: number;
 };
 
-const SEGMENTS = 24;
 const ITERATIONS = 60;
 const STEP = 1 / 60;
 const NODE_MASS = 1;
+/** Какая доля рывка прокрутки достаётся вещам: 1 — как в жизни, но тогда они взлетают. */
+const SCROLL_PULL = 0.14;
+/** Предел наклона телефона, который чувствуют вещи (доля силы тяжести вбок). */
+const MAX_TILT = 0.35;
 
-export function startMerchPhysics(line: HTMLElement): () => void {
+export function startMerchPhysics(line: HTMLElement, scroller?: HTMLElement): () => void {
+  // 32 на телефоне: тогда центры вещей (7/32, 16/32, 25/32) попадают ровно в узлы — и в центр экрана
+  const SEGMENTS = scroller ? 32 : 24;
   const svg = line.querySelector<SVGSVGElement>(".merch-rope");
   const ropePath = svg?.querySelector("path");
   const lis = Array.from(line.querySelectorAll<HTMLElement>(".product"));
@@ -49,6 +57,7 @@ export function startMerchPhysics(line: HTMLElement): () => void {
 
   let width = 0;
   let gravity = 0;
+  let tilt = 0; // сила тяжести вбок, доля от gravity
   let nodes: Particle[] = [];
   let segLen = 0;
   let hangers: Hanger[] = [];
@@ -142,7 +151,7 @@ export function startMerchPhysics(line: HTMLElement): () => void {
     const vy = (q.p.y - q.prev.y) * damping;
     q.prev.x = q.p.x;
     q.prev.y = q.p.y;
-    q.p.x += vx;
+    q.p.x += vx + gravity * tilt * STEP * STEP;
     q.p.y += vy + gravity * STEP * STEP;
   }
 
@@ -255,7 +264,21 @@ export function startMerchPhysics(line: HTMLElement): () => void {
     return e;
   }
 
+  let scrollX = 0;
+  let scrollV = 0; // px за шаг симуляции
+
+  /* Верёвку дёрнули прокруткой: вещи отстают, а при остановке пролетают дальше. */
+  function feelScroll(dt: number) {
+    if (!scroller || dt <= 0) return;
+    const v = ((scroller.scrollLeft - scrollX) / dt) * STEP;
+    const pull = Math.max(-40, Math.min(40, v - scrollV)) * SCROLL_PULL;
+    scrollX = scroller.scrollLeft;
+    scrollV = v;
+    for (const h of hangers) h.body.prev.x -= pull;
+  }
+
   function frame(now: number) {
+    feelScroll((now - last) / 1000);
     acc += Math.min(0.05, (now - last) / 1000);
     last = now;
     while (acc >= STEP) {
@@ -270,6 +293,8 @@ export function startMerchPhysics(line: HTMLElement): () => void {
   function wake() {
     if (reduced || raf || !visible) return;
     still = 0;
+    scrollV = 0;
+    scrollX = scroller?.scrollLeft ?? 0;
     last = performance.now();
     raf = requestAnimationFrame(frame);
   }
@@ -371,22 +396,63 @@ export function startMerchPhysics(line: HTMLElement): () => void {
     };
   }
 
-  line.addEventListener("pointerdown", onDown);
-  line.addEventListener("pointermove", onMove);
-  line.addEventListener("pointerup", onUp);
-  line.addEventListener("pointercancel", onUp);
-  line.addEventListener("pointerleave", onLeave);
+  /* ── телефон: палец листает, поэтому вещи не тянут, а толкают касанием ──── */
 
+  const push = (h: Hanger, dir: number) => {
+    h.body.prev.x -= dir * width * 0.0014;
+    h.tagBody.prev.x += dir * width * 0.0006;
+  };
+  function onTap(e: MouseEvent) {
+    const h = hangers.find((x) => x.li.contains(e.target as Node));
+    if (!h) return;
+    // толкнули слева — качнулась вправо
+    push(h, e.clientX - line.getBoundingClientRect().left < h.body.p.x ? 2 : -2);
+    wake();
+  }
+  /* На айфоне данные идут, только если посетитель разрешил датчик на обложке (HeroTilt). */
+  function onTilt(e: DeviceOrientationEvent) {
+    if (e.beta === null || e.gamma === null || (screen.orientation?.angle ?? 0) !== 0) return;
+    const side = Math.cos((e.beta * Math.PI) / 180) * Math.sin((e.gamma * Math.PI) / 180);
+    const next = Math.max(-MAX_TILT, Math.min(MAX_TILT, side));
+    if (Math.abs(next - tilt) < 0.015) return; // дрожание руки
+    tilt += (next - tilt) * 0.2;
+    wake();
+  }
+
+  if (scroller) {
+    scroller.addEventListener("scroll", wake, { passive: true });
+    line.addEventListener("click", onTap);
+  } else {
+    line.addEventListener("pointerdown", onDown);
+    line.addEventListener("pointermove", onMove);
+    line.addEventListener("pointerup", onUp);
+    line.addEventListener("pointercancel", onUp);
+    line.addEventListener("pointerleave", onLeave);
+  }
+
+  let greeted = false;
   const io = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
+    if (scroller) {
+      window.removeEventListener("deviceorientation", onTilt);
+      if (visible) window.addEventListener("deviceorientation", onTilt);
+      if (visible && !greeted) {
+        greeted = true;
+        hangers.forEach((h) => push(h, 1)); // показались на экране — чуть качнулись
+      }
+    }
     if (visible) wake();
-  });
+  }, { threshold: scroller ? 0.15 : 0 });
   io.observe(line);
 
   return () => {
     alive = false;
     cancelAnimationFrame(raf);
     io.disconnect();
+    line.classList.remove("is-live", "is-dragging");
+    scroller?.removeEventListener("scroll", wake);
+    window.removeEventListener("deviceorientation", onTilt);
+    line.removeEventListener("click", onTap);
     ro.disconnect();
     line.removeEventListener("pointerdown", onDown);
     line.removeEventListener("pointermove", onMove);

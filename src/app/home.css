@@ -374,6 +374,7 @@
   padding-block: 2cqw 5cqw;
 }
 .merch-line { --rope-h: 9cqw; position: relative; }
+.merch-dots { display: none; } /* только на телефоне, где верёвку листают */
 .merch-rope {
   position: absolute;
   inset: 0 0 auto;
@@ -961,15 +962,44 @@
   .winter-cover { aspect-ratio: 1 / .92; }
   .winter-cover h2 { top: 52%; font-size: clamp(1.25rem, 5.95cqw, 2rem); }
   .winter-cover #winter-title { bottom: 10%; font-size: clamp(1.875rem, 10cqw, 4rem); }
-  /* верёвка выше, колонки шире (94 %) — центры вещей на 18,7 %, 50 % и 81,3 % */
-  .merch { padding: 3cqw 0 9cqw; }
-  .merch-line { --rope-h: 14cqw; }
-  .merch-products { width: 94%; }
-  .product-hat { --t: .187; --photo-width: 22cqw; --tag-x: .12; --tag-y: .21; } /* у края экрана — за хвостик узла */
-  .product-mittens { --photo-width: 31cqw; }
-  .product-warmer { --t: .813; --photo-width: 27cqw; }
-  .merch-pin { top: -2.6cqw; width: 3.2cqw; }
-  .merch-tag-name { font-size: clamp(.8125rem, 3.4cqw, 1.125rem); }
+  /* Верёвка длиннее экрана, её листают вбок: вещь крупно в центре, соседние выглядывают по краям. */
+  .merch { padding: 3cqw 0 7cqw; }
+  .merch-scroller {
+    overflow: auto hidden;
+    overscroll-behavior-x: none; /* иначе на айфоне при оттяжке виден обрезанный конец верёвки */
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    padding-bottom: 18cqw; /* под весом вещей верёвка провисает, бирки качаются — запас, чтобы не обрезались */
+    -webkit-tap-highlight-color: transparent;
+  }
+  .merch-scroller::-webkit-scrollbar { display: none; }
+  /* Ширина места под вещь 64.286cqw выбрана так, чтобы центры вещей пришлись на 7/32, 16/32 и 25/32 верёвки —
+     ровно в узлы физики (merch-physics.ts). */
+  .merch-line { --slot: 64.286cqw; --rope-h: 20cqw; width: calc(100cqw + 2 * var(--slot)); }
+  .merch-products { width: calc(3 * var(--slot)); }
+  .product { scroll-snap-align: center; }
+  .merch-line.is-live .product-hang { cursor: auto; touch-action: auto; }
+  .merch-dots {
+    display: flex;
+    justify-content: center;
+    gap: .625rem;
+    & span {
+      width: .625rem;
+      height: .625rem;
+      border: 1.5px solid var(--color-cream);
+      border-radius: 52% 48% 55% 45% / 47% 54% 46% 53%; /* кружок от руки */
+      transition: background 200ms ease, scale 260ms var(--ease-out-soft);
+    }
+    & [data-active] { background: var(--color-cream); scale: 1.2; }
+  }
+  .product-hat { --t: .21875; --photo-width: 52cqw; }
+  .product-mittens { --photo-width: 62cqw; }
+  .product-warmer { --t: .78125; --photo-width: 54cqw; }
+  .merch-pin { top: -4.2cqw; width: 5.2cqw; }
+  .merch-tag { --thread: 5cqw; padding: 5.2cqw 5cqw 3.4cqw; gap: 1.8cqw; }
+  .merch-tag-name { font-size: 5.4cqw; }
+  .merch-tag-colors { gap: 1.4cqw; }
+  .merch-swatch { width: 5.6cqw; }
   .finale-info { grid-template-columns: 1fr; gap: 3rem; }
   .finale-meta { margin-top: 1rem; }
   .finale-meta span { flex-basis: 100%; margin-left: 0; }

@@ -1,13 +1,14 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element -- вырезанные фото мерча уже в webp */
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { startMerchPhysics } from "./merch-physics";
 /**
  * Мерч на бельевой верёвке: вещи висят на прищепках, под каждой — бумажная бирка на нитке
  * с рукописным названием и цветами. Без JS (и до его загрузки) — статичная картинка: верёвка-парабола,
  * вещи на ней. После загрузки всё оживает в физической симуляции (merch-physics.ts): вещь можно
  * тянуть и толкать, верёвка тянется за ней, и соседние вещи раскачиваются. Стили — home.css, «Мерч».
+ * На телефоне (до 700 px) та же верёвка длиннее экрана: её листают вбок, вещи крупные, по одной в центре.
  */
 
 /* Провисание: верёвка — парабола y = ROPE_TOP + SAG·t·(1−t) в координатах viewBox 0 0 100 ROPE_H.
@@ -48,7 +49,7 @@ const items: Item[] = [
     photo: {
       src: "/images/hat-400.webp",
       srcSet: "/images/hat-240.webp 240w, /images/hat-400.webp 400w",
-      sizes: "(max-width: 700px) 25vw, 16vw",
+      sizes: "(max-width: 700px) 54vw, 16vw",
       width: 400,
       height: 596,
       alt: "Светлая шапка-капор от Ба",
@@ -65,7 +66,7 @@ const items: Item[] = [
     photo: {
       src: "/images/mittens-400.webp",
       srcSet: "/images/mittens-240.webp 240w, /images/mittens-400.webp 400w",
-      sizes: "(max-width: 700px) 31vw, 23vw",
+      sizes: "(max-width: 700px) 64vw, 23vw",
       width: 400,
       height: 500,
       alt: "Тёмные варежки от Ба на шнурке",
@@ -82,7 +83,7 @@ const items: Item[] = [
     photo: {
       src: "/images/warmer-400.webp",
       srcSet: "/images/warmer-240.webp 240w, /images/warmer-400.webp 400w",
-      sizes: "(max-width: 700px) 27vw, 20vw",
+      sizes: "(max-width: 700px) 56vw, 20vw",
       width: 400,
       height: 600,
       alt: "Грелка в светлом вязаном чехле от Ба",
@@ -117,44 +118,74 @@ function Swatch({ fill, index }: { fill: string; index: number }) {
 
 export function MerchLine() {
   const line = useRef<HTMLDivElement>(null);
-  useEffect(() => (line.current ? startMerchPhysics(line.current) : undefined), []);
+  const scroller = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(0);
+
+  useEffect(() => {
+    const phone = matchMedia("(max-width: 700px)"); // та же граница, что в home.css
+    let stop: (() => void) | undefined;
+    const start = () => {
+      stop?.();
+      stop = line.current ? startMerchPhysics(line.current, (phone.matches && scroller.current) || undefined) : undefined;
+    };
+    start();
+    phone.addEventListener("change", start);
+    return () => {
+      phone.removeEventListener("change", start);
+      stop?.();
+    };
+  }, []);
+
+  const onScroll = () => {
+    const el = scroller.current;
+    if (!el) return;
+    const max = el.scrollWidth - el.clientWidth;
+    if (max > 0) setActive(Math.round((el.scrollLeft / max) * (items.length - 1)));
+  };
 
   return (
     <div className="merch">
-      <div className="merch-line" ref={line}>
-        <svg className="merch-rope" viewBox={`0 0 100 ${ROPE_H}`} preserveAspectRatio="none" aria-hidden>
-          <path d={ropePath} />
-        </svg>
-        <ul className="merch-products">
-          {items.map((item) => (
-            <li key={item.key} className={`product product-${item.key}`} data-mass={item.mass}>
-              <figure className="product-hang">
-                <Clothespin />
-                <div className="product-item">
-                  <img
-                    className="product-photo"
-                    {...item.photo}
-                    alt={item.photo.alt}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </div>
-                <figcaption className="merch-tag">
-                  <span className="merch-tag-name">{item.name}</span>
-                  <span className="merch-tag-colors">
-                    {item.colors.map((c, k) => (
-                      <Swatch key={c.fill} fill={c.fill} index={k} />
-                    ))}
-                    <span className="visually-hidden">
-                      {item.colors.length > 1 ? "Цвета: " : "Цвет: "}
-                      {item.colors.map((c) => c.name).join(", ")}
+      <div className="merch-scroller" ref={scroller} onScroll={onScroll}>
+        <div className="merch-line" ref={line}>
+          <svg className="merch-rope" viewBox={`0 0 100 ${ROPE_H}`} preserveAspectRatio="none" aria-hidden>
+            <path d={ropePath} />
+          </svg>
+          <ul className="merch-products">
+            {items.map((item) => (
+              <li key={item.key} className={`product product-${item.key}`} data-mass={item.mass}>
+                <figure className="product-hang">
+                  <Clothespin />
+                  <div className="product-item">
+                    <img
+                      className="product-photo"
+                      {...item.photo}
+                      alt={item.photo.alt}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </div>
+                  <figcaption className="merch-tag">
+                    <span className="merch-tag-name">{item.name}</span>
+                    <span className="merch-tag-colors">
+                      {item.colors.map((c, k) => (
+                        <Swatch key={c.fill} fill={c.fill} index={k} />
+                      ))}
+                      <span className="visually-hidden">
+                        {item.colors.length > 1 ? "Цвета: " : "Цвет: "}
+                        {item.colors.map((c) => c.name).join(", ")}
+                      </span>
                     </span>
-                  </span>
-                </figcaption>
-              </figure>
-            </li>
-          ))}
-        </ul>
+                  </figcaption>
+                </figure>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <div className="merch-dots" aria-hidden>
+        {items.map((item, i) => (
+          <span key={item.key} data-active={i === active || undefined} />
+        ))}
       </div>
     </div>
   );
