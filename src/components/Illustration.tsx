@@ -1,4 +1,4 @@
-/* eslint-disable @next/next/no-img-element -- векторные иллюстрации и прозрачные PNG: оптимизатор Next.js им не нужен */
+/* eslint-disable @next/next/no-img-element -- векторные иллюстрации и прозрачные WebP: оптимизатор Next.js им не нужен */
 import { illustrations, type IllustrationName } from "@/content/illustrations";
 
 type Props = {

@@ -34,7 +34,7 @@ export const events: BaEvent[] = [
       "Текст-заглушка. Второй абзац — программа, гости, особые условия.",
     ],
     entry: "Заглушка: условия входа (свободный / по записи / по билетам)",
-    image: { src: "/images/gallery-dj-800.webp", width: 800, height: 1000, alt: "Демо-обложка события" },
+    image: { src: "/images/event-dj-800.webp", width: 800, height: 1000, alt: "Демо-обложка события" },
   },
   {
     slug: "demo-sobytie-2",
@@ -45,7 +45,7 @@ export const events: BaEvent[] = [
     summary: "Текст-заглушка. Здесь будет короткий анонс события в одну-две строки.",
     body: ["Текст-заглушка. Здесь будет описание события."],
     entry: "Заглушка: условия входа",
-    image: { src: "/images/story-kitchen-560.webp", width: 560, height: 978, alt: "Демо-обложка события" },
+    image: { src: "/images/event-kitchen-560.webp", width: 560, height: 979, alt: "Демо-обложка события" },
   },
   {
     slug: "demo-sobytie-3",
@@ -56,7 +56,7 @@ export const events: BaEvent[] = [
     summary: "Текст-заглушка. Здесь будет короткий анонс события в одну-две строки.",
     body: ["Текст-заглушка. Здесь будет описание события."],
     entry: "Заглушка: условия входа",
-    image: { src: "/images/gallery-cups-800.webp", width: 800, height: 1000, alt: "Демо-обложка события" },
+    image: { src: "/images/event-cups-800.webp", width: 800, height: 1000, alt: "Демо-обложка события" },
   },
   {
     slug: "demo-sobytie-4",
@@ -67,7 +67,7 @@ export const events: BaEvent[] = [
     summary: "Текст-заглушка. Здесь будет короткий анонс события в одну-две строки.",
     body: ["Текст-заглушка. Здесь будет описание события."],
     entry: "Заглушка: условия входа",
-    image: { src: "/images/story-portrait-800.webp", width: 800, height: 1192, alt: "Демо-обложка события" },
+    image: { src: "/images/gallery-portrait-800.webp", width: 800, height: 1192, alt: "Демо-обложка события" },
   },
   {
     slug: "demo-sobytie-5",
@@ -78,7 +78,7 @@ export const events: BaEvent[] = [
     summary: "Текст-заглушка. Здесь будет короткий анонс события в одну-две строки.",
     body: ["Текст-заглушка. Здесь будет описание события."],
     entry: "Заглушка: условия входа",
-    image: { src: "/images/story-rice-800.webp", width: 800, height: 1069, alt: "Демо-обложка события" },
+    image: { src: "/images/gallery-cutlet-snow-800.webp", width: 800, height: 1069, alt: "Демо-обложка события" },
   },
 ];
 

@@ -98,7 +98,7 @@ export default function HomePage() {
       <section className="winter" aria-labelledby="merch-title">
         <div className="cover winter-cover">
           <picture className="cover-photo">
-            <source media="(max-width: 700px)" srcSet="/images/merch-sweater-mobile-480.webp 480w, /images/merch-sweater-mobile-870.webp 870w" sizes="100vw" />
+            <source media="(max-width: 700px)" srcSet="/images/merch-hood-mobile-640.webp 640w, /images/merch-hood-mobile-960.webp 960w, /images/merch-hood-mobile-1280.webp 1280w, /images/merch-hood-mobile-1792.webp 1792w" sizes="100vw" />
             <img src="/images/hero-sweater-1920.webp" srcSet="/images/hero-sweater-960.webp 960w, /images/hero-sweater-1440.webp 1440w, /images/hero-sweater-1920.webp 1920w, /images/hero-sweater-2880.webp 2880w" sizes="100vw" width={2880} height={1200} alt="" loading="lazy" decoding="async" />
           </picture>
           <h2 id="merch-title">

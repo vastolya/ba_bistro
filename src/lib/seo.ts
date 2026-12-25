@@ -59,7 +59,7 @@ export function restaurantJsonLd() {
     url: absoluteUrl("/"),
     telephone: site.phone.tel,
     email: site.email,
-    image: [absoluteUrl("/images/winter-1696.webp"), absoluteUrl("/images/gallery-dj-1200.webp")],
+    image: [absoluteUrl("/images/winter-1696.webp"), absoluteUrl("/images/event-dj-1200.webp")],
     logo: absoluteUrl("/icon.svg"),
     address: postalAddress,
     geo: { "@type": "GeoCoordinates", latitude: site.geo.lat, longitude: site.geo.lon },

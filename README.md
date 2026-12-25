@@ -19,6 +19,7 @@ npm run build && npm start   # production
 | Меню | `public/menu.pdf` — заменить файл, имя оставить |
 | События | `src/content/events-data.ts` (позже — админка, см. ниже); карточка — `src/components/EventCard.tsx` (одна на главную и афишу) |
 | Иллюстрации из брендбука | файлы в `public/illustrations/`, список с размерами — `src/content/illustrations.ts`, вывод — `<Illustration name="…" />` |
+| Фото | `public/images/<раздел>-<что>-<ширина>.webp`, только webp: `gallery-*` — галерея, `event-*` — обложки событий, `hero-*`/`winter-*` — обложка, `merch-*` — мерч. Список галереи — `src/components/home/Gallery.tsx` |
 | Политика обработки данных (текст заказчика, дословно) | `src/content/policy.ts`, вид — `src/app/politika/page.tsx` |
 | Метатеги и JSON-LD | `src/lib/seo.ts` |
 | Картинки для соцсетей (1200×630, своя у каждой страницы для гостей) | `public/images/og/*.jpg`, подключение — `ogImage()` в `src/lib/seo.ts`; у событий — их обложка |

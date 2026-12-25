@@ -24,7 +24,6 @@ export const site = {
   /** Обращения по персональным данным и отзыв согласия — из политики заказчика. */
   privacyEmail: "privacy@wrf.su",
   telegram: "https://t.me/ba_manjerok",
-  whatsapp: "https://wa.me/74951300760", // TODO(заказчик): подтвердить, что на номере есть WhatsApp
   max: "https://max.ru/", // TODO(заказчик): ссылка на профиль или чат в MAX
   address: {
     // Адрес подтверждён заказчиком 15.12.2026.

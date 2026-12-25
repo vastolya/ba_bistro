@@ -683,11 +683,6 @@
 }
 .gallery-photos.is-dragging .gallery-open { cursor: grabbing; }
 .gallery-open:focus-visible { outline-offset: -3px; }
-.gallery-photo.is-cutout img {
-  object-fit: contain;
-  padding: 7%;
-  background: #f5f4f1;
-}
 .gallery-controls {
   position: absolute;
   z-index: 1;
@@ -820,7 +815,6 @@
   user-select: none;
   touch-action: pan-y;
 }
-.lightbox-photo.is-cutout { padding: 4%; background: #f5f4f1; }
 .lightbox-counter {
   position: absolute;
   top: calc(100% + .6rem);
@@ -959,9 +953,16 @@
   .menu-copy { min-height: 0; padding-top: .75rem; }
   .dish-caption h3 { font-size: clamp(1.375rem, 6cqw, 2.5rem); }
   .dish-caption p { margin-top: max(1rem, 3.5cqw); }
-  .winter-cover { aspect-ratio: 1 / .92; }
-  .winter-cover h2 { top: 52%; font-size: clamp(1.25rem, 5.95cqw, 2rem); }
-  .winter-cover #winter-title { bottom: 10%; font-size: clamp(1.875rem, 10cqw, 4rem); }
+  .winter-cover { aspect-ratio: 3 / 4; } /* как у фото: капор во льду виден целиком */
+  /* Ткань светлая: белым надписям нужна тень — внутри капюшона (подпись) и у нижнего края (слоган). */
+  .winter-cover::after {
+    background:
+      radial-gradient(ellipse 36% 24% at 51% 35%, rgb(0 0 0 / .5), transparent),
+      linear-gradient(to top, rgb(0 0 0 / .65), rgb(0 0 0 / .45) 18%, transparent 36%),
+      rgb(0 0 0 / var(--shade));
+  }
+  .winter-cover h2 { top: 32%; font-size: clamp(1.25rem, 5.95cqw, 2rem); }
+  .winter-cover #winter-title { bottom: 4%; font-size: clamp(1.875rem, 10cqw, 4rem); }
   /* Верёвка длиннее экрана, её листают вбок: вещь крупно в центре, соседние выглядывают по краям. */
   .merch { padding: 3cqw 0 7cqw; }
   .merch-scroller {

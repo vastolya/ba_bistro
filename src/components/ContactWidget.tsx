@@ -6,7 +6,7 @@ import { site } from "@/content/site";
 import { reachGoal, type Goal } from "@/lib/metrika";
 
 /**
- * Плавающая кнопка «Связаться»: звонок и мессенджеры (Telegram, MAX, WhatsApp).
+ * Плавающая кнопка «Связаться»: звонок и мессенджеры (Telegram, MAX).
  * Значки нарисованы от руки в стиле айдентики: штрих 1.75, кривой незамкнутый круг,
  * как у кнопок-«пилюль». Цвет — currentColor, тёмный вариант — заливка ink.
  * Цели Метрики: phone_click и messenger_click.
@@ -29,7 +29,6 @@ const OFFSET: Record<string, [number, number]> = {
   phone: [-0.6, -0.3],
   telegram: [0.1, -0.3],
   max: [-0.1, -1],
-  whatsapp: [0, -2],
 };
 
 const ICONS: Record<string, ReactNode> = {
@@ -57,12 +56,6 @@ const ICONS: Record<string, ReactNode> = {
       >
         max
       </text>
-    </>
-  ),
-  whatsapp: (
-    <>
-      <path d="M18.4 37.6c-1.7-2.4-2.6-5.4-2.4-8.5.5-6.6 6.2-11.6 12.8-11.1 6.6.4 11.6 6.2 11.2 12.8-.5 6.6-6.2 11.5-12.8 11.1-1.9-.1-3.7-.7-5.3-1.6l-5.6 1.7 2.1-4.4" />
-      <path d="M24.2 23.6c-.9.6-1.4 1.6-1.2 2.8.6 3.3 4 6.9 7.4 7.6 1.1.2 2.1-.2 2.7-1.1l.3-.6-2.6-1.4-1 1.1c-1.6-.7-3-2.1-3.7-3.7l1.1-1-1.3-2.7Z" />
     </>
   ),
 };
@@ -93,13 +86,6 @@ const ITEMS: Item[] = [
     key: "max",
     label: "MAX",
     href: site.max,
-    goal: "messenger_click",
-    external: true,
-  },
-  {
-    key: "whatsapp",
-    label: "WhatsApp",
-    href: site.whatsapp,
     goal: "messenger_click",
     external: true,
   },

@@ -4,7 +4,7 @@
 import { useRef } from "react";
 import { HandDialog } from "@/components/HandDialog";
 
-export type LightboxPhoto = { srcSet: string; src: string; alt: string; cutout?: boolean };
+export type LightboxPhoto = { srcSet: string; src: string; alt: string };
 
 type Props = {
   photos: LightboxPhoto[];
@@ -64,7 +64,7 @@ export function GalleryLightbox({ photos, open, index, onIndex, onClose }: Props
         {/* новый key — новое фото плавно проявляется */}
         <img
           key={photo.src}
-          className={`lightbox-photo${photo.cutout ? " is-cutout" : ""}`}
+          className="lightbox-photo"
           src={photo.src}
           srcSet={photo.srcSet}
           sizes="min(88vw, 880px)"
