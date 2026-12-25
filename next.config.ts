@@ -6,6 +6,8 @@ const nextConfig: NextConfig = {
   // Боевой сервер — VPS с nginx: он делает 301 http→https и www→без www.
   // Здесь — только адрес без хвостового слэша (по умолчанию в Next.js).
   poweredByHeader: false,
+  // Значок Next.js в углу при разработке закрывал кнопки. Окно с ошибками всё равно появляется.
+  devIndicators: false,
   // Тестовая площадка: SITE_NOINDEX=1 в .env.production закрывает весь сайт от поисковиков. На боевом не задавать.
   // Читается при сборке: после изменения нужен npm run build.
   async headers() {

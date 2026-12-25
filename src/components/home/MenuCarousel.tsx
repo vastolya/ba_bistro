@@ -14,11 +14,11 @@ const dishes = [
     lines: ["Три котлетки", "из мраморной говядины"],
     className: "dish-cutlets",
     img: {
-      src: "/images/cutlets-full-960.webp",
-      srcSet: "/images/cutlets-full-384.webp 384w, /images/cutlets-full-640.webp 640w, /images/cutlets-full-960.webp 960w, /images/cutlets-full-1063.webp 1063w",
+      src: "/images/cutlet-bowl-960.webp",
+      srcSet: "/images/cutlet-bowl-384.webp 384w, /images/cutlet-bowl-640.webp 640w, /images/cutlet-bowl-960.webp 960w, /images/cutlet-bowl-1280.webp 1280w",
       width: 960,
-      height: 1131,
-      alt: "Три котлетки на белой тарелке",
+      height: 960,
+      alt: "Котлетка на гриле с рисом в тёмной миске",
     },
   },
   {
@@ -27,11 +27,11 @@ const dishes = [
     lines: ["Филе лосося", "с соусом терияки"],
     className: "dish-salmon",
     img: {
-      src: "/images/salmon-960.webp",
-      srcSet: "/images/salmon-384.webp 384w, /images/salmon-640.webp 640w, /images/salmon-960.webp 960w, /images/salmon-1255.webp 1255w",
+      src: "/images/salmon-bowl-960.webp",
+      srcSet: "/images/salmon-bowl-384.webp 384w, /images/salmon-bowl-640.webp 640w, /images/salmon-bowl-960.webp 960w, /images/salmon-bowl-1280.webp 1280w",
       width: 960,
-      height: 968,
-      alt: "Филе лосося терияки на белой тарелке",
+      height: 960,
+      alt: "Филе лосося терияки с рисом в тёмной миске",
     },
   },
 ];

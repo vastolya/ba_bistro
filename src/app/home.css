@@ -255,14 +255,12 @@
 }
 .dish {
   position: absolute;
+  top: 33.4%;
   left: 10.93%;
   width: 77.94%;
 }
 .dish[aria-hidden="true"]:not(.is-moving) { visibility: hidden; }
-.dish-cutlets { top: 26.13%; }
-.dish-salmon { top: 33.1%; }
 .dish img { width: 100%; }
-.dish-salmon img { rotate: 4.166deg; }
 .carousel-controls { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
 .carousel-button {
   position: absolute;
@@ -891,8 +889,19 @@
 
   .cover { aspect-ratio: 1 / 1.08; }
   /* Телефон: слоган в две строки «БА,» / «МНЕ ТРИ!», вторая — во всю ширину. Текст прижат к низу экрана,
-     чтобы не закрывать лицо на фото; нижний отступ учитывает увеличенную кнопку (scale 1.5 не занимает места). */
-  .hero-text { inset: auto 0 calc(3.25rem + env(safe-area-inset-bottom)); }
+     чтобы не закрывать лицо на фото. «Приехать» — на одной линии с виджетом связи и той же высоты:
+     --widget-center — расстояние от низа экрана до центра виджета (отступ + половина кнопки, .contact-widget),
+     23px — половина высоты пилюли; масштаб — от её центра. */
+  .hero-text {
+    --widget-center: calc(max(.75rem, env(safe-area-inset-bottom)) + 2rem);
+    inset: auto 0 calc(var(--widget-center) - 23px);
+  }
+  .home .hero-visit { transform: scale(1.26); transform-origin: left center; } /* 46 → 58px, как видимый круг виджета */
+  /* шире 40rem виджет меньше и дальше от края */
+  @media (min-width: 40rem) {
+    .hero-text { --widget-center: 3.25rem; }
+    .home .hero-visit { transform: scale(1.1); }
+  }
   /* куртка и снег внизу светлые — под белым текстом затемнение плотнее */
   .hero::after { background: linear-gradient(rgb(0 0 0 / .12) 40%, rgb(0 0 0 / .5) 75%); }
   .hero .hero-slogan {
