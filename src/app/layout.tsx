@@ -4,6 +4,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { CookieConsent } from "@/components/CookieConsent";
 import { ContactWidget } from "@/components/ContactWidget";
+import { Preloader } from "@/components/Preloader";
 import { JsonLd } from "@/components/JsonLd";
 import { organizationJsonLd } from "@/lib/seo";
 import { site } from "@/content/site";
@@ -59,6 +60,7 @@ export default function RootLayout({ children, modal }: LayoutProps<"/">) {
   return (
     <html lang="ru" className={`${medeo.variable} ${valera.variable} antialiased`}>
       <body className="flex min-h-dvh flex-col">
+        <Preloader />
         <a
           href="#content"
           className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:h-auto focus:w-auto focus:rounded focus:bg-ink focus:px-4 focus:py-2 focus:text-paper"

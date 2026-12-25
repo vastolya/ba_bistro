@@ -1,0 +1,117 @@
+/*
+ * Заставка при загрузке (Preloader). Состояния переключает встроенный скрипт через data-state.
+ * Двигаются только transform-свойства: анимация не дёргается, пока браузер занят загрузкой.
+ */
+.preloader {
+  --lap: 1.6s; /* один кусок склона = один прыжок; связано с MIN_MS в Preloader.tsx */
+  --slope: 900px;
+  position: fixed;
+  inset: 0;
+  z-index: 100; /* выше шапки, кнопки связи и баннера cookie */
+  display: none;
+  overflow: hidden;
+  color: var(--color-ink);
+}
+.preloader[data-state] { display: block; }
+.preloader[data-state="leave"] { pointer-events: none; }
+
+.preloader-sheet {
+  position: absolute;
+  inset: 0;
+  background: var(--color-paper);
+}
+.preloader { --edge: clamp(4rem, 12vw, 11rem); }
+/* Сцена обрезана по тому же волнистому краю, что нарисован в .preloader-edge (точки — с его кривой). */
+.preloader-clip {
+  position: absolute;
+  inset: 0 calc(var(--edge) * -1) 0 0;
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--edge) * .08) 0,
+    calc(100% - var(--edge) * .165) 12.8%,
+    calc(100% - var(--edge) * .26) 25.6%,
+    calc(100% - var(--edge) * .358) 39.6%,
+    calc(100% - var(--edge) * .48) 51.2%,
+    calc(100% - var(--edge) * .575) 64.6%,
+    calc(100% - var(--edge) * .7) 76.9%,
+    calc(100% - var(--edge) * .82) 88.6%,
+    calc(100% - var(--edge) * .96) 100%,
+    0 100%
+  );
+}
+.preloader[data-state="wait"] .preloader-scene { display: none; }
+.preloader-edge {
+  position: absolute;
+  top: 0;
+  left: calc(100% - 1px);
+  width: var(--edge);
+  height: 100%;
+  overflow: visible;
+}
+
+/* Точка в центре экрана — место, где лыжи касаются снега. Склон спускается влево: туда Ба и едет. */
+.preloader-scene {
+  position: absolute;
+  top: 56%;
+  left: 50vw;
+  rotate: -8deg;
+}
+@media (max-width: 700px) {
+  .preloader-scene { scale: .85; }
+}
+
+.preloader-slope {
+  position: absolute;
+  top: -40px; /* линия снега в рисунке — на y = 40 */
+  left: calc(var(--slope) * -3);
+  max-width: none;
+  /* Котлетка (x = 400) оказывается под Ба на 55% круга — в верхней точке прыжка. */
+  animation: preloader-slope var(--lap) linear infinite;
+}
+.preloader-rider { position: absolute; bottom: -2px; left: -65px; }
+.preloader-jump {
+  position: relative;
+  transform-origin: 50% 100%;
+  animation: preloader-jump var(--lap) infinite;
+}
+.preloader-ba {
+  width: 130px;
+  height: auto;
+  max-width: none;
+  opacity: .88; /* чёрный логотип на белом = цвет линий --color-ink */
+}
+.preloader-wind {
+  position: absolute;
+  top: 38px;
+  left: 142px;
+  width: 50px;
+  animation: preloader-wind .3s steps(1) infinite;
+}
+
+.preloader[data-state="leave"] .preloader-rider { animation: preloader-rider .7s cubic-bezier(.5, 0, .9, .6) both; }
+.preloader[data-state="leave"] .preloader-sheet { animation: preloader-sheet .75s cubic-bezier(.6, 0, .25, 1) .25s both; }
+
+@keyframes preloader-slope {
+  from { translate: calc(var(--slope) * -.55 - 400px) 0; }
+  to { translate: calc(var(--slope) * .45 - 400px) 0; }
+}
+/* Едет, приседает, взлетает над котлеткой, приземляется с пружинкой. */
+@keyframes preloader-jump {
+  0% { translate: 0 0; rotate: 0deg; scale: 1; }
+  14% { translate: 0 -2px; rotate: 1.5deg; }
+  30% { translate: 0 0; rotate: 0deg; scale: 1.05 .92; animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  55% { translate: 0 -74px; rotate: 9deg; scale: .98 1.03; animation-timing-function: cubic-bezier(.6, 0, .8, .4); }
+  76% { translate: 0 0; rotate: -2deg; scale: 1; animation-timing-function: ease-out; }
+  84% { translate: 0 0; rotate: 0deg; scale: 1.06 .91; }
+  100% { translate: 0 0; rotate: 0deg; scale: 1; }
+}
+@keyframes preloader-wind {
+  0% { opacity: 1; translate: 0 0; }
+  50% { opacity: .55; translate: 6px 2px; }
+}
+@keyframes preloader-rider {
+  to { translate: -110vw 0; }
+}
+@keyframes preloader-sheet {
+  to { translate: calc(-100% - 12rem) 0; }
+}

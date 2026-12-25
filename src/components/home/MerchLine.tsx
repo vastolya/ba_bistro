@@ -44,7 +44,7 @@ type Item = {
 const items: Item[] = [
   {
     key: "hat",
-    name: "Шапка от Ба",
+    name: "Шапка",
     mass: 4,
     photo: {
       src: "/images/hat-400.webp",
@@ -61,7 +61,7 @@ const items: Item[] = [
   },
   {
     key: "mittens",
-    name: "Варежки от Ба",
+    name: "Варежки",
     mass: 4,
     photo: {
       src: "/images/mittens-400.webp",
@@ -78,7 +78,7 @@ const items: Item[] = [
   },
   {
     key: "warmer",
-    name: "Грелка от Ба",
+    name: "Грелка",
     mass: 6,
     photo: {
       src: "/images/warmer-400.webp",
