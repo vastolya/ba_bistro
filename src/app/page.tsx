@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element -- арт-директорская вёрстка прототипа: свои srcset и <picture> */
+import { HeroTilt } from "@/components/home/HeroTilt";
 import { MenuCarousel } from "@/components/home/MenuCarousel";
 import { TugOfPatty } from "@/components/home/TugOfPatty";
 import { Gallery } from "@/components/home/Gallery";
@@ -22,11 +23,12 @@ export default function HomePage() {
   return (
     <main className="home">
       <header className="cover hero">
+        <HeroTilt />
         <picture className="cover-photo">
           <source
             media="(max-width: 700px)"
-            srcSet="/images/winter-hero-mobile-480.webp 480w, /images/winter-hero-mobile-640.webp 640w"
-            sizes="100vw"
+            srcSet="/images/hero-ski-mobile-640.webp 640w, /images/hero-ski-mobile-960.webp 960w, /images/hero-ski-mobile-1280.webp 1280w, /images/hero-ski-mobile-1792.webp 1792w"
+            sizes="max(100vw, 75vh)" /* фото 3:4 заполняет экран по высоте */
           />
           <img
             src="/images/winter-1696.webp"

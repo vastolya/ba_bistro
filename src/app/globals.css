@@ -292,7 +292,7 @@
     border: 0 solid transparent;
     border-image: url("/images/pill-light.svg") 23 fill / 23px / 0 round;
     /* Подложка под серединой: при масштабе экрана 125–150 % между кусками border-image проступает щель. */
-    background: linear-gradient(var(--pill-core, transparent) 0 0) center / calc(100% - 2rem) calc(100% - 9px) no-repeat;
+    background: linear-gradient(var(--pill-core, var(--color-paper)) 0 0) center / calc(100% - 2rem) calc(100% - 9px) no-repeat;
   }
   @media (hover: hover) {
     &:hover { --pill-core: var(--color-ink); color: var(--color-paper); }
@@ -308,7 +308,7 @@
   color: var(--color-paper);
   &::before { border-image-source: url("/images/pill-dark.svg"); }
   @media (hover: hover) {
-    &.pill-button:hover:not(:disabled) { --pill-core: transparent; color: var(--color-ink); }
+    &.pill-button:hover:not(:disabled) { --pill-core: var(--color-paper); color: var(--color-ink); }
     &.pill-button:hover:not(:disabled)::before { border-image-source: url("/images/pill-light.svg"); }
   }
 }
@@ -699,6 +699,7 @@ html:has(.hand-dialog[open]) { overflow: hidden; }
   cursor: pointer;
   & svg { width: 34px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
   & path {
+    vector-effect: non-scaling-stroke; /* в крестике волны сплющены — толщина линии не меняется */
     transform-box: fill-box;
     transform-origin: center;
     transition: translate 420ms var(--ease-out-soft), rotate 420ms var(--ease-out-soft),
@@ -738,11 +739,11 @@ html:has(.hand-dialog[open]) { overflow: hidden; }
 .site-header:has(.mobile-menu[data-open="true"]) { color: var(--color-ink) !important; transition: color 200ms ease; }
 html.menu-open { overflow: hidden; }
 
-.menu-links { display: grid; gap: 0.35rem; }
+.menu-links { display: grid; }
 .menu-link {
   position: relative;
   display: inline-block;
-  padding-block: 0.2em 0.3em;
+  padding-block: 0.1em 0.16em;
   font-size: clamp(2.5rem, 12.5vw, 3.5rem);
   font-weight: 900;
   line-height: 1;
@@ -751,7 +752,7 @@ html.menu-open { overflow: hidden; }
   & > svg {
     position: absolute;
     left: -2%;
-    bottom: -0.05em;
+    bottom: 0;
     width: 104%;
     height: 0.3em;
     overflow: visible;

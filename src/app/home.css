@@ -890,12 +890,14 @@
   .events-list.is-nudging > .events-item { animation: events-nudge 1100ms var(--ease-out-soft) 250ms both; }
 
   .cover { aspect-ratio: 1 / 1.08; }
-  /* Телефон (макет Frame 6, 375 px): слоган в две строки «БА,» / «МНЕ ТРИ!», вторая — во всю ширину;
-     верх букв — на 233 px от верха кадра (62cqw). Высота обложки — 820 px (ниже, после общего 100svh). */
-  .hero-text { inset: 60cqw 0 auto; }
+  /* Телефон: слоган в две строки «БА,» / «МНЕ ТРИ!», вторая — во всю ширину. Текст прижат к низу экрана,
+     чтобы не закрывать лицо на фото; нижний отступ учитывает увеличенную кнопку (scale 1.5 не занимает места). */
+  .hero-text { inset: auto 0 calc(3.25rem + env(safe-area-inset-bottom)); }
+  /* куртка и снег внизу светлые — под белым текстом затемнение плотнее */
+  .hero::after { background: linear-gradient(rgb(0 0 0 / .12) 40%, rgb(0 0 0 / .5) 75%); }
   .hero .hero-slogan {
     margin-top: 0;
-    font-size: calc((100cqw - 2 * var(--gutter)) / 4.62);
+    font-size: min(22svh, (100cqw - 2 * var(--gutter)) / 4.62); /* 22svh — телефон боком */
     line-height: .92;
     white-space: normal;
   }
@@ -1030,7 +1032,14 @@
 /* Обложка — ровно экран, шапка лежит поверх неё. */
 .hero { aspect-ratio: auto; height: 100svh; }
 @media (max-width: 700px) {
-  .hero { height: 820px; } /* по макету телефона */
+  .hero { min-height: 20rem; } /* совсем низкий экран: текст и кнопка не обрезаются */
+  .hero .cover-photo img { object-position: 50% 25%; } /* телефон боком: в кадре лицо */
+  /* Параллакс при наклоне телефона (HeroTilt): фото увеличено на 10 % — запас, чтобы при сдвиге не открылся край. */
+  .hero .cover-photo {
+    scale: 1.1;
+    translate: calc(var(--tilt-x, 0) * 4%) calc(var(--tilt-y, 0) * 2.5%);
+  }
+  .hero-text { translate: calc(var(--tilt-x, 0) * -6px) calc(var(--tilt-y, 0) * -6px); }
 }
 
 /* cacheComponents: после перехода прошлая страница остаётся в DOM, скрытая React (style="display: none !important"),
