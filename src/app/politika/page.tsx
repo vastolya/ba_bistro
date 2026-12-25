@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { LegalDocument } from "@/components/LegalDocument";
 import { policy, policyEdition, type PolicyBlock } from "@/content/policy";
-import { fontCredit, site } from "@/content/site";
+import { site } from "@/content/site";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -74,10 +74,6 @@ export default function PrivacyPolicyPage() {
       {policy.map((block, i) => (
         <Block key={i} block={block} />
       ))}
-
-      <p className="mt-12! text-caption text-muted">
-        <a href={fontCredit.href} target="_blank" rel="noopener" className="underline underline-offset-4">{fontCredit.label}</a>
-      </p>
     </LegalDocument>
   );
 }

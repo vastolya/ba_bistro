@@ -74,7 +74,7 @@ npm run build && npm start   # production
 - **Метрика** грузится только после согласия в cookie-баннере. Цели: `phone_click`, `visit_click` («Приехать»), `route_click`, `map_open`, `messenger_click`, `partner_lead`, `job_application`.
 - **Яндекс Карта** на `/kak-najti` (`YandexMap`) грузится после самой страницы. Её высота — меньше 300 px: выше Яндекс показывает в виджете рекламу (проверено 21.12.2026). В окне «Схема на горе» (`FindMap`) — только схема из буклета, перерисованная вектором (`BookletMap`); путь на горе — рисунок `MountainScene`, вид — `najti.css`.
 - **События** читаются через `use cache` с тегом `events`. Админка (Payload CMS) после сохранения вызовет `revalidateTag("events")`.
-- **Автор шрифта Valera Sans** указан внизу `/politika`: этого требует лицензия (`src/fonts/valera-license.txt`, п. 3), строку не удалять.
+- **Автор шрифта Valera Sans** на сайте не указан: на это получено отдельное разрешение (25.12.2026). Общая лицензия (`src/fonts/valera-license.txt`, п. 3) указания требует, поэтому разрешение стоит хранить письменно.
 - **Редиректы** http→https и www→без www — в nginx на VPS. Там же нужен `client_max_body_size 11m;` — иначе резюме больше 1 МБ не пройдёт.
 
 ## Ждём от заказчика (`TODO(заказчик)` в коде)

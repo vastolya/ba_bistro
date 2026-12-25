@@ -6,16 +6,11 @@ import { useEffect, useRef } from "react";
 const RANGE = Math.PI / 10;
 const clamp = (v: number) => Math.max(-1, Math.min(1, v));
 
-/** iOS 13+: датчик молчит, пока нет разрешения, а спросить его можно только по нажатию. */
-type OrientationWithPermission = typeof DeviceOrientationEvent & {
-  requestPermission?: () => Promise<PermissionState>;
-};
-
 /**
  * Параллакс обложки на телефоне: при наклоне фото и текст сдвигаются в разные стороны, как обои на айфоне.
  * Пишет --tilt-x и --tilt-y (−1…1) на .hero, сами сдвиги — в home.css.
- * Android — сразу (requestPermission бывает и в Chrome, поэтому смотрим, идут ли данные); iPhone — после системного разрешения:
- * его спрашиваем при первом нажатии, пока видна обложка (кнопка cookie, меню, само фото), кроме ссылок.
+ * Работает там, где датчик доступен без разрешения (Android). На iPhone обложка неподвижна: iOS отдаёт наклон только после
+ * системного окна, а его вид и текст не изменить — на первом экране оно пугает гостя, поэтому не спрашиваем.
  */
 export function HeroTilt() {
   const ref = useRef<HTMLSpanElement>(null);
@@ -28,8 +23,6 @@ export function HeroTilt() {
     let base: { roll: number; pitch: number } | null = null;
     let angle = 0;
     let visible = true;
-    let stopped = false;
-    let hasData = false;
     let frame = 0;
     const target = { x: 0, y: 0 };
     const now = { x: 0, y: 0 };
@@ -45,7 +38,6 @@ export function HeroTilt() {
 
     const onTilt = (e: DeviceOrientationEvent) => {
       if (e.beta === null || e.gamma === null) return;
-      hasData = true;
       if (!visible) return;
       // Считаем по направлению силы тяжести: сами углы скачут, когда телефон держат вертикально.
       const b = (e.beta * Math.PI) / 180;
@@ -74,42 +66,15 @@ export function HeroTilt() {
       if (!frame) frame = requestAnimationFrame(draw);
     };
 
-    const start = () => {
-      window.removeEventListener("deviceorientation", onTilt); // после разрешения подписываемся заново
-      window.addEventListener("deviceorientation", onTilt);
-    };
-    const { requestPermission } = DeviceOrientationEvent as OrientationWithPermission;
-
-    const listenTaps = () => {
-      window.addEventListener("click", onTap);
-      hero.addEventListener("click", onTap); // без своего обработчика Safari не считает фото нажимаемым
-    };
-    const ignoreTaps = () => {
-      window.removeEventListener("click", onTap);
-      hero.removeEventListener("click", onTap);
-    };
-    const onTap = (e: MouseEvent) => {
-      // Обложку пролистали или уходят по ссылке — запрос был бы не к месту, ждём следующего нажатия.
-      if (!visible || (e.target as Element).closest("a")) return;
-      ignoreTaps();
-      if (hasData) return;
-      requestPermission
-        ?.call(DeviceOrientationEvent)
-        .then((state) => { if (state === "granted" && !stopped) start(); }) // отказали — обложка неподвижна
-        .catch(() => { if (!stopped) listenTaps(); }); // Safari не засчитал жест — спросим при следующем
-    };
-    start();
-    if (requestPermission) listenTaps();
+    window.addEventListener("deviceorientation", onTilt);
 
     const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; });
     observer.observe(hero);
 
     return () => {
-      stopped = true;
       hero.style.removeProperty("--tilt-x");
       hero.style.removeProperty("--tilt-y");
       window.removeEventListener("deviceorientation", onTilt);
-      ignoreTaps();
       observer.disconnect();
       cancelAnimationFrame(frame);
     };

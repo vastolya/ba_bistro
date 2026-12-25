@@ -4,10 +4,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { GalleryLightbox, type LightboxPhoto } from "./GalleryLightbox";
 
-type Photo = LightboxPhoto;
+/** position — какой край фото сохранить, когда плитка 4:5 обрезает его (по умолчанию — центр). */
+type Photo = LightboxPhoto & { position?: string };
 
 const photos: Photo[] = [
-  { src: "/images/gallery-pastry-800.webp", srcSet: "/images/gallery-pastry-480.webp 480w, /images/gallery-pastry-800.webp 800w, /images/gallery-pastry-1000.webp 1000w", alt: "Девушка в розовой куртке ест булочку с ягодной начинкой в горах" },
+  { src: "/images/gallery-carpet-800.webp", srcSet: "/images/gallery-carpet-480.webp 480w, /images/gallery-carpet-800.webp 800w, /images/gallery-carpet-978.webp 978w", alt: "Тёмный ковёр с рисунком БА: Ба едет на лыжах, рядом гости в заснеженных ботинках", position: "right" },
   { src: "/images/gallery-cutlet-snow-800.webp", srcSet: "/images/gallery-cutlet-snow-480.webp 480w, /images/gallery-cutlet-snow-800.webp 800w, /images/gallery-cutlet-snow-1200.webp 1200w", alt: "Котлетка на гриле с рисом в миске на снегу" },
   { src: "/images/gallery-portrait-800.webp", srcSet: "/images/gallery-portrait-480.webp 480w, /images/gallery-portrait-800.webp 800w", alt: "Девушка в капоре БА и голубой куртке на фоне снежных гор" },
   { src: "/images/gallery-salmon-rice-800.webp", srcSet: "/images/gallery-salmon-rice-480.webp 480w, /images/gallery-salmon-rice-800.webp 800w, /images/gallery-salmon-rice-1200.webp 1200w", alt: "Лосось терияки на гриле с рисом" },
@@ -239,6 +240,7 @@ export function Gallery() {
                     sizes="(max-width: 700px) calc(88vw - 78px), (max-width: 900px) 44vw, (max-width: 1360px) 30vw, 410px"
                     width={400}
                     height={500}
+                    style={photo.position ? { objectPosition: photo.position } : undefined}
                     alt={real ? photo.alt : ""}
                     loading="lazy"
                     decoding="async"

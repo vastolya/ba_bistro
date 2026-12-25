@@ -51,9 +51,6 @@ export const fullAddress = `${site.address.region}, ${site.address.district}, ${
 export const yandexRouteUrl = `https://yandex.ru/maps/?rtext=~${site.geo.lat},${site.geo.lon}&rtt=auto`;
 export const yandexPlaceUrl = `https://yandex.ru/maps/?pt=${site.geo.lon},${site.geo.lat}&z=13`;
 
-/** Указание автора — условие лицензии шрифта (src/fonts/valera-license.txt, п. 3). Стоит внизу /politika, не в подвале. */
-export const fontCredit = { label: "Шрифт Valera Sans — Валерий Исаченков", href: "https://valerasketch.ru" } as const;
-
 /** Меню — PDF-файл, его обновляет заказчик сам, заменой public/menu.pdf. */
 export const menuPdf = "/menu.pdf";
 
