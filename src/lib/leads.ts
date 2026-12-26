@@ -1,8 +1,10 @@
 /**
  * Общее для всех заявок с сайта (партнёры, анкета на работу):
- * очистка полей, лимит частоты и доставка в Telegram. Только для серверного кода (server actions).
+ * очистка полей, лимит частоты и доставка на почту. Только для серверного кода (server actions).
  */
 import { headers } from "next/headers";
+import nodemailer from "nodemailer";
+import { site } from "@/content/site";
 
 // Простой лимит частоты в памяти процесса: на одном VPS этого достаточно.
 const recent = new Map<string, number[]>();
@@ -33,37 +35,47 @@ export const isBot = (formData: FormData) => Boolean(clean(formData.get("website
 
 export const phoneLooksValid = (phone: string) => phone.replace(/\D/g, "").length >= 10;
 
-/** Подпись к файлу в Telegram короче обычного сообщения. */
-const CAPTION_MAX = 1024;
+type Lead = {
+  /** Пометка в начале темы письма: по ней заявки видно в общем ящике и можно настроить правило сортировки. */
+  tag: string;
+  name: string;
+  /** Почта автора заявки: «Ответить» в письме пишет сразу ему. */
+  replyTo: string;
+  text: string;
+  file?: File;
+};
 
 /**
- * Доставка заявки, при необходимости с файлом (резюме). Telegram — если заданы TELEGRAM_BOT_TOKEN и TELEGRAM_CHAT_ID.
- * TODO: дублирование на почту через SMTP (nodemailer) после получения ящика заказчика.
+ * Доставка заявки письмом на LEADS_TO (по умолчанию — почта ресторана), резюме — вложением.
+ * Без SMTP_* на своём компьютере заявка пишется в лог, а на сервере — ошибка:
+ * гость не должен видеть «отправлено», если заявка никуда не ушла.
  */
-export async function deliver(text: string, file?: File) {
-  const token = process.env.TELEGRAM_BOT_TOKEN;
-  const chatId = process.env.TELEGRAM_CHAT_ID;
-  if (!token || !chatId) {
-    console.info("[lead] Telegram не настроен, заявка:\n" + text + (file ? `\nФайл: ${file.name} (${file.size} байт)` : ""));
+export async function deliver({ tag, name, replyTo, text, file }: Lead) {
+  const { SMTP_HOST: host, SMTP_USER: user, SMTP_PASSWORD: pass } = process.env;
+  const subject = `[Сайт БА: ${tag}] ${name.replace(/\s+/g, " ")}`;
+  if (!host || !user || !pass) {
+    if (process.env.NODE_ENV === "production") throw new Error("Почта для заявок не настроена: задайте SMTP_HOST, SMTP_USER, SMTP_PASSWORD");
+    console.info(`[lead] SMTP не настроен, заявка:\n${subject}\n${text}${file ? `\nФайл: ${file.name} (${file.size} байт)` : ""}`);
     return;
   }
 
-  const send = async (method: string, init: RequestInit) => {
-    const res = await fetch(`https://api.telegram.org/bot${token}/${method}`, { method: "POST", ...init });
-    if (!res.ok) throw new Error(`Telegram ${res.status}: ${await res.text()}`);
-  };
-
-  const fitsCaption = text.length <= CAPTION_MAX;
-  if (file) {
-    const body = new FormData();
-    body.set("chat_id", chatId);
-    if (fitsCaption) body.set("caption", text);
-    body.set("document", file, file.name);
-    await send("sendDocument", { body });
-    if (fitsCaption) return;
-  }
-  await send("sendMessage", {
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ chat_id: chatId, text, disable_web_page_preview: true }),
+  const port = Number(process.env.SMTP_PORT || 465);
+  const transport = nodemailer.createTransport({
+    host,
+    port,
+    secure: port === 465,
+    requireTLS: port !== 465, // на 587 — только через STARTTLS: в письме персональные данные
+    auth: { user, pass },
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 30_000,
+  });
+  await transport.sendMail({
+    from: { name: "Сайт БА", address: process.env.SMTP_FROM || user },
+    to: process.env.LEADS_TO || site.email,
+    replyTo: { name, address: replyTo },
+    subject,
+    text,
+    attachments: file ? [{ filename: file.name, content: Buffer.from(await file.arrayBuffer()) }] : [],
   });
 }

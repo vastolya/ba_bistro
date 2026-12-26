@@ -39,7 +39,7 @@ export async function submitJob(_prev: JobState, formData: FormData): Promise<Jo
   }
 
   const text = [
-    "👩‍🍳 Анкета на работу",
+    "Анкета на работу со страницы «Карьера»",
     `Имя: ${name}`,
     `Телефон: ${phone}`,
     `Почта: ${email}`,
@@ -50,7 +50,7 @@ export async function submitJob(_prev: JobState, formData: FormData): Promise<Jo
     .join("\n");
 
   try {
-    await deliver(text, resume);
+    await deliver({ tag: "Карьера", name, replyTo: email, text, file: resume });
   } catch (error) {
     console.error("[job] delivery failed", error);
     await forgetLastFromClient();

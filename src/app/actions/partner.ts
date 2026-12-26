@@ -33,10 +33,10 @@ export async function submitPartner(_prev: PartnerState, formData: FormData): Pr
     return { status: "error", message: "Слишком много запросов. Попробуйте позже или позвоните нам." };
   }
 
-  const text = ["🤝 Запрос на сотрудничество", `Имя: ${name}`, `Телефон: ${phone}`, `Почта: ${email}`, `Сообщение: ${message}`].join("\n");
+  const text = ["Запрос на сотрудничество со страницы «Партнёрам»", `Имя: ${name}`, `Телефон: ${phone}`, `Почта: ${email}`, `Сообщение: ${message}`].join("\n");
 
   try {
-    await deliver(text);
+    await deliver({ tag: "Партнёрам", name, replyTo: email, text });
   } catch (error) {
     console.error("[partner] delivery failed", error);
     await forgetLastFromClient();
