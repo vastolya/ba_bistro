@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useSyncExternalStore, type KeyboardEventHandler, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { HandFrame } from "./HandFrame";
 
 const subscribe = () => () => {};
 
@@ -65,11 +66,12 @@ export function HandDialog({ open, onClose, label, className = "", onKeyDown, ch
     <dialog ref={dialog} className={`hand-dialog ${className}`} aria-label={label} onClose={handleClose} onKeyDown={onKeyDown}>
       {/* клик по полю вокруг листа закрывает окно */}
       <div className="hand-dialog-stage" onClick={(e) => { if (e.target === e.currentTarget) close(); }}>
-        {/* frame — контур от руки и тень; card внутри обрезана по форме контура (mask); крестик — поверх всего */}
+        {/* frame — контур от руки и тень; card внутри скруглена по форме контура; крестик — поверх всего */}
         <div className="hand-dialog-frame">
           <div className="hand-dialog-card" tabIndex={-1}>
             {children}
           </div>
+          <HandFrame />
           {aside}
           <button className="hand-dialog-close" type="button" aria-label="Закрыть" onClick={close}>
             {/* два штриха от руки внахлёст */}

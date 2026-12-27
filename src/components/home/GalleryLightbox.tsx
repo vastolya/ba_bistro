@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- фото уже нарезаны под srcset, как в галерее */
 
-import { useRef } from "react";
+import { useRef, type ReactNode } from "react";
 import { HandDialog } from "@/components/HandDialog";
 
 export type LightboxPhoto = { srcSet: string; src: string; alt: string };
@@ -13,13 +13,17 @@ type Props = {
   index: number;
   onIndex: (index: number) => void;
   onClose: () => void;
+  /** Дополнительный класс окна — для своей раскладки (мерч). */
+  className?: string;
+  /** Подпись под фото на том же листе. */
+  caption?: ReactNode;
 };
 
 /**
  * Просмотр фото крупно — в том же фирменном окне, что и событие (HandDialog): фото на листе
  * с контуром от руки, пелена с зерном. Листается по кругу стрелками у краёв листа, клавишами ←/→ и свайпом.
  */
-export function GalleryLightbox({ photos, open, index, onIndex, onClose }: Props) {
+export function GalleryLightbox({ photos, open, index, onIndex, onClose, className = "", caption }: Props) {
   const swipe = useRef<{ id: number; x: number; y: number } | undefined>(undefined);
   const count = photos.length;
   const photo = photos[index];
@@ -29,7 +33,7 @@ export function GalleryLightbox({ photos, open, index, onIndex, onClose }: Props
     <HandDialog
       open={open}
       label="Просмотр фото"
-      className="lightbox"
+      className={`lightbox ${className}`}
       onClose={onClose}
       onKeyDown={(e) => {
         if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); }
@@ -71,6 +75,7 @@ export function GalleryLightbox({ photos, open, index, onIndex, onClose }: Props
           alt={photo.alt}
           draggable={false}
         />
+        {caption && <figcaption className="lightbox-caption">{caption}</figcaption>}
       </figure>
     </HandDialog>
   );

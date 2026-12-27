@@ -500,28 +500,28 @@ html:has(.hand-dialog[open]) { overflow: hidden; }
   padding: 1.5rem;
 }
 /*
- * Рамка (.hand-dialog-frame) — лист с фирменным контуром «с шумом»: тот же дрожащий штрих, что у кнопок
- * (frame-light.svg, 320×320, углы по 40 px, стороны повторяются — годится листу любых пропорций), и тень по форме листа.
- * Лист внутри — скруглённый под углы контура, фото заходит под край и обрезается по скруглению.
- * Контур — поверх листа (::after), крестик — в правом верхнем углу, поверх всего.
+ * Рамка (.hand-dialog-frame) — лист с фирменным контуром «с шумом» и тень по форме листа. Контур рисует
+ * HandFrame одной линией под размер листа. Лист внутри скруглён по той же дуге (36 px) — в углах нет щелей.
+ * Контур — поверх листа, крестик — в правом верхнем углу, поверх всего.
  */
 .hand-dialog-frame {
   position: relative;
   filter: drop-shadow(0 1.25rem 2rem rgb(31 31 31 / .16));
-  &::after {
-    content: "";
+  & > .hand-frame {
     position: absolute;
     inset: 0;
-    border: 0 solid transparent;
-    border-image: url("/images/frame-light.svg") 40 / 40px / 0 round;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
     pointer-events: none;
+    & path { fill: none; stroke: var(--color-ink); stroke-width: 1.8; stroke-linejoin: round; }
   }
 }
 .hand-dialog-card {
   max-height: calc(100dvh - 3rem);
   margin: 3px; /* край листа — под штрихом контура, а не снаружи */
   overflow: hidden;
-  border-radius: 2.25rem;
+  border-radius: 36px; /* RADIUS в HandFrame */
   background: var(--color-paper);
   &:focus { outline: none; } /* фокус ставится на лист при открытии — рамка тут не нужна */
 }

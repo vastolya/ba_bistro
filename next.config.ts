@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { eventsEnabled } from "./src/content/site";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
@@ -25,7 +26,13 @@ const nextConfig: NextConfig = {
       { source: "/contacts", destination: "/kak-najti", statusCode: 301 },
       { source: "/menu-ba.pdf", destination: "/menu.pdf", statusCode: 301 },
       { source: "/visit", destination: "/kak-najti", statusCode: 301 },
-      { source: "/event-opening.html", destination: "/sobytiya", statusCode: 301 },
+      // Пока события скрыты (eventsEnabled в src/content/site.ts), их адреса ведут на главную — временно (307), как франшиза.
+      ...(eventsEnabled
+        ? [{ source: "/event-opening.html", destination: "/sobytiya", statusCode: 301 as const }]
+        : [
+            { source: "/event-opening.html", destination: "/", permanent: false },
+            { source: "/sobytiya/:path*", destination: "/", permanent: false },
+          ]),
       // Франшизу сняли до готовности материалов, страница вернётся: переадресация временная (307),
       // чтобы браузеры и поисковики её не запомнили. Вернётся страница — удалить строку.
       { source: "/franshiza", destination: "/partneram", permanent: false },

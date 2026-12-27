@@ -18,6 +18,7 @@ npm run build && npm start   # production
 | Название, адрес, телефон, часы, координаты (NAP) | `src/content/site.ts` — единый источник для вёрстки, Schema.org и метатегов |
 | Меню | `public/menu.pdf` — заменить файл, имя оставить |
 | События | `src/content/events-data.ts` (позже — админка, см. ниже); карточка — `src/components/EventCard.tsx` (одна на главную и афишу) |
+| Показать / скрыть события | `eventsEnabled` в `src/content/site.ts`: сейчас `false` — раздел скрыт, адреса ведут на главную. После изменения нужен `npm run build` |
 | Иллюстрации из брендбука | файлы в `public/illustrations/`, список с размерами — `src/content/illustrations.ts`, вывод — `<Illustration name="…" />` |
 | Фото | `public/images/<раздел>-<что>-<ширина>.webp`, только webp: `gallery-*` — галерея, `event-*` — обложки событий, `hero-*`/`winter-*` — обложка, `merch-*` — мерч. Список галереи — `src/components/home/Gallery.tsx` |
 | Политика обработки данных (текст заказчика, дословно) | `src/content/policy.ts`, вид — `src/app/politika/page.tsx` |

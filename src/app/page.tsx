@@ -9,13 +9,13 @@ import { HomeFinale } from "@/components/home/HomeFinale";
 import { VisitLink } from "@/components/VisitLink";
 import { JsonLd } from "@/components/JsonLd";
 import { pageMetadata, restaurantJsonLd } from "@/lib/seo";
-import { site } from "@/content/site";
+import { eventsEnabled, site } from "@/content/site";
 import "./home.css";
 
 export const metadata = pageMetadata({
-  title: "БА — ресторан и кафе на курорте Манжерок, котлетки на гриле",
+  title: "БА — ресторан и кафе на курорте Манжерок, котлетки Вагю на гриле",
   description:
-    "Ресторан и кафе у подъёмника «Восход» на курорте Манжерок. Котлетки вагю и лосось терияки на гриле, горячие напитки, апре-ски после катания.",
+    "Новый премиум-формат с котлетками Вагю: ресторан и кафе у подъёмника «Восход» на курорте Манжерок. Лосось терияки на гриле, горячие напитки, апре-ски после катания.",
   path: "/",
 });
 
@@ -75,14 +75,14 @@ export default function HomePage() {
                     Неразрывные пробелы держат предлоги и тире при своих словах, когда переносы скрыты (мобильные). */}
                 БА&nbsp;— ресторан и&nbsp;кафе с&nbsp;открытой кухней<br className="wide-break" />{" "}
                 на&nbsp;горе, у&nbsp;подъёмника курорта «Манжерок»<br className="wide-break" />{" "}
-                в&nbsp;селе Озёрное. В&nbsp;основе меню&nbsp;— котлеты<br className="wide-break" />{" "}
-                из&nbsp;говядины вагю и&nbsp;лосось терияки на&nbsp;гриле.<br className="wide-break" />{" "}
+                в&nbsp;селе Озёрное. В&nbsp;основе меню&nbsp;— котлетки<br className="wide-break" />{" "}
+                Вагю и&nbsp;лосось терияки на&nbsp;гриле.<br className="wide-break" />{" "}
                 А&nbsp;после катания&nbsp;— апре-ски у&nbsp;Ба.
               </p>
               <p className="intro-tagline">
-                Котлетки вагю на<br className="wide-break" /> гриле в атмосфере<br className="wide-break" />{" "}
+                Новый<br className="wide-break" /> премиум-формат<br className="wide-break" />{" "}
                 <span>
-                  каникул у Ба.
+                  с&nbsp;котлетками Вагю
                   <img src="/images/tagline-underline.svg" alt="" width={2031} height={226} />
                 </span>
               </p>
@@ -114,7 +114,7 @@ export default function HomePage() {
         <MerchLine />
       </section>
 
-      <EventsBlock />
+      {eventsEnabled && <EventsBlock />}
 
       <HomeFinale />
 

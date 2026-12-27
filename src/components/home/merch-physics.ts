@@ -9,8 +9,10 @@
  * DOM не перестраивается: каждая вещь остаётся на своём месте в вёрстке, а симуляция двигает её
  * через transform (сдвиг + поворот вокруг прищепки). Верёвка — путь SVG по узлам.
  *
- * На телефоне (scroller) верёвка длиннее экрана, её листают вбок обычной прокруткой. Вещи при этом
- * отклоняются по инерции, докачиваются после остановки и висят «вниз» при наклоне телефона.
+ * На телефоне (scroller) верёвка бесконечная (merch-endless.ts): считается один круг из трёх вещей, замкнутый
+ * сам на себя, а рисуется три раза подряд. Верёвка висит одной дугой, привязанной к экрану: низ всегда в его
+ * середине, концы за краями, а вещи едут по дуге — к середине опускаются, к краям поднимаются. Вещи отклоняются от прокрутки по инерции, докачиваются после остановки и висят
+ * «вниз» при наклоне телефона.
  */
 
 type Vec = { x: number; y: number };
@@ -20,6 +22,7 @@ type Hanger = {
   li: HTMLElement;
   fig: HTMLElement;
   tag: HTMLElement;
+  copies: { fig: HTMLElement; tag: HTMLElement }[]; // та же вещь на соседних кругах
   node: number; // индекс узла верёвки с прищепкой
   body: Particle; // центр масс вещи
   len: number; // от прищепки до центра масс
@@ -40,42 +43,42 @@ type Hanger = {
 const ITERATIONS = 60;
 const STEP = 1 / 60;
 const NODE_MASS = 1;
+/** Бесконечная верёвка: отрезков на одну вещь (висит посередине) и кругов подряд. */
+const SLOT_SEGMENTS = 10;
+const LAPS = 3;
+/** Дуга, доли высоты верёвки: низ и размах. Те же числа в MerchLine (endlessRopePath) и home.css (--hang). */
+const ARC_LOW = 0.7;
+const ARC_SWING = 0.42;
+/** Как сильно верёвку тянет обратно к дуге. */
+const ARC_GRIP = 0.16;
 /** Какая доля рывка прокрутки достаётся вещам: 1 — как в жизни, но тогда они взлетают. */
 const SCROLL_PULL = 0.14;
 /** Предел наклона телефона, который чувствуют вещи (доля силы тяжести вбок). */
 const MAX_TILT = 0.35;
 
 export function startMerchPhysics(line: HTMLElement, scroller?: HTMLElement): () => void {
-  // 32 на телефоне: тогда центры вещей (7/32, 16/32, 25/32) попадают ровно в узлы — и в центр экрана
-  const SEGMENTS = scroller ? 32 : 24;
   const svg = line.querySelector<SVGSVGElement>(".merch-rope");
-  const ropePath = svg?.querySelector("path");
-  const lis = Array.from(line.querySelectorAll<HTMLElement>(".product"));
+  const ropePath = svg?.querySelector<SVGPathElement>(scroller ? ".rope-endless" : ".rope-single");
+  const all = Array.from(line.querySelectorAll<HTMLElement>(".product"));
+  const lis = all.filter((li) => !li.classList.contains("is-copy"));
+  const SEGMENTS = scroller ? lis.length * SLOT_SEGMENTS : 24;
   if (!svg || !ropePath || !lis.length) return () => {};
 
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   let width = 0;
+  let scale = 0; // от чего считаются силы и скорости
+  let lap = 0; // длина круга бесконечной верёвки, px
+  let ropeH = 0; // высота верёвки в статичной вёрстке (--rope-h)
+  let center = 0; // где на круге середина экрана
   let gravity = 0;
   let tilt = 0; // сила тяжести вбок, доля от gravity
   let nodes: Particle[] = [];
   let segLen = 0;
   let hangers: Hanger[] = [];
 
-  /* Замерить вёрстку и собрать модель заново (при загрузке и смене ширины). */
-  function build() {
-    line.classList.remove("is-live");
-    for (const li of lis) {
-      const fig = li.querySelector<HTMLElement>(".product-hang");
-      const tag = li.querySelector<HTMLElement>(".merch-tag");
-      if (fig) fig.style.transform = "";
-      if (tag) tag.style.transform = "";
-    }
-
-    width = line.clientWidth;
-    const ropeH = svg!.getBoundingClientRect().height; // высота верёвки в статичной вёрстке (--rope-h)
-    gravity = 2.4 * width; // период качания вещи ~1 с при любой ширине экрана
-    const y0 = (10 / 80) * ropeH;
+  /* Одна верёвка от края до края. */
+  function buildSingle(y0: number) {
     const sag = 0.35 * ropeH; // вес вещей добавит провиса — в итоге примерно как в статичной вёрстке
     // длина верёвки — как у параболы с таким провисанием; вес вещей натянет её в цепную линию
     const span = width + 8;
@@ -87,15 +90,70 @@ export function startMerchPhysics(line: HTMLElement, scroller?: HTMLElement): ()
       const fixed = i === 0 || i === SEGMENTS;
       return { p, prev: { ...p }, invMass: fixed ? 0 : 1 / NODE_MASS };
     });
+  }
 
-    hangers = lis.map((li) => {
+  /* Дуга бесконечной верёвки: волна длиной ровно в круг, поэтому все круги одинаковы, а гребень всегда за экраном. */
+  const arcY = (x: number) =>
+    ropeH * (ARC_LOW - ARC_SWING * (1 - Math.cos((2 * Math.PI * (x - center)) / lap)));
+  /* .merch-line стоит так, что в начале прокрутки в середине экрана четвёртое место (home.css). */
+  const viewCenter = () => scroller!.scrollLeft + (3.5 * lap) / lis.length;
+  const homeX = (i: number) => (i / SEGMENTS) * lap;
+
+  function buildEndless() {
+    center = viewCenter();
+    nodes = Array.from({ length: SEGMENTS }, (_, i) => {
+      const p = { x: homeX(i), y: arcY(homeX(i)) };
+      return { p, prev: { ...p }, invMass: 1 / NODE_MASS };
+    });
+    let length = 0;
+    for (let i = 0; i < SEGMENTS; i++) length += Math.hypot(homeX(1), arcY(homeX(i + 1)) - arcY(homeX(i)));
+    segLen = (length / SEGMENTS) * 1.0005; // почти без запаса: верёвка жёсткая, под вещами прогибается едва
+  }
+
+  /* Экран сдвинулся — дуга едет за ним. Узлы и вещи переносим вместе со скоростью: от этого они не раскачиваются. */
+  function followScreen() {
+    if (!lap) return;
+    const before = nodes.map((_, i) => arcY(homeX(i)));
+    center = viewCenter();
+    const shift = nodes.map((_, i) => arcY(homeX(i)) - before[i]);
+    const move = (q: Particle, dy: number) => {
+      q.p.y += dy;
+      q.prev.y += dy;
+    };
+    nodes.forEach((q, i) => move(q, shift[i]));
+    for (const h of hangers) {
+      move(h.body, shift[h.node]);
+      move(h.tagBody, shift[h.node]);
+    }
+  }
+
+  /* Замерить вёрстку и собрать модель заново (при загрузке и смене ширины). */
+  function build() {
+    line.classList.remove("is-live");
+    for (const li of all) {
+      const fig = li.querySelector<HTMLElement>(".product-hang");
+      const tag = li.querySelector<HTMLElement>(".merch-tag");
+      if (fig) fig.style.transform = "";
+      if (tag) tag.style.transform = "";
+    }
+
+    width = line.clientWidth;
+    ropeH = svg!.getBoundingClientRect().height;
+    scale = scroller ? 2.286 * scroller.clientWidth : width;
+    lap = scroller ? width / LAPS : 0;
+    gravity = 2.4 * scale; // период качания вещи ~1 с при любой ширине экрана
+    const y0 = (10 / 80) * ropeH;
+    if (scroller) buildEndless();
+    else buildSingle(y0);
+
+    hangers = lis.map((li, index) => {
       const fig = li.querySelector<HTMLElement>(".product-hang")!;
       const pin = li.querySelector<SVGSVGElement>(".merch-pin")!;
       const item = li.querySelector<HTMLElement>(".product-item")!;
       const tag = li.querySelector<HTMLElement>(".merch-tag")!;
       const t = parseFloat(getComputedStyle(li).getPropertyValue("--t")) || 0.5;
       const mass = parseFloat(li.dataset.mass ?? "1");
-      const node = Math.round(t * SEGMENTS);
+      const node = scroller ? index * SLOT_SEGMENTS + SLOT_SEGMENTS / 2 : Math.round(t * SEGMENTS);
 
       const pinX = fig.offsetWidth / 2;
       // у SVG нет offsetTop — берём рамки (transform сейчас снят, так что это место в вёрстке)
@@ -112,18 +170,22 @@ export function startMerchPhysics(line: HTMLElement, scroller?: HTMLElement): ()
       const bodyP = { x: n.x, y: n.y + len };
       const tagAnchor = { x: n.x + tagPivot.x, y: n.y + tagPivot.y };
       const tagP = { x: tagAnchor.x, y: tagAnchor.y + tagLen };
-      fig.style.transformOrigin = `${pinX}px ${pinY}px`;
-      tag.style.transformOrigin = `50% ${knotY}px`;
-      return {
+      const hanger = {
         li,
         fig,
         tag,
+        copies: all
+          .filter((other) => other !== li && scroller && all.indexOf(other) % lis.length === index)
+          .map((other) => ({
+            fig: other.querySelector<HTMLElement>(".product-hang")!,
+            tag: other.querySelector<HTMLElement>(".merch-tag")!,
+          })),
         node,
         body: { p: bodyP, prev: { ...bodyP }, invMass: 1 / (NODE_MASS * mass) },
         len,
         tagBody: { p: tagP, prev: { ...tagP }, invMass: 1 },
         tagLen,
-        figLeft: fig.offsetLeft,
+        figLeft: fig.offsetLeft - lap, // настоящие вещи — на среднем круге, считается первый
         figTop: fig.offsetTop,
         pinX,
         pinY,
@@ -133,6 +195,11 @@ export function startMerchPhysics(line: HTMLElement, scroller?: HTMLElement): ()
         halfH: item.offsetHeight / 2,
         angle: 0,
       };
+      for (const el of [hanger, ...hanger.copies]) {
+        el.fig.style.transformOrigin = `${pinX}px ${pinY}px`;
+        el.tag.style.transformOrigin = `50% ${knotY}px`;
+      }
+      return hanger;
     });
 
     // дать всему провиснуть и успокоиться до первого кадра
@@ -155,11 +222,12 @@ export function startMerchPhysics(line: HTMLElement, scroller?: HTMLElement): ()
     q.p.y += vy + gravity * STEP * STEP;
   }
 
-  /* Держать две точки на расстоянии len; сдвиг делится обратно пропорционально массам. */
-  function link(a: Particle, b: Particle, len: number) {
+  /* Держать две точки на расстоянии len; сдвиг делится обратно пропорционально массам.
+     shift — на сколько b на самом деле правее: так последний узел круга связан с первым узлом следующего. */
+  function link(a: Particle, b: Particle, len: number, shift = 0) {
     const w = a.invMass + b.invMass;
     if (!w) return;
-    const dx = b.p.x - a.p.x;
+    const dx = b.p.x + shift - a.p.x;
     const dy = b.p.y - a.p.y;
     const d = Math.hypot(dx, dy) || 1e-6;
     const k = (d - len) / d / w;
@@ -167,6 +235,11 @@ export function startMerchPhysics(line: HTMLElement, scroller?: HTMLElement): ()
     a.p.y += dy * k * a.invMass;
     b.p.x -= dx * k * b.invMass;
     b.p.y -= dy * k * b.invMass;
+  }
+
+  function linkRope(i: number) {
+    if (lap && i === SEGMENTS - 1) link(nodes[i], nodes[0], segLen, lap);
+    else link(nodes[i], nodes[i + 1], segLen);
   }
 
   function limitSpeed(q: Particle, max: number) {
@@ -191,7 +264,16 @@ export function startMerchPhysics(line: HTMLElement, scroller?: HTMLElement): ()
 
   /* damping — сопротивление воздуха: ткань и бумага быстро гасят качание, верёвка — ещё быстрее. */
   function step(damping = 0.985) {
-    for (const q of nodes) if (q.invMass) integrate(q, damping * 1.008); // верёвка чуть упруже — передаёт рывок соседям
+    if (lap) {
+      nodes.forEach((q, i) => {
+        integrate(q, damping * 0.94);
+        q.p.y -= gravity * STEP * STEP; // собственный вес верёвки уже учтён формой дуги
+        q.p.x += (homeX(i) - q.p.x) * ARC_GRIP;
+        q.p.y += (arcY(homeX(i)) - q.p.y) * ARC_GRIP;
+      });
+    } else {
+      for (const q of nodes) if (q.invMass) integrate(q, damping * 1.008); // верёвка чуть упруже — передаёт рывок соседям
+    }
     for (const h of hangers) {
       integrate(h.body, damping);
       if (drag?.h === h) {
@@ -199,14 +281,14 @@ export function startMerchPhysics(line: HTMLElement, scroller?: HTMLElement): ()
         h.body.p.x += (drag.target.x - h.body.p.x) * 0.35;
         h.body.p.y += (drag.target.y - h.body.p.y) * 0.35;
       }
-      limitSpeed(h.body, width * 0.03);
+      limitSpeed(h.body, scale * 0.03);
       integrate(h.tagBody, damping * 0.985);
     }
 
     // проходы туда и обратно — так длинная цепочка быстрее становится нерастяжимой
     for (let it = 0; it < ITERATIONS; it++) {
-      if (it % 2) for (let i = SEGMENTS - 1; i >= 0; i--) link(nodes[i], nodes[i + 1], segLen);
-      else for (let i = 0; i < SEGMENTS; i++) link(nodes[i], nodes[i + 1], segLen);
+      if (it % 2) for (let i = SEGMENTS - 1; i >= 0; i--) linkRope(i);
+      else for (let i = 0; i < SEGMENTS; i++) linkRope(i);
       for (const h of hangers) link(nodes[h.node], h.body, h.len);
     }
 
@@ -227,13 +309,20 @@ export function startMerchPhysics(line: HTMLElement, scroller?: HTMLElement): ()
   function render() {
     svg!.setAttribute("viewBox", `0 0 ${width} ${line.clientHeight}`);
     svg!.setAttribute("preserveAspectRatio", "none");
-    let d = `M${nodes[0].p.x.toFixed(1)} ${nodes[0].p.y.toFixed(1)}`;
-    for (let i = 1; i < SEGMENTS; i++) {
-      const a = nodes[i].p;
-      const b = nodes[i + 1].p;
+    const count = lap ? SEGMENTS * LAPS : SEGMENTS;
+    const at = (i: number): Vec => {
+      if (!lap) return nodes[i].p;
+      const { x, y } = nodes[i % SEGMENTS].p;
+      return { x: x + Math.floor(i / SEGMENTS) * lap, y };
+    };
+    const first = at(0);
+    let d = `M${first.x.toFixed(1)} ${first.y.toFixed(1)}`;
+    for (let i = 1; i < count; i++) {
+      const a = at(i);
+      const b = at(i + 1);
       d += `Q${a.x.toFixed(1)} ${a.y.toFixed(1)} ${((a.x + b.x) / 2).toFixed(1)} ${((a.y + b.y) / 2).toFixed(1)}`;
     }
-    const last = nodes[SEGMENTS].p;
+    const last = at(count);
     d += `L${last.x.toFixed(1)} ${last.y.toFixed(1)}`;
     ropePath!.setAttribute("d", d);
 
@@ -241,9 +330,13 @@ export function startMerchPhysics(line: HTMLElement, scroller?: HTMLElement): ()
       const n = nodes[h.node].p;
       const dx = n.x - (h.figLeft + h.pinX);
       const dy = n.y - (h.figTop + h.pinY);
-      h.fig.style.transform = `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px) rotate(${h.angle.toFixed(4)}rad)`;
+      const figMove = `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px) rotate(${h.angle.toFixed(4)}rad)`;
       const tagAngle = angleOf(tagAnchor(h), h.tagBody.p);
-      h.tag.style.transform = `rotate(${(tagAngle - h.angle).toFixed(4)}rad)`;
+      const tagMove = `rotate(${(tagAngle - h.angle).toFixed(4)}rad)`;
+      for (const el of [h, ...h.copies]) {
+        el.fig.style.transform = figMove;
+        el.tag.style.transform = tagMove;
+      }
     }
   }
 
@@ -270,7 +363,9 @@ export function startMerchPhysics(line: HTMLElement, scroller?: HTMLElement): ()
   /* Верёвку дёрнули прокруткой: вещи отстают, а при остановке пролетают дальше. */
   function feelScroll(dt: number) {
     if (!scroller || dt <= 0) return;
-    const v = ((scroller.scrollLeft - scrollX) / dt) * STEP;
+    let moved = scroller.scrollLeft - scrollX;
+    moved -= Math.round(moved / lap) * lap; // возврат к середине дорожки — не рывок
+    const v = (moved / dt) * STEP;
     const pull = Math.max(-40, Math.min(40, v - scrollV)) * SCROLL_PULL;
     scrollX = scroller.scrollLeft;
     scrollV = v;
@@ -278,6 +373,7 @@ export function startMerchPhysics(line: HTMLElement, scroller?: HTMLElement): ()
   }
 
   function frame(now: number) {
+    followScreen();
     feelScroll((now - last) / 1000);
     acc += Math.min(0.05, (now - last) / 1000);
     last = now;
@@ -390,8 +486,16 @@ export function startMerchPhysics(line: HTMLElement, scroller?: HTMLElement): ()
   document.fonts?.ready.then(() => alive && rebuild());
 
   if (reduced) {
+    // без качания, но верёвка и при листании должна висеть дугой
+    const settle = () => {
+      followScreen();
+      for (let i = 0; i < 10; i++) step(0.5);
+      render();
+    };
+    scroller?.addEventListener("scroll", settle, { passive: true });
     return () => {
       alive = false;
+      scroller?.removeEventListener("scroll", settle);
       ro.disconnect();
     };
   }
@@ -399,14 +503,16 @@ export function startMerchPhysics(line: HTMLElement, scroller?: HTMLElement): ()
   /* ── телефон: палец листает, поэтому вещи не тянут, а толкают касанием ──── */
 
   const push = (h: Hanger, dir: number) => {
-    h.body.prev.x -= dir * width * 0.0014;
-    h.tagBody.prev.x += dir * width * 0.0006;
+    h.body.prev.x -= dir * scale * 0.0014;
+    h.tagBody.prev.x += dir * scale * 0.0006;
   };
   function onTap(e: MouseEvent) {
-    const h = hangers.find((x) => x.li.contains(e.target as Node));
-    if (!h) return;
+    const li = (e.target as Element).closest<HTMLElement>(".product");
+    if (!li) return;
+    const h = hangers[all.indexOf(li) % hangers.length];
+    const box = li.getBoundingClientRect();
     // толкнули слева — качнулась вправо
-    push(h, e.clientX - line.getBoundingClientRect().left < h.body.p.x ? 2 : -2);
+    push(h, e.clientX < box.left + box.width / 2 ? 2 : -2);
     wake();
   }
   /* На айфоне данные идут, только если посетитель разрешил датчик на обложке (HeroTilt). */
@@ -442,8 +548,8 @@ export function startMerchPhysics(line: HTMLElement, scroller?: HTMLElement): ()
       }
     }
     if (visible) wake();
-  }, { threshold: scroller ? 0.15 : 0 });
-  io.observe(line);
+  }, { threshold: scroller ? 0.3 : 0 });
+  io.observe(scroller ?? line);
 
   return () => {
     alive = false;

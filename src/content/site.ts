@@ -13,7 +13,7 @@ export const site = {
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://ba.cafe",
   slogan: "Ба, мне три!",
   positioning:
-    "Ресторан и кафе у подъёмника «Восход» на курорте Манжерок в селе Озёрное. Котлетки вагю и лосось терияки на гриле, атмосфера каникул у бабушки.",
+    "Новый премиум-формат с котлетками Вагю: ресторан и кафе у подъёмника «Восход» на курорте Манжерок в селе Озёрное. Котлетки Вагю и лосось терияки на гриле, атмосфера каникул у бабушки.",
   cuisine: ["Русская", "Гриль"],
   priceRange: "₽₽",
   phone: {
@@ -54,14 +54,21 @@ export const yandexPlaceUrl = `https://yandex.ru/maps/?pt=${site.geo.lon},${site
 /** Меню — PDF-файл, его обновляет заказчик сам, заменой public/menu.pdf. */
 export const menuPdf = "/menu.pdf";
 
+/**
+ * События скрыты до готовности раздела (решение заказчика, 27.12.2026). false убирает пункт меню, блок на главной
+ * и адреса из sitemap, а /sobytiya и страницы событий временно ведут на главную (next.config.ts).
+ * Вернуть всё — поставить true и пересобрать.
+ */
+export const eventsEnabled: boolean = false;
+
 /** Шапка, мобильное меню и подвал: еда, дорога, события, группы (корпоративы, банкеты — «Партнёрам») и карьера. */
 export const nav = [
   { href: menuPdf, label: "Меню" },
   { href: "/kak-najti", label: "Как найти" },
-  { href: "/sobytiya", label: "События" },
+  ...(eventsEnabled ? [{ href: "/sobytiya", label: "События" }] : []),
   { href: "/partneram", label: "Партнёрам" },
   { href: "/rabota", label: "Карьера" },
-] as const;
+];
 
 /** Пользовательское соглашение — документ заказчика (ссылка из ТЗ страницы «Карьера»). */
 export const userAgreementUrl = "https://docs.google.com/document/d/1tERB9_FUssmbxxmZRvEC8w9T7llWEJnx/edit?usp=sharing";

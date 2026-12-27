@@ -11,14 +11,14 @@ const dishes = [
   {
     id: "cutlets",
     title: "Ба, мне три!",
-    lines: ["Три котлетки", "из мраморной говядины"],
+    lines: ["Три котлетки Вагю", "на гриле"],
     className: "dish-cutlets",
     img: {
       src: "/images/cutlet-bowl-960.webp",
       srcSet: "/images/cutlet-bowl-384.webp 384w, /images/cutlet-bowl-640.webp 640w, /images/cutlet-bowl-960.webp 960w, /images/cutlet-bowl-1280.webp 1280w",
       width: 960,
       height: 960,
-      alt: "Котлетка на гриле с рисом в тёмной миске",
+      alt: "Котлетка Вагю на гриле с рисом в тёмной миске",
     },
   },
   {

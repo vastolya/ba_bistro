@@ -61,7 +61,7 @@ export default async function EventsPage() {
       <section className="afisha-outro" aria-labelledby="afisha-outro-title">
         <Illustration name="walking-grandma" reveal className="afisha-outro-drawing" />
         <h2 id="afisha-outro-title" className="afisha-outro-title">А&nbsp;можно и&nbsp;без повода</h2>
-        <p className="afisha-lead">Котлетки на&nbsp;гриле у&nbsp;Ба&nbsp;— каждый день, без записи.</p>
+        <p className="afisha-lead">Котлетки Вагю на&nbsp;гриле у&nbsp;Ба&nbsp;— каждый день, без записи.</p>
         <p className="afisha-outro-links">
           <a href={menuPdf} target="_blank" rel="noopener" className="hand-link">
             Меню
