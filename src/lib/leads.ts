@@ -47,15 +47,18 @@ type Lead = {
 
 /**
  * Доставка заявки письмом на LEADS_TO (по умолчанию — почта ресторана), резюме — вложением.
- * Без SMTP_* на своём компьютере заявка пишется в лог, а на сервере — ошибка:
+ * Есть RESEND_API_KEY — отправляет Resend, иначе — SMTP_*. Без обоих на своём компьютере заявка пишется в лог, а на сервере — ошибка:
  * гость не должен видеть «отправлено», если заявка никуда не ушла.
  */
-export async function deliver({ tag, name, replyTo, text, file }: Lead) {
+export async function deliver(lead: Lead) {
+  const { tag, name, replyTo, text, file } = lead;
   const { SMTP_HOST: host, SMTP_USER: user, SMTP_PASSWORD: pass } = process.env;
   const subject = `[Сайт БА: ${tag}] ${name.replace(/\s+/g, " ")}`;
+  const to = process.env.LEADS_TO || site.email;
+  if (process.env.RESEND_API_KEY) return sendWithResend(process.env.RESEND_API_KEY, to, subject, lead);
   if (!host || !user || !pass) {
-    if (process.env.NODE_ENV === "production") throw new Error("Почта для заявок не настроена: задайте SMTP_HOST, SMTP_USER, SMTP_PASSWORD");
-    console.info(`[lead] SMTP не настроен, заявка:\n${subject}\n${text}${file ? `\nФайл: ${file.name} (${file.size} байт)` : ""}`);
+    if (process.env.NODE_ENV === "production") throw new Error("Почта для заявок не настроена: задайте RESEND_API_KEY или SMTP_HOST, SMTP_USER, SMTP_PASSWORD");
+    console.info(`[lead] Почта не настроена, заявка:\n${subject}\n${text}${file ? `\nФайл: ${file.name} (${file.size} байт)` : ""}`);
     return;
   }
 
@@ -72,10 +75,29 @@ export async function deliver({ tag, name, replyTo, text, file }: Lead) {
   });
   await transport.sendMail({
     from: { name: "Сайт БА", address: process.env.SMTP_FROM || user },
-    to: process.env.LEADS_TO || site.email,
+    to,
     replyTo: { name, address: replyTo },
     subject,
     text,
     attachments: file ? [{ filename: file.name, content: Buffer.from(await file.arrayBuffer()) }] : [],
   });
+}
+
+/** Resend по HTTP: порты SMTP на VPS часто закрыты. */
+async function sendWithResend(apiKey: string, to: string, subject: string, { replyTo, text, file }: Lead) {
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      // onboarding@resend.dev работает без своего домена, но только на почту владельца аккаунта Resend.
+      from: process.env.RESEND_FROM || "BA site <onboarding@resend.dev>",
+      to,
+      reply_to: replyTo,
+      subject,
+      text,
+      attachments: file ? [{ filename: file.name, content: Buffer.from(await file.arrayBuffer()).toString("base64") }] : undefined,
+    }),
+    signal: AbortSignal.timeout(30_000),
+  });
+  if (!response.ok) throw new Error(`Resend ${response.status}: ${await response.text()}`);
 }
