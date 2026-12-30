@@ -3,7 +3,7 @@
  * Эти значения попадают в вёрстку, Schema.org и метатеги — меняем только здесь,
  * чтобы сайт совпадал с карточками в Яндекс Картах, 2ГИС и Google.
  *
- * Телефон, вход и путь от парковки — с листовки ресторана (18.12.2026). TODO(заказчик): часы и координаты.
+ * Телефон, вход и путь от парковки — с листовки ресторана (18.12.2026). Часы и карточка на Яндекс Картах — от заказчика (30.12.2026).
  */
 export const site = {
   name: "БА",
@@ -35,11 +35,15 @@ export const site = {
     postalCode: "649113", // TODO: сверить
     country: "RU",
   },
-  // TODO(заказчик): точные координаты Ба. Сейчас — точка курорта «Манжерок» (как на Яндекс Картах), а Ба на горе, у подъёмника «Восход».
-  geo: { lat: 51.8167, lon: 85.8081 },
+  /** Сам ресторан, на горе у подъёмника «Восход», — из его карточки на Яндекс Картах. */
+  geo: { lat: 51.79964, lon: 85.827352 },
+  /** Курорт «Манжерок» внизу: сюда строим маршрут на машине, до самой Ба дороги нет. */
+  resortGeo: { lat: 51.8167, lon: 85.8081 },
+  /** Номер карточки ресторана на Яндекс Картах. */
+  yandexOrgId: "167473979321",
   hours: [
-    // TODO(заказчик): в прототипе только «Пн–Пт 12:00–23:00» — нужен режим выходных.
-    { days: ["Mo", "Tu", "We", "Th", "Fr"], label: "Пн – Пт", opens: "12:00", closes: "23:00" },
+    { days: ["Mo", "Tu", "We", "Th"], label: "Пн – Чт", opens: "11:00", closes: "17:00" },
+    { days: ["Fr", "Sa", "Su"], label: "Пт – Вс", opens: "11:00", closes: "22:00" },
   ],
   social: [] as string[], // TODO(заказчик): ссылки на ВК, Telegram-канал — пойдут в sameAs
 } as const;
@@ -48,8 +52,9 @@ export const site = {
 export const shortAddress = `${site.address.locality}, ${site.address.street.replace("микрорайон Курорт Манжерок", "курорт «Манжерок»")}`;
 export const fullAddress = `${site.address.region}, ${site.address.district}, ${site.address.settlement}, ${site.address.locality}, ${site.address.street}`;
 
-export const yandexRouteUrl = `https://yandex.ru/maps/?rtext=~${site.geo.lat},${site.geo.lon}&rtt=auto`;
-export const yandexPlaceUrl = `https://yandex.ru/maps/?pt=${site.geo.lon},${site.geo.lat}&z=13`;
+export const yandexRouteUrl = `https://yandex.ru/maps/?rtext=~${site.resortGeo.lat},${site.resortGeo.lon}&rtt=auto`;
+/** Карточка ресторана на Яндекс Картах. */
+export const yandexPlaceUrl = `https://yandex.ru/maps/org/ba/${site.yandexOrgId}/`;
 
 /** Меню — PDF-файл, его обновляет заказчик сам, заменой public/menu.pdf. */
 export const menuPdf = "/menu.pdf";

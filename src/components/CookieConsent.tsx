@@ -10,7 +10,14 @@ const subscribe = (onChange: () => void) => {
   window.addEventListener("storage", onChange);
   return () => window.removeEventListener("storage", onChange);
 };
-const readChoice = () => localStorage.getItem(KEY) as Choice | null;
+/** Safari с запретом cookie бросает ошибку при любом обращении к localStorage — без try падал React и с ним весь сайт (бургер, формы). */
+const readChoice = () => {
+  try {
+    return localStorage.getItem(KEY) as Choice | null;
+  } catch {
+    return null;
+  }
+};
 
 /**
  * Баннер согласия (152-ФЗ). Метрика с Вебвизором загружается только после «Принять».
@@ -31,7 +38,11 @@ export function CookieConsent({ counterId }: { counterId?: string }) {
   if (current && !leaving) return null;
 
   const decide = (value: Choice) => {
-    localStorage.setItem(KEY, value);
+    try {
+      localStorage.setItem(KEY, value);
+    } catch {
+      // хранилище запрещено: выбор действует до перезагрузки страницы
+    }
     // Без анимаций — сразу; иначе сначала баннер уезжает вниз (см. onAnimationEnd).
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) setChoice(value);
     else setLeaving(value);

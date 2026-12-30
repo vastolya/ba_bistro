@@ -4,13 +4,13 @@ import { JsonLd } from "@/components/JsonLd";
 import { MountainScene } from "@/components/MountainScene";
 import { YandexMap } from "@/components/YandexMap";
 import { breadcrumbJsonLd, ogImage, pageMetadata } from "@/lib/seo";
-import { shortAddress, site, yandexRouteUrl } from "@/content/site";
+import { shortAddress, site, yandexPlaceUrl, yandexRouteUrl } from "@/content/site";
 import "./najti.css";
 
 export const metadata = pageMetadata({
   title: "Как добраться до ресторана БА в Манжероке — адрес на карте, телефон",
   description:
-    `Ресторан БА: ${site.address.region}, село Озёрное, курорт Манжерок, здание 19, строение 1. Вход у подъёмника «Восход», парковка P1. Телефон: ${site.phone.display}.`,
+    `Контакты ресторана БА — ${site.address.region}, село Озёрное, курорт Манжерок, здание 19, строение 1, телефон: ${site.phone.display}.`,
   path: "/kak-najti",
   image: ogImage("kak-najti", "Как найти ресторан БА в Манжероке"),
 });
@@ -40,6 +40,9 @@ export default function HowToFindPage() {
             <dt className="label">где</dt>
             <dd>
               <address className="not-italic">{shortAddress.replace(/(здание|строение) /g, "$1\u00a0")}</address>
+              <GoalLink goal="map_open" href={yandexPlaceUrl} target="_blank" rel="noopener" className="whitespace-nowrap underline underline-offset-4">
+                Ба на Яндекс Картах
+              </GoalLink>
             </dd>
             <dt className="label">вход</dt>
             <dd>
@@ -68,7 +71,7 @@ export default function HowToFindPage() {
             <FindMap />
           </div>
         </div>
-        <YandexMap lat={site.geo.lat} lon={site.geo.lon} title="Курорт «Манжерок» на Яндекс Карте" className="find-map" />
+        <YandexMap title="Ресторан БА на Яндекс Карте" className="find-map" />
       </div>
 
       <section aria-labelledby="path-title" className="find-path">

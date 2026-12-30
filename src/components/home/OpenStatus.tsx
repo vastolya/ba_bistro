@@ -28,7 +28,7 @@ function readStatus(): string {
   const today = WEEKDAY[part("weekday")];
   const now = `${part("hour")}:${part("minute")}`;
   const hours = today && hoursFor(today);
-  // Режим дня неизвестен (в site.ts пока только будни) — молчим, а не пишем «закрыто».
+  // Если режим дня в site.ts не указан — молчим, а не пишем «закрыто».
   if (!hours) return "";
   if (now < hours.opens) return `0|Откроемся в ${hours.opens}`;
   if (now < hours.closes) return `1|Сейчас открыто, до ${hours.closes}`;

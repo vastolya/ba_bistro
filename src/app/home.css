@@ -287,6 +287,7 @@
 .carousel-button.next img { transform: scaleX(-1); }
 .menu-copy {
   position: relative;
+  touch-action: pan-y pinch-zoom; /* свайп вбок листает блюда, как на сцене */
   min-height: 13.4cqw;
   padding-top: calc(150 * var(--u)); /* овал выступает над названием на .3em */
   text-align: center;
@@ -560,7 +561,8 @@
   line-height: 1.05;
   white-space: nowrap;
 }
-.finale-time { font-size: clamp(2.25rem, 4.1cqw, 3.75rem); }
+.finale-hours { display: grid; gap: .3rem; }
+.finale-time { font-size: clamp(2rem, 3.1cqw, 2.9rem); }
 .finale-phone {
   font-size: clamp(1.75rem, 2.75cqw, 2.6rem);
   color: inherit;

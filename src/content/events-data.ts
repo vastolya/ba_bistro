@@ -67,7 +67,7 @@ export const events: BaEvent[] = [
     summary: "Текст-заглушка. Здесь будет короткий анонс события в одну-две строки.",
     body: ["Текст-заглушка. Здесь будет описание события."],
     entry: "Заглушка: условия входа",
-    image: { src: "/images/gallery-portrait-800.webp", width: 800, height: 1192, alt: "Демо-обложка события" },
+    image: { src: "/images/gallery-evening-terrace-800.webp", width: 800, height: 993, alt: "Демо-обложка события" },
   },
   {
     slug: "demo-sobytie-5",
@@ -78,7 +78,7 @@ export const events: BaEvent[] = [
     summary: "Текст-заглушка. Здесь будет короткий анонс события в одну-две строки.",
     body: ["Текст-заглушка. Здесь будет описание события."],
     entry: "Заглушка: условия входа",
-    image: { src: "/images/gallery-cutlet-snow-800.webp", width: 800, height: 1069, alt: "Демо-обложка события" },
+    image: { src: "/images/gallery-skier-rest-800.webp", width: 800, height: 1133, alt: "Демо-обложка события" },
   },
 ];
 

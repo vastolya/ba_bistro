@@ -4,7 +4,7 @@
 import { menuPdf } from "@/content/site";
 import { VisitLink } from "@/components/VisitLink";
 import { HandUnderline } from "../HandUnderline";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { CatAtTable } from "./CatAtTable";
 
 const dishes = [
@@ -36,6 +36,8 @@ const dishes = [
   },
 ];
 
+/** На сколько пикселей увести палец вбок, чтобы сменилось блюдо. */
+const SWIPE = 24;
 const easing = "cubic-bezier(.23, 1, .32, 1)";
 const plate = (x: number, y: number, angle: number) => `translate3d(${x}px, ${y}px, 0) rotate(${angle}deg)`;
 
@@ -181,29 +183,45 @@ export function MenuCarousel() {
 
   useEffect(() => { moveRef.current = move; });
 
+  /**
+   * Свайп по сцене и по подписи под ней. Блюдо меняется сразу, как палец ушёл вбок на SWIPE, а не когда его отпустили:
+   * иначе наклонный жест терялся — к концу движения он уже «не горизонтальный» или его забрала прокрутка страницы.
+   * Один жест — одно блюдо.
+   */
+  const onSwipeMove = (event: PointerEvent<HTMLDivElement>) => {
+    const g = gesture.current;
+    if (g?.id !== event.pointerId) return;
+    const x = event.clientX - g.x;
+    if (Math.abs(x) < SWIPE || Math.abs(x) <= Math.abs(event.clientY - g.y)) return;
+    gesture.current = undefined;
+    move(x < 0 ? 1 : -1);
+  };
+  const onSwipeCancel = (event: PointerEvent<HTMLDivElement>) => {
+    if (gesture.current?.id === event.pointerId) gesture.current = undefined;
+  };
+  const swipe = {
+    onPointerDown: (event: PointerEvent<HTMLDivElement>) => {
+      // Тянуть можно и пальцем, и мышью (левой кнопкой); на подписи мышью выделяют текст — там только пальцем.
+      if (!event.isPrimary || event.button !== 0 || (event.target as HTMLElement).closest("button")) return;
+      if (event.pointerType === "mouse" && event.currentTarget !== stageRef.current) return;
+      gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      event.currentTarget.setPointerCapture(event.pointerId);
+    },
+    onPointerMove: onSwipeMove,
+    onPointerUp: (event: PointerEvent<HTMLDivElement>) => {
+      onSwipeMove(event); // быстрый взмах: последняя точка могла прийти только с отпусканием
+      onSwipeCancel(event);
+    },
+    onPointerCancel: onSwipeCancel,
+  };
+
   return (
     <section className="menu screen" aria-labelledby="menu-title" aria-roledescription="карусель">
       <h2 id="menu-title" className="home-heading">Что будешь?</h2>
       <div
         className="menu-stage"
         ref={stageRef}
-        onPointerDown={(event) => {
-          // Тянуть можно и пальцем, и мышью (левой кнопкой).
-          if (!event.isPrimary || event.button !== 0 || (event.target as HTMLElement).closest("button")) return;
-          gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
-          event.currentTarget.setPointerCapture(event.pointerId);
-        }}
-        onPointerUp={(event) => {
-          const g = gesture.current;
-          if (g?.id !== event.pointerId) return;
-          const x = event.clientX - g.x;
-          const y = event.clientY - g.y;
-          gesture.current = undefined;
-          if (Math.abs(x) >= 36 && Math.abs(x) > Math.abs(y) * 1.3) move(x < 0 ? 1 : -1);
-        }}
-        onPointerCancel={(event) => {
-          if (gesture.current?.id === event.pointerId) gesture.current = undefined;
-        }}
+        {...swipe}
         onAnimationEnd={(event) => {
           if (event.animationName === "cat-nudge") event.currentTarget.classList.remove("is-switching");
         }}
@@ -251,7 +269,7 @@ export function MenuCarousel() {
           </button>
         </div>
       </div>
-      <div className="menu-copy">
+      <div className="menu-copy" {...swipe}>
         {dishes.map((dish, i) => (
           <div key={dish.id} className="dish-caption" data-caption={dish.id} aria-hidden={i !== active || undefined} ref={(el) => { captionRefs.current[i] = el; }}>
             {/* Обводка — вокруг самого названия: подстраивается под его длину и уезжает вместе с ним. */}

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { fullAddress, menuPdf, site } from "@/content/site";
+import { fullAddress, menuPdf, site, yandexPlaceUrl } from "@/content/site";
 import type { BaEvent } from "@/content/events";
 
 export const absoluteUrl = (path = "/") => new URL(path, site.url).toString();
@@ -63,7 +63,7 @@ export function restaurantJsonLd() {
     logo: absoluteUrl("/icon.svg"),
     address: postalAddress,
     geo: { "@type": "GeoCoordinates", latitude: site.geo.lat, longitude: site.geo.lon },
-    hasMap: `https://yandex.ru/maps/?pt=${site.geo.lon},${site.geo.lat}&z=16`,
+    hasMap: yandexPlaceUrl,
     servesCuisine: site.cuisine,
     priceRange: site.priceRange,
     hasMenu: absoluteUrl(menuPdf),

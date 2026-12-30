@@ -3,7 +3,7 @@ import { cacheLife } from "next/cache";
 import { GoalLink } from "@/components/GoalLink";
 import { HandUnderline } from "@/components/HandUnderline";
 import { VisitLink } from "@/components/VisitLink";
-import { shortAddress, site } from "@/content/site";
+import { shortAddress, site, yandexPlaceUrl } from "@/content/site";
 import { OpenStatus } from "./OpenStatus";
 
 /** Год для копирайта: при пререндере время «замораживать» нельзя, поэтому — кэш с ротацией. */
@@ -21,24 +21,29 @@ async function currentYear() {
  */
 export async function HomeFinale() {
   const year = await currentYear();
-  const today = site.hours[0];
   return (
     <footer className="finale screen" aria-labelledby="finale-title">
       <div className="finale-info">
         <section className="finale-col" aria-labelledby="finale-when">
           <h3 id="finale-when" className="finale-label">когда</h3>
           {site.hours.map((h) => (
-            <p key={h.label} className="finale-days">{h.label}</p>
+            <div key={h.label} className="finale-hours">
+              <p className="finale-days">{h.label}</p>
+              <p className="finale-time">
+                {h.opens} – {h.closes}
+              </p>
+            </div>
           ))}
-          <p className="finale-time">
-            {today.opens} – {today.closes}
-          </p>
           <OpenStatus className="finale-status" />
         </section>
 
         <section className="finale-col" aria-labelledby="finale-where">
           <h3 id="finale-where" className="finale-label">где</h3>
-          <address className="finale-address">{shortAddress}</address>
+          <address className="finale-address">
+            <GoalLink goal="map_open" href={yandexPlaceUrl} target="_blank" rel="noopener" className="underline underline-offset-4">
+              {shortAddress}
+            </GoalLink>
+          </address>
           <p className="finale-links">
             <VisitLink light />
           </p>

@@ -4,19 +4,24 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { GalleryLightbox, type LightboxPhoto } from "./GalleryLightbox";
 
-/** position — какой край фото сохранить, когда плитка 4:5 обрезает его (по умолчанию — центр). */
-type Photo = LightboxPhoto & { position?: string };
+/** position — какой край фото сохранить, когда плитка 4:5 обрезает его (по умолчанию — центр); wide — фото горизонтальное. */
+type Photo = LightboxPhoto & { position?: string; wide?: boolean };
 
 const photos: Photo[] = [
-  { src: "/images/gallery-carpet-800.webp", srcSet: "/images/gallery-carpet-480.webp 480w, /images/gallery-carpet-800.webp 800w, /images/gallery-carpet-978.webp 978w", alt: "Тёмный ковёр с рисунком БА: Ба едет на лыжах, рядом гости в заснеженных ботинках", position: "right" },
-  { src: "/images/gallery-cutlet-snow-800.webp", srcSet: "/images/gallery-cutlet-snow-480.webp 480w, /images/gallery-cutlet-snow-800.webp 800w, /images/gallery-cutlet-snow-1200.webp 1200w", alt: "Котлетка на гриле с рисом в миске на снегу" },
-  { src: "/images/gallery-portrait-800.webp", srcSet: "/images/gallery-portrait-480.webp 480w, /images/gallery-portrait-800.webp 800w", alt: "Девушка в капоре БА и голубой куртке на фоне снежных гор" },
-  { src: "/images/gallery-salmon-rice-800.webp", srcSet: "/images/gallery-salmon-rice-480.webp 480w, /images/gallery-salmon-rice-800.webp 800w, /images/gallery-salmon-rice-1200.webp 1200w", alt: "Лосось терияки на гриле с рисом" },
-  { src: "/images/gallery-cutlet-sauce-800.webp", srcSet: "/images/gallery-cutlet-sauce-480.webp 480w, /images/gallery-cutlet-sauce-800.webp 800w, /images/gallery-cutlet-sauce-1200.webp 1200w", alt: "Котлетку с рисом поливают соусом" },
-  { src: "/images/gallery-tshirt-768.webp", srcSet: "/images/gallery-tshirt-480.webp 480w, /images/gallery-tshirt-768.webp 768w", alt: "Футболка БА с иллюстрациями в ресторане" },
-  { src: "/images/gallery-mountain-lunch-800.webp", srcSet: "/images/gallery-mountain-lunch-480.webp 480w, /images/gallery-mountain-lunch-800.webp 800w, /images/gallery-mountain-lunch-1200.webp 1200w", alt: "Гость читает журнал за столом с котлетками на фоне гор" },
-  { src: "/images/gallery-cutlets-tray-800.webp", srcSet: "/images/gallery-cutlets-tray-480.webp 480w, /images/gallery-cutlets-tray-800.webp 800w, /images/gallery-cutlets-tray-1200.webp 1200w", alt: "Две котлетки на гриле на серебряном подносе над снегом" },
+  { src: "/images/gallery-waiter-tshirt-800.webp", srcSet: "/images/gallery-waiter-tshirt-480.webp 480w, /images/gallery-waiter-tshirt-800.webp 800w, /images/gallery-waiter-tshirt-1024.webp 1024w", alt: "Белая футболка БА с рисунками на спине: Ба с тарелкой и котлетки с приборами" },
+  { src: "/images/gallery-loungers-800.webp", srcSet: "/images/gallery-loungers-480.webp 480w, /images/gallery-loungers-800.webp 800w, /images/gallery-loungers-1280.webp 1280w", alt: "Двое в капорах БА и тёмных очках сидят в шезлонгах на снегу", wide: true, position: "88%" },
+  { src: "/images/gallery-book-salmon-800.webp", srcSet: "/images/gallery-book-salmon-480.webp 480w, /images/gallery-book-salmon-800.webp 800w, /images/gallery-book-salmon-1200.webp 1200w", alt: "Раскрытая книга: лосось на гриле с рисом и ладони, сложенные «дай пять» на фоне гор" },
+  { src: "/images/gallery-goggles-656.webp", srcSet: "/images/gallery-goggles-480.webp 480w, /images/gallery-goggles-656.webp 656w", alt: "Смеющийся лыжник крупно: в маске отражаются горы, на стекле рисунок — Ба с котом на снегоходе" },
+  { src: "/images/gallery-evening-terrace-800.webp", srcSet: "/images/gallery-evening-terrace-480.webp 480w, /images/gallery-evening-terrace-800.webp 800w, /images/gallery-evening-terrace-1200.webp 1200w", alt: "Двое на вечерней террасе смотрят на горы под снегом, на столе шампанское во льду" },
+  { src: "/images/gallery-book-cutlet-800.webp", srcSet: "/images/gallery-book-cutlet-480.webp 480w, /images/gallery-book-cutlet-800.webp 800w, /images/gallery-book-cutlet-1200.webp 1200w", alt: "Раскрытый журнал: горы в отражении очков и котлетка с рисом в миске на снегу" },
+  { src: "/images/gallery-skier-rest-800.webp", srcSet: "/images/gallery-skier-rest-480.webp 480w, /images/gallery-skier-rest-800.webp 800w, /images/gallery-skier-rest-917.webp 917w", alt: "Девушка в белом капоре БА отдыхает в шезлонге на склоне, рядом нарисована Ба на лыжах" },
+  { src: "/images/gallery-snow-boots-800.webp", srcSet: "/images/gallery-snow-boots-480.webp 480w, /images/gallery-snow-boots-800.webp 800w, /images/gallery-snow-boots-1200.webp 1200w", alt: "Двое в светлых комбинезонах и заснеженных ботинках идут по тёмному ковру" },
+  { src: "/images/gallery-loungers-wide-800.webp", srcSet: "/images/gallery-loungers-wide-480.webp 480w, /images/gallery-loungers-wide-800.webp 800w, /images/gallery-loungers-wide-1200.webp 1200w, /images/gallery-loungers-wide-1600.webp 1600w", alt: "Двое в капорах БА и меховых сапогах сидят в шезлонгах посреди снежного поля", wide: true },
 ];
+
+/** Ширина плитки. Горизонтальное фото заполняет её по высоте и само вдвое шире — ему нужен файл крупнее. */
+const tileSizes = "(max-width: 700px) calc(88vw - 78px), (max-width: 900px) 44vw, (max-width: 1360px) 30vw, 410px";
+const wideSizes = "(max-width: 700px) calc(176vw - 156px), (max-width: 900px) 88vw, (max-width: 1360px) 60vw, 820px";
 
 const edge = 2;
 const count = photos.length;
@@ -237,7 +242,7 @@ export function Gallery() {
                   <img
                     src={photo.src}
                     srcSet={photo.srcSet}
-                    sizes="(max-width: 700px) calc(88vw - 78px), (max-width: 900px) 44vw, (max-width: 1360px) 30vw, 410px"
+                    sizes={photo.wide ? wideSizes : tileSizes}
                     width={400}
                     height={500}
                     style={photo.position ? { objectPosition: photo.position } : undefined}
