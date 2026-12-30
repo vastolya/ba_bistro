@@ -3,14 +3,17 @@ import { GoalLink } from "@/components/GoalLink";
 import { JsonLd } from "@/components/JsonLd";
 import { MountainScene } from "@/components/MountainScene";
 import { YandexMap } from "@/components/YandexMap";
-import { breadcrumbJsonLd, ogImage, pageMetadata } from "@/lib/seo";
+import { breadcrumbJsonLd, contactPageJsonLd, ogImage, pageMetadata } from "@/lib/seo";
 import { shortAddress, site, yandexPlaceUrl, yandexRouteUrl } from "@/content/site";
 import "./najti.css";
 
+const title = "Как добраться до ресторана БА в Манжероке — адрес на карте, телефон";
+const description =
+  `Контакты ресторана БА — ${site.address.region}, село Озёрное, курорт Манжерок, здание 19, строение 1, телефон: ${site.phone.display}.`;
+
 export const metadata = pageMetadata({
-  title: "Как добраться до ресторана БА в Манжероке — адрес на карте, телефон",
-  description:
-    `Контакты ресторана БА — ${site.address.region}, село Озёрное, курорт Манжерок, здание 19, строение 1, телефон: ${site.phone.display}.`,
+  title,
+  description,
   path: "/kak-najti",
   image: ogImage("kak-najti", "Как найти ресторан БА в Манжероке"),
 });
@@ -83,6 +86,7 @@ export default function HowToFindPage() {
           ))}
         </ol>
       </section>
+      <JsonLd data={contactPageJsonLd({ name: title, description, path: "/kak-najti" })} />
       <JsonLd data={breadcrumbJsonLd([{ name: "Как найти", path: "/kak-najti" }])} />
     </main>
   );

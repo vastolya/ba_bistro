@@ -48,6 +48,7 @@ const postalAddress = {
   addressCountry: site.address.country,
 };
 
+/** Ресторан — главная. На «Как найти» он же вложен в ContactPage (тот же @id). */
 export function restaurantJsonLd() {
   return {
     "@context": "https://schema.org",
@@ -75,6 +76,21 @@ export function restaurantJsonLd() {
       closes: h.closes,
     })),
     ...(site.social.length ? { sameAs: site.social } : {}),
+  };
+}
+
+/** Страница контактов — «Как найти». Название и описание — те же, что в метатегах страницы. */
+export function contactPageJsonLd({ name, description, path }: { name: string; description: string; path: string }) {
+  const { "@context": context, ...restaurant } = restaurantJsonLd();
+  return {
+    "@context": context,
+    "@type": "ContactPage",
+    "@id": absoluteUrl(`${path}#contactpage`),
+    url: absoluteUrl(path),
+    name,
+    description,
+    inLanguage: "ru-RU",
+    mainEntity: restaurant,
   };
 }
 
